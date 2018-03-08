@@ -24,19 +24,18 @@ Removes the handler specified by its ID so it will not be triggered anymore.
 
 ### Strings
 ```pawn
-native String:str_new(const str[], bool:wide=true);
+native String:str_new(const str[], mode=str_preserve);
 ```
-Creates a new (local) dynamic string from a string buffer (packed or unpacked). If `wide` is false, the function will trim the cells to single bytes, and replace all occurences of the null character with `0x00FFFF00` (the highest byte is 0 so that it is not recognized as a packed string, but it is not a null character as understood by `amx_StrLen`.
+Creates a new (local) dynamic string from a string buffer (packed or unpacked). The `mode` parameter specifies the combination of operations that should be performed on the string after creation. If `str_truncate` is set, the function will trim the cells to single bytes. If `str_no_nulls` is set, it will replace all occurences of the null character with `0x00FFFF00` (the highest byte is 0 so that it is not recognized as a packed string, but it is not a null character as understood by `amx_StrLen`.
 
 By default, this native has an alias `@` (if `PP_NO_ALIASES` is not defined).
 
 ```pawn
-native String:str_new_arr(const arr[], size=sizeof(arr), bool:wide=true);
+native String:str_new_arr(const arr[], size=sizeof(arr), mode=str_preserve);
 ```
-Creates a new (local) dynamic string from an array of cells. If `wide` is false, the same operation as for `str_new` is applied to the cells.
-
+Creates a new (local) dynamic string from an array of cells. `mode` works the same way as for `str_new`.
 ```pawn
-stock String:str_new_nulls(const str[], bool:wide, size=sizeof(str));
+stock String:str_new_nulls(const str[], mode=str_preserve, size=sizeof(str));
 ```
 This function actually calls `str_new_arr` with `size-1`. Should be used only on non-packed string literals that contain null characters.
 
