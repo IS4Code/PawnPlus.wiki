@@ -1,0 +1,197 @@
+## Config
+```pawn
+native pp_hook_strlen(bool:hook);
+```
+Dynamic strings can hold the null character, but AMX API function `amx_StrLen` ignores the characters that come after it. It is hooked by default to take null characters into account, but in can be toggled.
+
+## Miscellaneous
+```pawn
+native pawn_call_native(const function[], const format[], {_,AmxString,Float}:...);
+```
+You can use this function to call a native function specified by its name. The native function must be used at least one in the whole script, or it will not be found. `format` accepts the same specifiers as `CallLocalFunction`. -1 is returned if the function cannot be found, and -2 is returned in case of an error.
+
+```pawn
+native callback:pawn_register_callback(const callback[], const handler[], const additional_format[], {_,Float}:...);
+```
+Registers a new handler for a callback specified by its name. The handler must be a public function, which will be called every time before `callback` is to be called in the script. Additional parameters may be prepended to the parameters of the callback, which could be used to keep a "state" together with the handler instance.
+
+Alongside standard `CallLocalFunction` specifiers for `additional_format`, it also supports `a` (array, its size is implied as the next argument), and `e` (the new event ID, the same that the function returns).
+
+```pawn
+native pawn_unregister_callback(callback:id);
+```
+Removes the handler specified by its ID so it will not be triggered anymore.
+
+### Strings
+```pawn
+native String:str_new(const str[], bool:wide=true);
+```
+Creates a new (local) dynamic string from a string buffer (packed or unpacked). If `wide` is false, the function will trim the cells to single bytes, and replace all occurences of the null character with `0x00FFFF00` (the highest byte is 0 so that it is not recognized as a packed string, but it is not a null character as understood by `amx_StrLen`.
+
+By default, this native has an alias `@` (if `PP_NO_ALIASES` is not defined).
+
+```pawn
+native String:str_new_arr(const arr[], size=sizeof(arr), bool:wide=true);
+```
+Creates a new (local) dynamic string from an array of cells. If `wide` is false, the same operation as for `str_new` is applied to the cells.
+
+```pawn
+stock String:str_new_nulls(const str[], bool:wide, size=sizeof(str));
+```
+This function actually calls `str_new_arr` with `size-1`. Should be used only on non-packed string literals that contain null characters.
+
+```pawn
+native AmxString:str_addr(StringTag:str);
+```
+This function is called by every assignment to an `AmxString` variable. It obtains the address of the string object relative to the data section of the AMX machine, so that it will be rejected by `amx_GetAddr` and handled by its hook.
+
+```pawn
+native GlobalString:str_to_global(StringTag:str);
+```
+Moves a string to the global string pool, so that it will not be collected at the end of the top-level callback. It returns the argument (now a global string). Every assignment to `GlobalString` automatically calls it.
+
+```pawn
+native String:str_to_local(StringTag:str);
+```
+Moves the string back to the local string pool in the same manner as `str_to_global`. It is _not_ called when an assignment from `GlobalString` to `String` occurs.
+
+```pawn
+native str_free(&StringTag:str);
+```
+Frees the memory containing the string object. Works on local strings too, but it is not recommended. Returns true on success.
+
+```pawn
+native bool:str_is_valid(StringTag:str);
+```
+Returns true if the string pointer points to a valid (local or global) string. Should be only used as a last resort.
+
+```pawn
+native str_len(StringTag:str);
+```
+Returns the length of the string (in cells).
+
+```pawn
+native str_get(StringTag:str, buffer[], size=sizeof(buffer), start=0, end=cellmax);
+```
+Copies the cells from a dynamic string to a buffer. Start and end index in the string may be specified to copy only a part of the string. Returns the number of characters copied. `start` and `end` may be negative, meaning the offset from the _end_ of the string.
+
+```pawn
+native str_getc(StringTag:str, pos);
+```
+Returns the cell/character at the specified position in the string, or `INVALID_CHAR` if `pos` is invalid.
+
+```pawn
+native str_setc(StringTag:str, pos, value);
+```
+Sets the cell/character at the specified position. Returns the original character, or `INVALID_CHAR` on failure.
+
+```pawn
+native bool:str_cmp(StringTag:str1, StringTag:str2);
+```
+Compares two strings for (case-sensitive) equality. Returns a negative value if the first string precedes the second, a positive number if the first string follows the second, or 0 if they are equal. Used by the `==` operator.
+
+```pawn
+native bool:str_empty(StringTag:str);
+```
+Returns true if the string is empty (i.e. its length is zero).
+
+```pawn
+native String:str_int(val);
+```
+Converts the specified integer value to a string (in base 10).
+
+```pawn
+native String:str_float(Float:val);
+```
+Converts the specified floating-point value to a string.
+
+```pawn
+stock String:str_val({_,StringTags,Float}:val, tag=tagof(val));
+```
+Returns a new string from the argument (can be integer, float or another string), or `STRING_NULL` if another tag is used.
+
+```pawn
+native String:str_cat(StringTag:str1, StringTag:str2);
+```
+Concatenates two strings together, always producing a new string. Used by the `+` operator.
+
+```pawn
+native String:str_sub(StringTag:str, start=0, end=cellmax);
+```
+Returns a substring from the specified string.
+
+```pawn
+native String:str_clone(StringTag:str);
+```
+Clones the specified string, producing a new instance. Equivalent to `str_sub` with the default values.
+
+```pawn
+native String:str_set(StringTag:target, StringTag:other);
+```
+Modifies the characters of the first string to match the second string.
+
+```pawn
+native String:str_append(StringTag:target, StringTag:other);
+```
+Appends the characters of the second string to the first one.
+
+```pawn
+native String:str_del(StringTag:target, start=0, end=cellmax);
+```
+Deletes a part of the string as `[start, end)`. If `end` is smaller than `start`, it *leaves* the specified range and deletes the surrounding parts.
+
+```pawn
+native String:str_clear(StringTag:str);
+```
+Removes all characters from the string. Equivalent to `str_del` with the default values.
+
+```pawn
+native String:str_resize(StringTag:str, size, padding=0);
+```
+Sets the length of the string. If the string will be longer, `padding` will fill the new cells.
+
+## Tasks
+```pawn
+native task:wait_ticks(ticks);
+```
+Performs a non-blocking wait for the specified number of server ticks. If `ticks` is zero, returns immediately. If `ticks` is negative, waits forever.
+
+```pawn
+native task:wait_ms(interval);
+```
+Performs a non-blocking wait for the specified number of milliseconds. If `interval` is zero, returns immediately. If `interval` is negative, waits forever.
+
+```pawn
+native task:task_new();
+```
+Creates a new non-finished task and returns its ID.
+
+```pawn
+native task_set_result(task:task, {_,Float}:result);
+```
+Sets the result of a task.
+
+```pawn
+native task_get_result(task:task);
+```
+Returns the result of a task as an untagged value. Use `Float:` for floating-point values.
+
+```pawn
+native task:task_ticks(ticks);
+```
+Creates a new task that will be completed after the specified number of ticks passes. If `ticks` is 0, the task is created as completed, or it is never completed if `ticks` is negative.
+
+```pawn
+native task:task_ms(interval);
+```
+Creates a new task that will be completed after the specified number of milliseconds passes. If `interval` is 0, the task is created as completed, or it is never completed if `interval` is negative.
+
+```pawn
+native task_await(task:task);
+```
+Performs a non-blocking waiting for the completion of the specified task. Returns the result of the task after it is completed. Aliased as `await` if `PP_NO_ALIASES` is not defined.
+
+```pawn
+native task_yield({_,Float}:value);
+```
+Sets the result of the immediate containing public function after the execution is paused. Aliased as `yield` if `PP_NO_ALIASES` is not defined.
