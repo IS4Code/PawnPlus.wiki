@@ -1,0 +1,190 @@
+SA-MP programming is essentially event-based, meaning that responses to all events are handled by user-defined callbacks in the script. However, in many cases, the event is a response to a single action in the script, and having to use a public function in these localized conditions bloats the script with unnecessary public methods, spreading the relevant code among them.
+
+This plugin introduces task-based programming into Pawn, inspired by C# in syntax and Lua in semantics.
+
+* [Task](#task)
+* [Timers](#timers)
+* [Event-based to task-based conversion](#event-based-to-task-based-conversion)
+* [Examples](Examples#tasks)
+
+### Task
+A task, compared to an event, has a beginning and an end. It starts with some action, then does some "work", and then goes to the "finished" state.
+
+The work itself doesn't have to done by a script, or it may not be an active work at all. The only important thing is that once this process is completed, the task is finished (optionally with a result).
+
+A script can "wait" for any task to be finished. The waiting is non-blocking, meaning that the server will not freeze when such a wait occurs, and will instead continue as normal:
+
+```pawn
+new task:end_task;
+
+public OnFilterScriptInit()
+{
+    end_task = task_new();
+    await end_task;
+    print("Goodbye");
+}
+
+public OnFilterScriptExit()
+{
+    task_set_result(end_task, 0);
+}
+```
+Here, a new task is created and its ID assigned to `end_task`. Then, the new pseudo-keyword `await` is used to pause the execution of the script and await the completion of the task. The keyword is actually an alias to native `task_await` (can be disabled by defining `PP_NO_ALIASES`).
+
+When the awaiting starts, the execution of the _current_ public function is paused, and the function is forced to return. The state of the abstract machine is saved and associated with the task. Once the task is completed (via `task_set_result` or externally), all saved states sequentially temporarily replace the old states in their respective AMX machines, and their execution is resumed.
+
+The public function has to return, so in some cases ignoring this fact could lead to incorrect code:
+```pawn
+public OnPlayerUpdate()
+{
+    await task_ms(1000); // task_ms is a task that automatically completes after the specified number of milliseconds
+    //...
+    return true;
+}
+```
+Since the public function has to return, and since the intended return value is not yet produced at this time, the function returns 0 (false), which leads to desynchronisation of all players. There are two ways to work around this.
+
+The `yield` pseudo-keyword (alias to `task_yield`, again configurable with `PP_NO_ALIASES`) stores the result value of the current public function in a special location, which is then read from when the public function has to return.
+```pawn
+public OnPlayerUpdate(playerid)
+{
+    yield true;
+    await task_ms(1000);
+    //...
+    return false;
+}
+```
+At the moment, `yield` does not perform any waiting at all, and the public function returns the last value it was used with. This may change in the future, so it's best to use it right before the first await and only once.
+
+The other way is to indirectly call another public function:
+```pawn
+public OnPlayerUpdate(playerid)
+{
+    CallLocalFunction(#PostPlayerUpdate, "d", playerid);
+    return true;
+}
+
+forward PostPlayerUpdate(playerid);
+public PostPlayerUpdate(playerid)
+{
+    await task_ms(1000);
+    //...
+}
+```
+The awaiting pauses the closest externally executed public function, so it stops at `PostPlayerUpdate`. This use case is similar to the "fire and forget" technique, since an asynchronous process is started but its completion is not tracked.
+
+### Timers
+There are two ways a script can wait for a given amount of time. You can wait for a specific number of milliseconds, or a specific number of server ticks (the rate of these ticks can be configured via the _sleep_ server variable). The latter is especially useful for delaying messages or actions by the smallest amount of time possible:
+```pawn
+public OnPlayerConnect(playerid)
+{
+    SendClientMessage(playerid, -1, "Connected");
+    wait_ticks(1);
+    SendClientMessage(playerid, -1, "Hello!");
+}
+```
+```pawn
+SendClientMessage(playerid, -1, "Goodbye!");
+wait_ticks(1);
+Kick(playerid);
+```
+The first example displays the second message just after the "Connected to ..." client message appears. In the second example, the message is displayed to the player before they are kicked (without the wait, the message won't appear).
+
+Note that in contrast to the _SetTimer_ function, an interval of 0 does not pause the execution. To wait 1 tick (i.e. until the next tick), the value of 1 is necessary.
+
+Functions `wait_ms` and `wait_ticks` are equivalent to `await task_ms` and `await task_ticks` semantically, but may not create the actual task on some occasions, so don't rely on their return value. If you pass a negative number, the task is never completed.
+
+The script is entered from the main thread, so no race conditions occur. This also mean that the granularity of the actual delay in milliseconds depends on the server tick rate, and may take longer by a small amount if the execution of the code goes past the interval. However, it is still more accurate than _SetTimer_ and resumes the execution as early as possible.
+
+### Event-based to task-based conversion
+Waiting for a specific amount of time is useful, but even more useful is waiting for a specific action to happen. Let's say we want to wait until any player connects to the server. The initial take on this could look like this:
+
+```pawn
+new task:player_connect;
+stock task:WhenPlayerConnect()
+{
+    player_connect = task_new();
+}
+
+public OnPlayerConnect(playerid)
+{
+    task_set_result(player_connect, playerid);
+}
+```
+You can then `await WhenPlayerConnect();` (or use `new playerid = await(WhenPlayerConnect());` if you want the player ID). However, there are a couple of issues with this code. Mainly, a new task is created every time you call `WhenPlayerConnect`, but only one task is completed in `OnPlayerConnect`. You could create a table of these tasks, but having to create it for every task-wrapped event you want to use is impractical.
+
+For this problem, a technique known as additional callback handlers can be used. From an abstract point of view, a callback is a way of interaction between the host and the script, but the same way a callback can have a handler in each script, each script could have more than one handler for a callback:
+
+```pawn
+public OnFilterScriptInit()
+{
+    pawn_register_callback(#OnPlayerConnect, #MyPlayerConnect, "");
+}
+
+forward MyPlayerConnect(playerid);
+public MyPlayerConnect(playerid)
+{
+    //...
+}
+```
+`MyPlayerConnect` is called every time `OnPlayerConnect` is to be called in the script, even when the respective public function is not defined. This in itself is not impressive, but additional parameters may be specified to appear in the handler, effectively creating what is known as a delegate (but bound to several values instead of one).
+```pawn
+public OnFilterScriptInit()
+{
+    pawn_register_callback(#OnPlayerConnect, #MyPlayerConnect, "d", 12);
+}
+
+forward MyPlayerConnect(param, playerid);
+public MyPlayerConnect(param, playerid)
+{
+    //...
+}
+```
+`param` could identify the instance of the handler, but this is still a step from perfection – using the `e` specifier is much more better. It is used to refer to the instance of the event–delegate pair, and can be used to unregister it:
+```pawn
+public OnFilterScriptInit()
+{
+    pawn_register_callback(#OnPlayerConnect, #MyPlayerConnect, "e");
+}
+
+forward MyPlayerConnect(callback:id, playerid);
+public MyPlayerConnect(callback:id, playerid)
+{
+    pawn_unregister_callback(id);
+    //...
+}
+```
+This is a single-fire handler – it is triggered only once and then unregisters itself. Let's use this technique to create something more useful: waiting for an event when a player returns:
+```pawn
+stock task:WhenPlayerReturns(playerid)
+{
+    new name[MAX_PLAYER_NAME];
+    GetPlayerName(playerid, name, sizeof name);
+    new task:t = task_new();
+    pawn_register_callback(#OnPlayerConnect, #SingleFireNameTaskHandler, "eds", t, name); //"e" does not need an argument
+    return t;
+}
+
+// A handler that checks the name of a player and compares it to the one it is bound to.
+forward SingleFireNameTaskHandler(callback:id, task:task, name[], playerid);
+public SingleFireNameTaskHandler(callback:id, task:task, name[], playerid)
+{
+    new name2[16];
+    GetPlayerName(playerid, name2, sizeof name2);
+    if(!strcmp(name, name2))
+    {
+        pawn_unregister_callback(id);
+        task_set_result(task, playerid);
+    }
+}
+
+public OnPlayerDisconnect(playerid, reason)
+{
+    printf("%d disconnected!", playerid);
+    playerid = await(WhenPlayerReturns(playerid));
+    printf("%d is back!", playerid);
+}
+```
+The `SingleFire…` function encapsulates a simple pattern – check for the source object, unregistering itself and completing a task if the check is successful. In this case, it is bound to a name, but it can be bound to anything that can be used to identify the object, like its ID.
+
+### [Examples](Examples#tasks)
