@@ -27,7 +27,7 @@ new String:str2 = GetHalf(str1); // creates a new instance
 assert(str1 == @("Hello")); // by-value equality
 assert(str2 == @("He"));
 new String:str3 = MakeHalf(str1); // keeps the same instance
-assert(_:str1 == _:str3); // by-reference equality
+assert(_:str1 == _:str3); // by-reference equality (identity)
 assert(str3 == @("He"));
 ```
 
