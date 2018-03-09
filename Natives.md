@@ -1,3 +1,8 @@
+* [Config](#config)
+* [Miscellaneous](#miscellaneous)
+* [Strings](#strings)
+* [Tasks](#tasks)
+
 ## Config
 ```pawn
 native pp_hook_strlen(bool:hook);
