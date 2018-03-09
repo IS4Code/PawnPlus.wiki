@@ -1,3 +1,14 @@
+* [Strings](#strings)
+  * [Creating, concatenating, and passing dynamic strings](#creating-concatenating-and-passing-dynamic-strings)
+  * [Global vs. local strings](#global-vs-local-strings)
+  * [Split and compare on dynamic strings](#split-and-compare-on-dynamic-strings)
+* [Tasks](#tasks)
+  * [Waiting a specific amount of time](#waiting-a-specific-amount-of-time)
+  * [Returning from an asynchronous function.](#returning-from-an-asynchronous-function)
+  * [Waiting for a user-defined event](#waiting-for-a-user-defined-event)
+  * [Combining strings and tasks](#combining-strings-and-tasks)
+  * [Waiting for a player return (by IP address)](#waiting-for-a-player-return-by-ip-address)
+
 ## Strings
 ### Creating, concatenating, and passing dynamic strings
 ```pawn
@@ -85,7 +96,7 @@ public OnPlayerCommandText(playerid, cmdtext[])
 ```
 
 ## Tasks
-### Waiting a specified amount of time
+### Waiting a specific amount of time
 ```pawn
 stock Countdown()
 {
@@ -100,7 +111,7 @@ stock Countdown()
 // Note: Waiting blocks the execution of the whole code up to the first public function. To make a function that returns immediately, use CallLocalFunction.
 ```
 
-### Returning from an asynchronous function.
+### Returning from an asynchronous function
 ```pawn
 public OnFilterScriptInit()
 {
@@ -188,7 +199,7 @@ public OnFilterScriptInit()
 stock task:WhenPlayerReturns(ip[])
 {
     new task:t = task_new();
-    pawn_register_callback(#OnPlayerConnect, #SingleFireIpTaskHandler, "eds", t, ip); //"e" does not need an argument
+    pawn_register_callback(#OnPlayerConnect, #SingleFireIpTaskHandler, "eds", t, ip);
     return t;
 }
 
