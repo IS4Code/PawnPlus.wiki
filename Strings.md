@@ -1,5 +1,13 @@
 This plugin introduces dynamically allocated strings (of cells). These strings are manipulated using their addresses in memory (pointers), tagged either `String` or `GlobalString` (more on the difference later). It is also possible to pass such a string to (almost) any native function without intermediate copying of the characters.
 
+* [Usage](#usage)
+* [Native interoperability](#native-interoperability)
+* [The null string](#the-null-string)
+* [String lifetime and garbage collection](#string-lifetime-and-garbage-collection)
+* [Null characters](#null-characters)
+* [Strings as arrays and arrays as strings](#strings-as-arrays-and-arrays-as-strings)
+* [Examples](Examples#strings)
+
 ### Usage
 The standard way of creating such a string is using `str_new` (aliased as `@`) on an array of characters:
 
@@ -78,7 +86,7 @@ public StringReceiver(str[])
 ```
 If `str_addr` hadn't been used, the compiler would issue a warning, but wouldn't attempt to convert the value. This is also the second way to extract the contents of a dynamically allocated string, one which doesn't require to know the size of the buffer.
 
-### Null string
+### The null string
 There is a special string value, `STRING_NULL`, which is an immutable special string that can be used in all functions but is always empty and not modifiable. It also has a special behaviour when used as an argument for variadic functions:
 ```pawn
 public OnFilterScriptInit()
@@ -192,3 +200,5 @@ public OnFilterScriptInit()
     print(data2[_:S_FIELD3]); //abcdefghijklmno
 }
 ```
+
+### [Examples](Examples#strings)
