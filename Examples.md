@@ -182,3 +182,49 @@ public OnFilterScriptInit()
     print_s(str);
 }
 ```
+
+### Waiting for a player return (by IP address)
+```pawn
+stock task:WhenPlayerReturns(ip[])
+{
+    new task:t = task_new();
+    pawn_register_callback(#OnPlayerConnect, #SingleFireIpTaskHandler, "eds", t, ip); //"e" does not need an argument
+    return t;
+}
+
+// A handler that checks the IP address of a player and compares it to the one it is bound to.
+forward SingleFireIpTaskHandler(callback:id, task:task, ip[], playerid);
+public SingleFireIpTaskHandler(callback:id, task:task, ip[], playerid)
+{
+    new ip2[16];
+    GetPlayerIp(playerid, ip2, sizeof ip2);
+    if(!strcmp(ip, ip2))
+    {
+        pawn_unregister_callback(id);
+        task_set_result(task, playerid);
+    }
+}
+
+public OnPlayerConnect(playerid)
+{
+    new ip[16];
+    GetPlayerIp(playerid, ip, sizeof ip);
+    new task:t = task_new();
+    pawn_register_callback(#OnPlayerDisconnect, #SingleFireIdTaskHandler, "eds", t, playerid);
+    await t;
+    // GetPlayerIp does not work on disconnect, so it is temporarily stored here.
+    printf("%d disconnected!", playerid);
+    playerid = await(WhenPlayerReturns(ip));
+    printf("%d is back!", playerid);
+}
+
+forward SingleFireIdTaskHandler(callback:id, task:task, stored_id, test_id);
+public SingleFireIdTaskHandler(callback:id, task:task, stored_id, test_id)
+{
+    if(stored_id == test_id)
+    {
+        pawn_unregister_callback(id);
+        task_set_result(task, test_id);
+    }
+}
+```
