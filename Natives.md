@@ -7,7 +7,7 @@
 ```pawn
 native pp_hook_strlen(bool:hook);
 ```
-Dynamic strings can hold the null character, but AMX API function `amx_StrLen` ignores the characters that come after it. It is hooked by default to take null characters into account, but in can be toggled.
+Dynamic strings can hold the null character, but AMX API function `amx_StrLen` ignores the characters that come after it. It is hooked by default to take null characters into account for dynamic strings, but it can be toggled.
 
 ## Miscellaneous
 ```pawn
