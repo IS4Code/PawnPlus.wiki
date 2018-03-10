@@ -13,7 +13,7 @@ Dynamic strings can hold the null character, but AMX API function `amx_StrLen` i
 ```pawn
 native pawn_call_native(const function[], const format[], {_,AmxString,Float}:...);
 ```
-You can use this function to call a native function specified by its name. The native function must be used at least one in the whole script, or it will not be found. `format` accepts the same specifiers as `CallLocalFunction`. -1 is returned if the function cannot be found, and -2 is returned in case of an error.
+You can use this function to call a native function specified by its name. The native function must be used at least once in the whole script, or it will not be found. `format` accepts the same specifiers as `CallLocalFunction`. -1 is returned if the function cannot be found, and -2 is returned in case of an error.
 
 ```pawn
 native callback:pawn_register_callback(const callback[], const handler[], const additional_format[], {_,Float}:...);
