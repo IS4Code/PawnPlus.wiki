@@ -112,7 +112,7 @@ Converts the specified floating-point value to a string.
 ```pawn
 stock String:str_val({_,StringTags,Float}:val, tag=tagof(val));
 ```
-Returns a new string from the argument (can be integer, float or another string), or `STRING_NULL` if another tag is used.
+Returns a new string from the argument (can be integer, float or another string), or `STRING_NULL` if another tag is used. This function as an alias `@@` but it is enabled only if `PP_MORE_ALIASES` is defined.
 
 ```pawn
 native String:str_cat(StringTag:str1, StringTag:str2);
