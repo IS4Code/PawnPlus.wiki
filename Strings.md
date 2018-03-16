@@ -86,6 +86,37 @@ public StringReceiver(str[])
 ```
 If `str_addr` hadn't been used, the compiler would issue a warning, but wouldn't attempt to convert the value. This is also the second way to extract the contents of a dynamically allocated string, one which doesn't require to know the size of the buffer.
 
+Using dynamic strings is safe if the function uses the string as its input and does't modify the contents (usually coupled with `const` in the declaration), but it is also possible to use them as buffers for functions that modify the contents.
+
+Converting these functions is not always simple or consistent, because while standard Pawn functions and plugins use `amx_GetAddr`, SA-MP doesn't use it for output strings, and it computes the pointer from the address directly, without any checks. "Well-behaved" functions can be converted in the standard way, but the size of the string must be taken into account:
+```pawn
+native strcat_s_impl(AmxString:dest, const source[], maxlength) = strcat;
+stock strcat_s(StringTag:dest, const source[])
+{
+    return strcat_s_impl(dest, source, str_len(dest) + 1);
+}
+```
+The correct size is indeed `str_len(dest) + 1`, because the actual buffer includes the null character. Unfortunately, calling this produces an error, since `strcat` itself checks the validity of the address it obtains. This cannot be circumvented without relying on the memory layout of the executable, but only the standard library functions do this.
+
+Normal SA-MP functions access the address directly, which means that the address of the actual character data must be passed. This is represented by `AmxStringBuffer:`:
+```pawn
+native GetPlayerNameStrImpl(playerid, AmxStringBuffer:name, len) = GetPlayerName;
+stock String:GetPlayerNameStr(playerid)
+{
+    new String:str = str_new_buf(MAX_PLAYER_NAME);
+    str_resize(str, GetPlayerNameStrImpl(playerid, str, MAX_PLAYER_NAME));
+    return str;
+}
+```
+`GetPlayerNameStrImpl` can be called directly, but for convenience, a function that creates the output string automatically should be used. `str_new_buf` creates a new empty string and sets its size to `size - 1`. The conversion to `AmxStringBuffer:` returns the address of the characters, which is guaranteed to be a block of memory of at least `size` bytes (including the null character). `GetPlayerName` then writes directly into the buffer, and returns the number of characters written, which is then used to truncate the string (null characters aren't used to determine the size of dynamic strings).
+
+Since `AmxStringBuffer:` is the actual address of the characters, you can add bytes to it to produce a pointer into the middle of the string. Currently, this relies on the number of bytes, but it may be changed to the number of cells in the future, so it should not be relied upon:
+```pawn
+new String:str = str_new("My name is _______________________");
+GetPlayerNameStrImpl(playerid, str_buf_addr(str)+44, MAX_PLAYER_NAME);
+print_s(str);
+```
+
 ### The null string
 There is a special string value, `STRING_NULL`, which is an immutable special string that can be used in all functions but is always empty and not modifiable. It also has a special behaviour when used as an argument for variadic functions:
 ```pawn
