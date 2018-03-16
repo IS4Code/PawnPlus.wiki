@@ -9,6 +9,11 @@ native pp_hook_strlen(bool:hook);
 ```
 Dynamic strings can hold the null character, but AMX API function `amx_StrLen` ignores the characters that come after it. It is hooked by default to take null characters into account for dynamic strings, but it can be toggled.
 
+```pawn
+native pp_hook_check_ref_args(bool:hook);
+```
+Variadic functions (with `...`) pass all arguments by reference, meaning `amx_GetAddr` will be used on the actual variable and not on the string address. It is possible to look into the variable if it contains a string address, but this decreases performance of _every_ call and may misinterpret normal values. This function enables this behaviour.
+
 ## Miscellaneous
 ```pawn
 native pawn_call_native(const function[], const format[], {_,AmxString,Float}:...);
@@ -48,6 +53,11 @@ This function actually calls `str_new_arr` with `size-1`. Should be used only on
 native AmxString:str_addr(StringTag:str);
 ```
 This function is called by every assignment to an `AmxString` variable. It obtains the address of the string object relative to the data section of the AMX machine, so that it will be rejected by `amx_GetAddr` and handled by its hook.
+
+```pawn
+native AmxStringBuffer:str_buf_addr(StringTag:str);
+```
+Like `str_addr`, but returns the address of the character data of the string instead of the string instance itself. Useful for SA-MP native functions that do not call `amx_GetAddr` to obtain the address. Automatically called when a conversion to `AmxStringBuffer` occurs.
 
 ```pawn
 native GlobalString:str_to_global(StringTag:str);
@@ -90,7 +100,7 @@ native str_setc(StringTag:str, pos, value);
 Sets the cell/character at the specified position. Returns the original character, or `INVALID_CHAR` on failure.
 
 ```pawn
-native bool:str_cmp(StringTag:str1, StringTag:str2);
+native str_cmp(StringTag:str1, StringTag:str2);
 ```
 Compares two strings for (case-sensitive) equality. Returns a negative value if the first string precedes the second, a positive number if the first string follows the second, or 0 if they are equal. Used by the `==` operator.
 
@@ -98,6 +108,11 @@ Compares two strings for (case-sensitive) equality. Returns a negative value if 
 native bool:str_empty(StringTag:str);
 ```
 Returns true if the string is empty (i.e. its length is zero).
+
+```pawn
+native bool:str_equal(StringTag:str1, StringTag:str2);
+```
+Return true if the two strings are equal (if they contain the same characters). Used by `operator==(StringTag:,StringTag:)`.
 
 ```pawn
 native String:str_int(val);
@@ -154,6 +169,26 @@ native String:str_resize(StringTag:str, size, padding=0);
 ```
 Sets the length of the string. If the string will be longer, `padding` will fill the new cells.
 
+```pawn
+native String:str_format(const format[], {StringTags,Float,_}:...);
+```
+Analogous to standard `format`, except that it returns a dynamic string. All standard formatting specifiers are usable, and several new ones can be used. `%S` and `%Q` behave the same way as `%s` and `%q`, but they accept dynamic strings (`String:` and `GlobalString:`, _not_ `AmxString:`). In addition, `%o` is included to format a number using base 8.
+
+```pawn
+native String:str_format_s(StringTag:format, {StringTags,Float,_}:...);
+```
+The same as above, but the format string is represented by a dynamic string.
+
+```pawn
+native String:str_set_format(StringTag:target, const format[], {StringTags,Float,_}:...);
+```
+Instead of creating a new string instance, this uses an existing instance to store the output.
+
+```pawn
+native String:str_set_format_s(StringTag:target, StringTag:format, {StringTags,Float,_}:...);
+```
+The same as above, but the format string is represented by a dynamic string.
+
 ## Tasks
 ```pawn
 native task:wait_ticks(ticks);
@@ -171,7 +206,7 @@ native task:task_new();
 Creates a new non-finished task and returns its ID.
 
 ```pawn
-native task_set_result(task:task, {_,Float}:result);
+native task_set_result(task:task, {_,Float,StringTags}:result);
 ```
 Sets the result of a task.
 
@@ -196,6 +231,6 @@ native task_await(task:task);
 Performs a non-blocking waiting for the completion of the specified task. Returns the result of the task after it is completed. Aliased as `await` if `PP_NO_ALIASES` is not defined.
 
 ```pawn
-native task_yield({_,Float}:value);
+native task_yield({_,Float,StringTags}:value);
 ```
 Sets the result of the immediate containing public function after the execution is paused. Aliased as `yield` if `PP_NO_ALIASES` is not defined.
