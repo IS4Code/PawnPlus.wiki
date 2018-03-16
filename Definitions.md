@@ -20,9 +20,14 @@ Always use `StringTag` in a parameter list (if you don't expect a specific type 
 
 You can disable this definition by defining `PP_NO_ALIASES` before the inclusion of the script.
 
+```pawn
+#define @@ str_val
+```
+If a lot of conversions happens, you might want to use this define (disabled by default, use `PP_MORE_ALIASES`) in that case. However, since this introduces conflicts with other libraries, using `%` for concatenation with values, or `str_format` for performance is advised.
+
 ### Tasks
 ```pawn
-#define await task_await
-#define yield task_yield
+#define await%9\32;%0; task_await(%0);
+#define yield%9\32;%0; task_yield(%0);
 ```
-These are just aliases for comfort and similarity to other programming languages. You can disable them via `PP_NO_ALIASES` as well.
+These are aliases for comfort and similarity to other programming languages. You can disable them via `PP_NO_ALIASES` as well. Do _not_ use this in a compound expression, only as a direct statement (`await x;`) or in assignment (`new y = await x;`) since it could misinterpret parentheses.
