@@ -39,7 +39,9 @@ assert(_:str1 == _:str3); // by-reference equality (identity)
 assert(str3 == @("He"));
 ```
 
-For convenience, there are two operators defined on dynamic strings: `+` (concatenation), and `==` (by-value equality). Using other operators on strings is strictly prohibited since it's most likely a mistake.
+For convenience, there are three operators defined on dynamic strings: `+` (concatenation, routed to `str_cat`), `==` (by-value equality, routed to `str_equal`), and `%`. Using other operators on strings is strictly prohibited since it's most likely a mistake.
+
+Because the Pawn compiler does some reordering to the arguments of `+` if they are not all the same tag, `%` has to be used if this happens. Integers and floats can be also converted to strings automatically if they are used in a string position, but this behaviour can be disabled by defining `PP_NO_AUTO_STRINGS`. `%` can concatenate strings with values by default.
 
 You can copy the contents of the string easily back to a buffer:
 ```pawn
