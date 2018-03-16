@@ -25,7 +25,7 @@ native callback:pawn_register_callback(const callback[], const handler[], const 
 ```
 Registers a new handler for a callback specified by its name. The handler must be a public function, which will be called every time before `callback` is to be called in the script. Additional parameters may be prepended to the parameters of the callback, which could be used to keep a "state" together with the handler instance.
 
-In addition to common `CallLocalFunction` or `SetTimerEx` specifiers, `additional_format` also supports `a` (array, its size is implied as the next argument), and `e` (the new event ID, the same that the function returns).
+In addition to common `CallLocalFunction` specifiers, `additional_format` also supports `a` (array, its size is implied as the next argument), and `e` (the new event ID, the same that the function returns).
 
 ```pawn
 native pawn_unregister_callback(callback:id);
