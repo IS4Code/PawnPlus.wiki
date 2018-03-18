@@ -27,7 +27,7 @@ Notice the argument in `threaded(false)`. In a threaded block, you may want to c
 
 To address this reason, using `thread(true)` will run the thread in the auto-sync mode, which will synchronize _all_ native calls with the process tick of the server. The main code will run in parallel, but any native call will pause the execution and wait until the next process tick happens, then executes the call and resumes the thread.
 
-Use the auto-sync mode whenever you only have a small amount of non-CPU-extensive native calls, and the work is done only by your script. If the work is done by a native function instead, use `threaded(false)`, because otherwise the function would be run synchronously.
+Use the auto-sync mode whenever you only have a small amount of non-CPU-intensive native calls, and the work is done only by your script. If the work is done by a native function instead, use `threaded(false)`, because otherwise the function would be run synchronously.
 
 ## Callbacks
 
