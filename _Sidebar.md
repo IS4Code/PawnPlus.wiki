@@ -2,6 +2,7 @@
 * Tutorials
   * [Strings](Strings)
   * [Tasks](Tasks)
+  * [Threading](Threading)
 * Lists
   * [Natives](Natives)
   * [Definitions](Definitions)
