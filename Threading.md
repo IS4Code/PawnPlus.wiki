@@ -13,7 +13,7 @@ However, since Pawn and AMX weren't designed with the support for multi-threaded
 Beause of the limitations, instead of specifying the function containing the code that should be run concurrently, the execution of the code is "transferred" to a new thread, which will then run it in parallel with the main server's thread.
 ```pawn
 print("begin");
-threaded(false)
+threaded(sync_explicit)
 {
     for(new i = 0; i < 10000; i++) printf("%d", i);
 }
@@ -23,38 +23,34 @@ The `threaded` pseudo-statement is a convenient syntactic shortcut to enclosing 
 
 ## Synchronisation
 
-Notice the argument in `threaded(false)`. In a threaded block, you may want to call native functions, but doing so could introduce race conditions (effects when the result of a process can be affected by the order of concurrent operations). For functions like `GetPlayerPos`, `strcmp`, or `gettime`, which have no side effects, it doesn't matter, but changing e.g. a server rule when somebody wants to read it may produce inconsistent behaviour.
+Notice the argument in `threaded(sync_explicit)`. In a threaded block, you may want to call native functions, but doing so could introduce race conditions (effects when the result of a process can be affected by the order of concurrent operations). For functions like `GetPlayerPos`, `strcmp`, or `gettime`, which have no side effects, it doesn't matter, but changing e.g. a server rule when somebody wants to read it may produce inconsistent behaviour.
 
-To address this reason, using `thread(true)` will run the thread in the auto-sync mode, which will synchronize _all_ native calls with the process tick of the server. The main code will run in parallel, but any native call will pause the execution and wait until the next process tick happens, then executes the call and resumes the thread.
+To address this reason, using `thread(sync_auto)` will run the thread in the auto-sync mode, which will synchronize _all_ native calls with the process tick of the server. The main code will run in parallel, but any native call will pause the execution and wait until the next process tick happens, then executes the call and resumes the thread.
 
-Use the auto-sync mode whenever you only have a small amount of non-CPU-intensive native calls, and the work is done only by your script. If the work is done by a native function instead, use `threaded(false)`, because otherwise the function would be run synchronously.
+Use the auto-sync mode whenever you only have a small amount of non-CPU-intensive native calls, and the work is done only by your script. If the work is done by a native function instead, use `threaded(sync_explicit)`, because otherwise the function would be run synchronously.
 
 ## Callbacks
 
-At the moment, due to the shared heap-stack memory block, at most one thread is allowed to execute code in a single AMX machine, including the main thread. This means that if a callback is to be executed, it cannot do so until there is no thread running a code in the AMX. Currently, the plugin will wait with the execution until the thread is paused, since pausing the thread itself is problematic.
+At the moment, due to the shared heap-stack memory block, at most one thread is allowed to execute code in a single AMX machine, including the main thread. This means that if a callback is to be executed, it cannot do so while there is a thread running the code in the AMX. The parameter of `thread_detach` specifies when the callback should happen.
 
 The thread is paused whenever a native call in the auto-sync mode happens, when the threaded block ends, or when `thread_sync` is called. This native function pauses the thread until the next tick happens, doing effectively nothing in itself in the auto-sync mode (since the synchronisation happens there anyway).
 
+If the thread is paused, the callback can proceed. In some cases, it is also safe for the thread to be paused without having to explicitly synchronise it, via `sync_interrupt` as the argument.
+
 Consider the following code:
 ```pawn
-stock delay(ticks)
-{
-    new end = GetTickCount()+ticks;
-    while(GetTickCount() < end) {}
-}
-
 forward Work();
 public Work()
 {
     printf("A");
-    threaded(false)
+    threaded(sync_explicit)
     {
         printf("B");
-        delay(500);
+        thread_sleep(500);
         printf("C");
-        delay(500);
+        thread_sleep(500);
         printf("D");
-        delay(500);
+        thread_sleep(500);
         printf("E");
     }
     printf("F");
@@ -78,7 +74,7 @@ However, when `thread_sync();` is put before `printf("E");`, it pauses the execu
 
 ## Tasks
 
-At the moment, threads and tasks are incompatible. Using `await` or doing any calls that suspend the execution of the code is not supported in a threaded block, and other task functions like `task_set_result` may be only called in the auto-sync mode.
+The task API was not designed to be thread-safe, hence it is not advised to call task-related functions in a threaded block. It is possible to run threaded code in a task continuation, but not vice-versa. You can, however, call `task_set_result` after a threaded block, or inside if the thread is in the auto-sync mode.
 
 ## Strings
 
