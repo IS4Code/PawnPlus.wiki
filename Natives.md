@@ -2,6 +2,7 @@
 * [Miscellaneous](#miscellaneous)
 * [Strings](#strings)
 * [Tasks](#tasks)
+* [Threads](#threads)
 
 ## Config
 ```pawn
@@ -191,12 +192,12 @@ The same as above, but the format string is represented by a dynamic string.
 
 ## Tasks
 ```pawn
-native task:wait_ticks(ticks);
+native wait_ticks(ticks);
 ```
 Performs a non-blocking wait for the specified number of server ticks. If `ticks` is zero, returns immediately. If `ticks` is negative, waits forever.
 
 ```pawn
-native task:wait_ms(interval);
+native wait_ms(interval);
 ```
 Performs a non-blocking wait for the specified number of milliseconds. If `interval` is zero, returns immediately. If `interval` is negative, waits forever.
 
@@ -234,3 +235,36 @@ Performs a non-blocking waiting for the completion of the specified task. Return
 native task_yield({_,Float,StringTags}:value);
 ```
 Sets the result of the immediate containing public function after the execution is paused. Aliased as `yield` if `PP_NO_ALIASES` is not defined.
+
+## Threads
+```pawn
+native thread_detach(sync_flags:flags);
+```
+Detaches the execution of the code from the main thread, executing it in a new thread on the next tick. `flags` may specify how outer synchronisation happens in the new thread.
+
+```pawn
+native thread_attach();
+```
+Attachs the execution back to the main thread.
+
+The two functions above are wrapped in the `threaded` pseudo-statement which calls them automatically when appropriate.
+
+```pawn
+native thread_sync();
+```
+If the thread was created with `sync_explicit`, callbacks to the code are delayed after the thread ends. Calling this function executes them immediately.
+
+```pawn
+native thread_sleep(ms);
+```
+Pauses the thread for the specified number of milliseconds. Works in the main thread too (will pause the server).
+
+```pawn
+native thread_id(id[], size=sizeof id);
+```
+Returns the identifier of the current thread, usually numeric.
+
+```pawn
+native String:thread_id_s();
+```
+The same as above, but using a dynamic string.
