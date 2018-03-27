@@ -33,4 +33,4 @@ if(list_get_checked(l, 2, val))
 ```
 The tag check follows the standard Pawn conventions of tag compatibility. If the variable is untagged, the function succeeds if the tag of the value is weak, and the function fails if the tags are not identical. User-defined conversions are not used, with the only exception of being able to return `GlobalString` as a `String`.
 
-Once you are done with the list, call `list_delete` to deallocate its memory. Note however that the list instance doesn't taky any ownership of String and GlobalString values stored inside. Their lifetime remains the same.
+Once you are done with the list, call `list_delete` to deallocate its memory. Note however that the list instance doesn't take any ownership of String and GlobalString values stored inside. Their lifetime remains the same.
