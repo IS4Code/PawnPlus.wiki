@@ -3,6 +3,7 @@
   * [Strings](Strings)
   * [Tasks](Tasks)
   * [Threading](Threading)
+  * [Lists](Lists)
 * Lists
   * [Natives](Natives)
   * [Definitions](Definitions)
