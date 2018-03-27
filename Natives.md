@@ -35,20 +35,26 @@ Removes the handler specified by its ID so it will not be triggered anymore.
 
 ### Strings
 ```pawn
-native String:str_new(const str[], mode=str_preserve);
+native String:str_new(const str[], str_create_mode:mode=str_preserve);
 ```
 Creates a new (local) dynamic string from a string buffer (packed or unpacked). The `mode` parameter specifies the combination of operations that should be performed on the string after creation. If `str_truncate` is set, the function will trim the cells to single bytes. If `str_no_nulls` is set, it will replace all occurences of the null character with `0x00FFFF00` (the highest byte is 0 so that it is not recognized as a packed string, but it is not a null character as understood by `amx_StrLen`.
+
+```pawn
+native String:str_new_arr(const arr[], size=sizeof(arr), str_create_mode:mode=str_preserve);
+```
+Creates a new (local) dynamic string from an array of cells. `mode` works the same way as for `str_new`.
+
+```pawn
+native String:str_new_static(const str[], str_create_mode:mode=str_preserve, size=sizeof(str));
+```
+This function is intended to be used for "static" strings, i.e. string literals (`"abc"`) or auto-sized const strings (`new const str[] = "abc";`). It uses the size of the array to determine the length of the string. Thanks to this, null characters in the string are correctly included in the new string. This works for packed strings too, but null characters at the end may not be recognized.
 
 By default, this native has an alias `@` (if `PP_NO_ALIASES` is not defined).
 
 ```pawn
-native String:str_new_arr(const arr[], size=sizeof(arr), mode=str_preserve);
+native String:str_new_buf(size);
 ```
-Creates a new (local) dynamic string from an array of cells. `mode` works the same way as for `str_new`.
-```pawn
-stock String:str_new_nulls(const str[], mode=str_preserve, size=sizeof(str));
-```
-This function actually calls `str_new_arr` with `size-1`. Should be used only on non-packed string literals that contain null characters.
+Creates a new string constructed from the null character repeated `size` times. Intended for use as an output buffer.
 
 ```pawn
 native AmxString:str_addr(StringTag:str);
@@ -71,7 +77,7 @@ native String:str_to_local(StringTag:str);
 Moves the string back to the local string pool in the same manner as `str_to_global`. It is _not_ called when an assignment from `GlobalString` to `String` occurs.
 
 ```pawn
-native str_free(&StringTag:str);
+native bool:str_delete(StringTag:str);
 ```
 Frees the memory containing the string object. Works on local strings too, but it is not recommended. Returns true on success.
 
@@ -114,6 +120,14 @@ Returns true if the string is empty (i.e. its length is zero).
 native bool:str_equal(StringTag:str1, StringTag:str2);
 ```
 Return true if the two strings are equal (if they contain the same characters). Used by `operator==(StringTag:,StringTag:)`.
+
+```pawn
+native str_findc(StringTag:str, value, offset=0);
+```
+Attempts to find a character in the string. Returns the first position of the character (starting from `offset`), or -1 on failure.
+
+native str_find(StringTag:str, StringTag:value, offset=0);
+Attempts to find a substring in the string. Returns the first position of the substring (starting from `offset`), or -1 on failure.
 
 ```pawn
 native String:str_int(val);
