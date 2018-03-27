@@ -158,10 +158,10 @@ forward OnTimer(GlobalString:str);
 public OnTimer(GlobalString:str)
 {
     print_s(str);
-    str_free(str);
+    str_delete(str);
 }
 ```
-The assignment hides a call to `str_to_global` which moves the string from the local pool into the global pool (no copying involved). Once there, the string will last for eternity unless either freed (using `str_free`) or moved back to the local pool (using `str_to_local`) and collected. Therefore, `OnTimer` may be equivalently designed like this:
+The assignment hides a call to `str_to_global` which moves the string from the local pool into the global pool (no copying involved). Once there, the string will last for eternity unless either freed (using `str_delete`) or moved back to the local pool (using `str_to_local`) and collected. Therefore, `OnTimer` may be equivalently designed like this:
 ```pawn
 forward OnTimer(String:str);
 public OnTimer(String:str)
