@@ -9,7 +9,7 @@ This plugin introduces dynamically allocated strings (of cells). These strings a
 * [Examples](Examples#strings)
 
 ### Usage
-The standard way of creating such a string is using `str_new` (aliased as `@`) on an array of characters:
+The standard way of creating such a string is using `@` (an alias of `str_new_static`) on an array of characters:
 
 ```pawn
 new String:str = @("Dynamic string");
@@ -50,6 +50,8 @@ new buffer[16];
 str_get(str, buffer);
 print(buffer);
 ```
+
+Before 0.4, `@` used to be an alias of `str_new`, but now it uses `str_new_static`. The difference is in how it obtains the length of the string. `str_new` looks for the null character in the string to mark the end, but `str_new_static` gets the length of the array in a parameter and uses that. Therefore it is also possible to get the null character in a string: `@("aa\0bb")`.
 
 ### Native interoperability
 Almost any native function can be changed so that instead of taking a string as a character array, it takes a dynamic string instead. Let's start with a simple function like `print`:
@@ -114,7 +116,7 @@ stock String:GetPlayerNameStr(playerid)
 
 Since `AmxStringBuffer:` is the actual address of the characters, you can add bytes to it to produce a pointer into the middle of the string. Currently, this relies on the number of bytes, but it may be changed to the number of cells in the future, so it should not be relied upon:
 ```pawn
-new String:str = str_new("My name is _______________________");
+new String:str = @("My name is _______________________");
 GetPlayerNameStrImpl(playerid, str_buf_addr(str)+44, MAX_PLAYER_NAME);
 print_s(str);
 ```
@@ -180,12 +182,12 @@ printf("%d %s", strlen(str), str); //12 A
 ```
 256 (0x100) does not fit into a byte, and so it is truncated into a null character when displayed, but functions like `strlen` check cells and not bytes. By default, `str_new` respects the original cells of the string and does not change them:
 ```pawn
-new String:str = @("A\256;bit longer");
+new String:str = str_new("A\256;bit longer");
 printf("%d %d", str_len(str), str_getc(str, 1)); //12 256
 ```
 In some cases, you might want to represent the string how it was _intended_ (i.e. with a proper null character. In this case, use `str_truncate` as the second argument to `str_new`:
 ```pawn
-new String:str = @("A\256;bit longer", str_truncate);
+new String:str = str_new("A\256;bit longer", str_truncate);
 printf("%d %d", str_len(str), str_getc(str, 1)); //12 0
 ```
 `str_truncate` will truncate all cells to a single byte. However, there is now a problem in SA-MP functions that use `amx_StrLen` to compute the length of the string. To fix it, this plugin also hooks the function, but since this affects almost any call to a native function taking a string, you might want to disable the hook:
@@ -195,17 +197,14 @@ native strlen_s(AmxString:string) = strlen;
 
 public OnFilterScriptInit()
 {
-    new String:str = @("A\256;bit longer", str_truncate);
+    new String:str = str_new("A\256;bit longer", str_truncate);
     printf("%d", strlen_s(str)); //12
     pp_hook_strlen(false);
     printf("%d", strlen_s(str)); //1
 }
 ```
-Another way to create a string with null characters is to use `str_new_nulls`:
-```pawn
-new String:str = str_new_nulls("A\0;bit longer");
-printf("%d", str_len(str)); //12
-```
+
+Since 0.4, the recommended way is to use `@`/`str_new_static` on string literals and automatically sized const arrays, and `str_new` on arrays where the length of the string may not match the size of the array. 
 
 ### Strings as arrays and arrays as strings
 Since dynamic strings can hold any number of any cells, they can effectively also store standard arrays, albeit they are not easily accessed:
