@@ -1,19 +1,19 @@
 Pawn has limited support for compound types and pratically zero support for dynamically-sized container types. PawnPlus adds a couple of containers which are dynamically sized and able to store values of any type. Internally, these containers store variants.
 
-* Variants
+* **[Variants](#variants)**
   * [Introduction](#introduction)
   * [Operations](#operations)
   * [Lifetime and garbage collection](#lifetime-and-garbage-collection)
   * [Types of variants](#types-of-variants)
-* Lists
+* **[Lists](#lists)**
   * [Introduction](#introduction-1)
   * [Operations](#operations-1)
   * [Iterating](#iterating)
   * [Lifetime](#lifetime)
   * [Generic lists](#generic-lists)
-* Maps
+* **[Maps](#maps)**
   * [Introduction](#introduction-2)
-  * [Introduction](#operations-2)
+  * [Operations](#operations-2)
   * [Iterating](#iterating-1)
   * [Generic maps](#generic-maps)
 
