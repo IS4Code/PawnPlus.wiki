@@ -1,10 +1,14 @@
-## Reference
+## Pages
+* [Home](Home)
 * Tutorials
   * [Strings](Strings)
   * [Tasks](Tasks)
   * [Threading](Threading)
   * [Dynamic containers](Dynamic-containers)
-* Lists
+    * [Variants](Dynamic-containers#variants)
+    * [Lists](Dynamic-containers#lists)
+    * [Maps](Dynamic-containers#maps)
+* Reference
   * [Natives](Natives)
   * [Definitions](Definitions)
 * [Examples](Examples)
