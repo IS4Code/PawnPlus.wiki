@@ -1,5 +1,4 @@
 ## Pages
-* [Home](Home)
 * Tutorials
   * [Strings](Strings)
   * [Tasks](Tasks)
