@@ -3,7 +3,7 @@
   * [Strings](Strings)
   * [Tasks](Tasks)
   * [Threading](Threading)
-  * [Lists](Lists)
+  * [Dynamic containers](Dynamic-containers)
 * Lists
   * [Natives](Natives)
   * [Definitions](Definitions)
