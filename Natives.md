@@ -17,9 +17,9 @@ Variadic functions (with `...`) pass all arguments by reference, meaning `amx_Ge
 
 ## Miscellaneous
 ```pawn
-native pawn_call_native(const function[], const format[], {_,AmxString,Float}:...);
+native pawn_call_native(const function[], const format[], AnyTag:...);
 ```
-You can use this function to call a native function specified by its name. The native function must be used at least once in the whole script, or it will not be found. `format` accepts the same specifiers as `CallLocalFunction`. -1 is returned if the function cannot be found, and -2 is returned in case of an error.
+You can use this function to call a native function specified by its name. The native function must be used at least once in the whole script, or it will not be found. `format` accepts the same  specifiers as `CallLocalFunction`, but enhanced with a couple of new ones. -1 is returned if the function cannot be found, and -2 is returned in case of an error.
 
 ```pawn
 native callback:pawn_register_callback(const callback[], const handler[], const additional_format[], {_,Float}:...);
