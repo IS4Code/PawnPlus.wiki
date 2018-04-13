@@ -1,6 +1,9 @@
 * [Config](#config)
 * [Miscellaneous](#miscellaneous)
 * [Strings](#strings)
+* [Variants](#variants)
+* [Lists](#lists)
+* [Maps](#maps)
 * [Tasks](#tasks)
 * [Threads](#threads)
 
@@ -24,6 +27,11 @@ You can use this function to call a native function specified by its name. The n
 Additional specifiers are `S`, which can be used for dynamic strings (tagged `String` or `GlobalString`), `v` for passing a variant, and `l` for passing a list of variants as the argument list.
 
 The type of the variant determines whether it is to be passed by value or by reference. If the variant is a single cell, its value is passed directly to the function. If it is an array variant, the array will be copied to the AMX machine and its address passed to the function. Using `*`, `a` or `s` as the specifier will pass directly the reference to the variable to the native function, and thus doesn't need any length after it.
+
+```pawn
+native pawn_call_public(const function[], const format[], AnyTag:...);
+```
+This function call a public function in the current script. It works exactly like `pawn_call_native`.
 
 ```pawn
 native callback:pawn_register_callback(const callback[], const handler[], const additional_format[], {_,Float}:...);
@@ -207,6 +215,381 @@ Instead of creating a new string instance, this uses an existing instance to sto
 native String:str_set_format_s(StringTag:target, StringTag:format, {StringTags,Float,_}:...);
 ```
 The same as above, but the format string is represented by a dynamic string.
+
+## Variants
+```pawn
+native Variant:var_new(AnyTag:value, tag_id=tagof(value));
+native Variant:var_new_arr(const AnyTag:value[], size=sizeof(value), tag_id=tagof(value));
+native Variant:var_new_str(const value[]);
+native Variant:var_new_var(VariantTag:value);
+```
+Creates a new variant from a value. Options are: a single value, an array, a string, or another variant to clone.
+
+```pawn
+native GlobalVariant:var_to_global(VariantTag:var);
+```
+Moves a variant to the global pool, where it will stay unless removed.
+
+```pawn
+native Variant:var_to_local(VariantTag:var);
+```
+Moves a variant back to the local pool.
+
+```pawn
+native bool:var_delete(VariantTag:var);
+```
+Deletes a variant, freeing its memory. Not needed for a local variant.
+
+```pawn
+native bool:var_is_valid(VariantTag:var);
+```
+Checks if the variant hasn't been deleted.
+
+```pawn
+native var_get(VariantTag:var, offset=0);
+native var_get_arr(VariantTag:var, AnyTag:value[], size=sizeof(value));
+native bool:var_get_safe(VariantTag:var, &AnyTag:value, offset=0, tag_id=tagof(value));
+native var_get_arr_safe(VariantTag:var, AnyTag:value[], size=sizeof(value), tag_id=tagof(value));
+```
+Obtains the value stored in the variant, either as a single cell (specifying an offset, if the variant contains an array), or an array. The `_safe` versions check the tag of the output variable, failing if it is not compatible. `var_get_arr`(`_safe`) returns the number of elements.
+
+```pawn
+native bool:var_set_cell(VariantTag:var, offset, AnyTag:value);
+native bool:var_set_cell_safe(VariantTag:var, offset, AnyTag:value, tag_id=tagof(value));
+```
+Sets a cell value in an array variant. Doesn't work on cell variants, since they are immutable.
+
+```pawn
+native var_tagof(VariantTag:var);
+```
+Returns the tag id of the value stored in the variant.
+
+```pawn
+native var_sizeof(VariantTag:var);
+```
+Returns the size of the variant in cells (1 for a cell variant).
+
+```pawn
+native bool:var_equal(VariantTag:var1, VariantTag:var2);
+```
+Checks if the two variants are equal. Returns true if they contain the same value. Usable as the `==` operator.
+
+```pawn
+native Variant:var_add(VariantTag:var1, VariantTag:var2);
+```
+Adds the values in two variants and produces a new one. Usable as the `+` operator.
+
+```pawn
+native Variant:var_sub(VariantTag:var1, VariantTag:var2);
+```
+Subtracts the values in two variants and produces a new one. Usable as the `-` operator.
+
+```pawn
+native Variant:var_mul(VariantTag:var1, VariantTag:var2);
+```
+Multiplies the values in two variants and produces a new one. Usable as the `*` operator.
+
+```pawn
+native Variant:var_div(VariantTag:var1, VariantTag:var2);
+```
+Divides the values in two variants and produces a new one. Usable as the `/` operator.
+
+```pawn
+native Variant:var_mod(VariantTag:var1, VariantTag:var2);
+```
+Computes the modulo of the values in two variants and produces a new one. Usable as the `%` operator.
+
+## Lists
+```pawn
+native List:list_new();
+```
+Creates a new list.
+
+```pawn
+native bool:list_delete(List:list);
+```
+Deletes a list and frees its memory. Required after you're done with the object.
+
+```pawn
+native list_size(List:list);
+```
+Returns the number of elements in the list.
+
+```pawn
+native bool:list_clear(List:list);
+```
+Removes all elements in the list.
+
+```pawn
+native list_add(List:list, AnyTag:value, index=-1, tag_id=tagof(value));
+native list_add_arr(List:list, const AnyTag:value[], index=-1, size=sizeof(value), tag_id=tagof(value));
+native list_add_str(List:list, const value[], index=-1);
+native list_add_var(List:list, VariantTag:value, index=-1);
+```
+Adds a new element from a list, constructed either from a single value, an array, a string, or a variant. Optionally, `index` can be used to specify the position of the new element in the list. Returns the index of the element.
+
+```pawn
+native list_add_list(List:list, List:range, index=-1);
+```
+Copies values from one list into another one. Returns the index where the values from `range` start in `list`.
+
+```pawn
+native bool:list_remove(List:list, index);
+```
+Removes an element from the list at a specific index. The following values are moved to fill the gap.
+
+```pawn
+native list_get(List:list, index, offset=0);
+native list_get_arr(List:list, index, AnyTag:value[], size=sizeof(value));
+native Variant:list_get_var(List:list, index);
+native bool:list_get_safe(List:list, index, &AnyTag:value, offset=0, tag_id=tagof(value));
+native list_get_arr_safe(List:list, index, AnyTag:value[], size=sizeof(value), tag_id=tagof(value));
+```
+Returns the value of an element in a list, at a specific index. The `_safe` versions check the tag of the output. Other semantics same as for variants.
+
+```pawn
+native bool:list_set(List:list, index, AnyTag:value, tag_id=tagof(value));
+native bool:list_set_arr(List:list, index, const AnyTag:value[], size=sizeof(value), tag_id=tagof(value));
+native bool:list_set_str(List:list, index, const value[]);
+native bool:list_set_var(List:list, index, VariantTag:value);
+```
+Replaces a value at a specific position in a list with a new one.
+
+```pawn
+native bool:list_set_cell(List:list, index, offset, AnyTag:value);
+native bool:list_set_cell_safe(List:list, index, offset, AnyTag:value, tag_id=tagof(value));
+```
+Sets the value of a single cell in an array stored in the list.
+
+```pawn
+native list_tagof(List:list, index);
+```
+Returns the tag of an element in the list.
+
+```pawn
+native list_sizeof(List:list, index);
+```
+Returns the size of an element in the list.
+
+```pawn
+native ListIterator:list_iter(List:list);
+```
+Creates a new iterator pointing to the beginning of the list.
+
+```pawn
+native ListIterator:list_next(ListIterator:iter);
+```
+Advances a list iterator by 1 (usable as the `++` operator).
+
+```pawn
+native bool:list_valid(List:list, ListIterator:iter);
+```
+Checks if an iterator points to an existing element in the list. Returns false for the end of the list.
+
+```pawn
+native iter_get(ListIterator:iter, offset=0);
+native iter_get_arr(ListIterator:iter, AnyTag:value[], size=sizeof(value));
+native Variant:iter_get_var(ListIterator:iter);
+native bool:iter_get_safe(ListIterator:iter, &AnyTag:value, offset=0, tag_id=tagof(value));
+native iter_get_arr_safe(ListIterator:iter, AnyTag:value[], size=sizeof(value), tag_id=tagof(value));
+```
+Same as `list_get`, but without the index (provided by the iterator).
+
+```pawn
+native bool:iter_set(ListIterator:iter, AnyTag:value, tag_id=tagof(value));
+native bool:iter_set_arr(ListIterator:iter, const AnyTag:value[], size=sizeof(value), tag_id=tagof(value));
+native bool:iter_set_str(ListIterator:iter, const value[]);
+native bool:iter_set_var(ListIterator:iter, VariantTag:value);
+native bool:iter_set_cell(ListIterator:iter, offset, AnyTag:value);
+native bool:iter_set_cell_safe(ListIterator:iter, offset, AnyTag:value, tag_id=tagof(value));
+```
+Same as `list_set`, but without the index.
+
+## Maps
+```pawn
+native Map:map_new();
+```
+Creates a new map.
+
+```pawn
+native map_delete(Map:map);
+```
+Deletes a map and frees its memory. Must be called when you are done with the object.
+
+```pawn
+native map_size(Map:map);
+```
+Returns the number of pairings in a map.
+
+```pawn
+native bool:map_add(Map:map, AnyTag:key, AnyTag:value, key_tag_id=tagof(key), value_tag_id=tagof(value));
+native bool:map_add_arr(Map:map, AnyTag:key, const AnyTag:value[], value_size=sizeof(value), key_tag_id=tagof(key), value_tag_id=tagof(value));
+native bool:map_add_str(Map:map, AnyTag:key, const value[], key_tag_id=tagof(key));
+native bool:map_add_var(Map:map, AnyTag:key, VariantTag:value, key_tag_id=tagof(key));
+native bool:map_arr_add(Map:map, const AnyTag:key[], AnyTag:value, key_size=sizeof(key), key_tag_id=tagof(key), value_tag_id=tagof(value));
+native bool:map_arr_add_arr(Map:map, const AnyTag:key[], const AnyTag:value[], key_size=sizeof(key), value_size=sizeof(value), key_tag_id=tagof(key), value_tag_id=tagof(value));
+native bool:map_arr_add_str(Map:map, const AnyTag:key[], const value[], key_size=sizeof(key), key_tag_id=tagof(key));
+native bool:map_arr_add_var(Map:map, const AnyTag:key[], VariantTag:value, key_size=sizeof(key), key_tag_id=tagof(key));
+native bool:map_str_add(Map:map, const key[], AnyTag:value, value_tag_id=tagof(value));
+native bool:map_str_add_arr(Map:map, const key[], const AnyTag:value[], value_size=sizeof(value), value_tag_id=tagof(value));
+native bool:map_str_add_str(Map:map, const key[], const value[]);
+native bool:map_str_add_var(Map:map, const key[], VariantTag:value);
+native bool:map_var_add(Map:map, VariantTag:key, AnyTag:value, value_tag_id=tagof(value));
+native bool:map_var_add_arr(Map:map, VariantTag:key, const AnyTag:value[], value_size=sizeof(value), value_tag_id=tagof(value));
+native bool:map_var_add_str(Map:map, VariantTag:key, const value[]);
+native bool:map_var_add_var(Map:map, VariantTag:key, VariantTag:value);
+```
+Creates a new pairing the map, specifying the key and the value. Returns true if the insertion was successful (i.e. no pairing with the same key was present). The key and the value can be constructed from a single cell, an array, a string, or a variant.
+
+```pawn
+native map_add_map(Map:map, Map:other, bool:overwrite);
+```
+Copies the pairings from `other` to `map`. If `overwrite` is true, it will overwrite the values if they are paired with a key from `other`. Returns the number of newly added pairs.
+
+```pawn
+native bool:map_remove(Map:map, AnyTag:key, key_tag_id=tagof(key));
+native bool:map_arr_remove(Map:map, const AnyTag:key[], key_size=sizeof(key), key_tag_id=tagof(key));
+native bool:map_str_remove(Map:map, const key[]);
+native bool:map_var_remove(Map:map, VariantTag:key);
+```
+Removes a pairing from a map, specified by its key.
+
+```pawn
+native map_get(Map:map, AnyTag:key, offset=0, key_tag_id=tagof(key));
+native map_get_arr(Map:map, AnyTag:key, AnyTag:value[], value_size=sizeof(value), key_tag_id=tagof(key));
+native Variant:map_get_var(Map:map, AnyTag:key, key_tag_id=tagof(key));
+native bool:map_get_safe(Map:map, AnyTag:key, &AnyTag:value, offset=0, key_tag_id=tagof(key), value_tag_id=tagof(value));
+native map_get_arr_safe(Map:map, AnyTag:key, AnyTag:value[], value_size=sizeof(value), key_tag_id=tagof(key), value_tag_id=tagof(value));
+native map_arr_get(Map:map, const AnyTag:key[], offset=0, key_size=sizeof(key), key_tag_id=tagof(key));
+native map_arr_get_arr(Map:map, const AnyTag:key[], AnyTag:value[], value_size=sizeof(value), key_size=sizeof(key), key_tag_id=tagof(key));
+native Variant:map_arr_get_var(Map:map, const AnyTag:key[], key_size=sizeof(key), key_tag_id=tagof(key));
+native bool:map_arr_get_safe(Map:map, const AnyTag:key[], &AnyTag:value, offset=0, key_size=sizeof(key), key_tag_id=tagof(key), value_tag_id=tagof(value));
+native map_arr_get_arr_safe(Map:map, const AnyTag:key[], AnyTag:value[], value_size=sizeof(value), key_size=sizeof(key), key_tag_id=tagof(key), value_tag_id=tagof(value));
+native map_str_get(Map:map, const key[], offset=0);
+native map_str_get_arr(Map:map, const key[], AnyTag:value[], value_size=sizeof(value));
+native Variant:map_str_get_var(Map:map, const key[]);
+native bool:map_str_get_safe(Map:map, const key[], &AnyTag:value, offset=0, value_tag_id=tagof(value));
+native map_str_get_arr_safe(Map:map, const key[], AnyTag:value[], value_size=sizeof(value), value_tag_id=tagof(value));
+native map_var_get(Map:map, VariantTag:key, offset=0);
+native map_var_get_arr(Map:map, VariantTag:key, AnyTag:value[], value_size=sizeof(value));
+native Variant:map_var_get_var(Map:map, VariantTag:key);
+native bool:map_var_get_safe(Map:map, VariantTag:key, &AnyTag:value, offset=0, value_tag_id=tagof(value));
+native map_var_get_arr_safe(Map:map, VariantTag:key, AnyTag:value[], value_size=sizeof(value), value_tag_id=tagof(value));
+```
+Obtains the value specified by its key from a map.
+
+```pawn
+native bool:map_set(Map:map, AnyTag:key, AnyTag:value, key_tag_id=tagof(key), value_tag_id=tagof(value));
+native bool:map_set_arr(Map:map, AnyTag:key, const AnyTag:value[], value_size=sizeof(value), key_tag_id=tagof(key), value_tag_id=tagof(value));
+native bool:map_set_str(Map:map, AnyTag:key, const value[], key_tag_id=tagof(key));
+native bool:map_set_var(Map:map, AnyTag:key, VariantTag:value, key_tag_id=tagof(key));
+native bool:map_arr_set(Map:map, const AnyTag:key[], AnyTag:value, key_size=sizeof(key), key_tag_id=tagof(key), value_tag_id=tagof(value));
+native bool:map_arr_set_arr(Map:map, const AnyTag:key[], const AnyTag:value[], value_size=sizeof(value), key_size=sizeof(key), key_tag_id=tagof(key), value_tag_id=tagof(value));
+native bool:map_arr_set_str(Map:map, const AnyTag:key[], const value[], key_size=sizeof(key), key_tag_id=tagof(key));
+native bool:map_arr_set_var(Map:map, const AnyTag:key[], VariantTag:value, key_size=sizeof(key), key_tag_id=tagof(key));
+native bool:map_str_set(Map:map, const key[], AnyTag:value, value_tag_id=tagof(value));
+native bool:map_str_set_arr(Map:map, const key[], const AnyTag:value[], value_size=sizeof(value), value_tag_id=tagof(value));
+native bool:map_str_set_str(Map:map, const key[], const value[]);
+native bool:map_str_set_var(Map:map, const key[], VariantTag:value);
+native bool:map_var_set(Map:map, VariantTag:key, AnyTag:value, value_tag_id=tagof(value));
+native bool:map_var_set_arr(Map:map, VariantTag:key, const AnyTag:value[], value_size=sizeof(value), value_tag_id=tagof(value));
+native bool:map_var_set_str(Map:map, VariantTag:key, const value[]);
+native bool:map_var_set_var(Map:map, VariantTag:key, VariantTag:value);
+```
+Sets the value for a specific key in a map, or adds a new one if it doesn't exist.
+
+```pawn
+native bool:map_set_cell(Map:map, AnyTag:key, offset, AnyTag:value, key_tag_id=tagof(key));
+native bool:map_set_cell_safe(Map:map, AnyTag:key, offset, AnyTag:value, key_tag_id=tagof(key), value_tag_id=tagof(value));
+native bool:map_arr_set_cell(Map:map, const AnyTag:key[], offset, AnyTag:value, key_size=sizeof(key), key_tag_id=tagof(key));
+native bool:map_arr_set_cell_safe(Map:map, const AnyTag:key[], offset, AnyTag:value, key_size=sizeof(key), key_tag_id=tagof(key), value_tag_id=tagof(value));
+native bool:map_str_set_cell(Map:map, const key[], offset, AnyTag:value);
+native bool:map_str_set_cell_safe(Map:map, const key[], offset, AnyTag:value, value_tag_id=tagof(value));
+native bool:map_var_set_cell(Map:map, VariantTag:key, offset, AnyTag:value);
+native bool:map_var_set_cell_safe(Map:map, VariantTag:key, offset, AnyTag:value, value_tag_id=tagof(value));
+```
+Sets the value of a single cell in an array specified by its key in a map.
+
+```pawn
+native map_key_at(Map:map, index, offset=0);
+native map_arr_key_at(Map:map, index, AnyTag:key[], key_size=sizeof(key));
+native Variant:map_var_key_at(Map:map, index);
+native bool:map_key_at_safe(Map:map, index, &AnyTag:key, offset=0, key_tag_id=tagof(key));
+native map_arr_key_at_safe(Map:map, index, AnyTag:key[], key_size=sizeof(key), key_tag_id=tagof(key));
+```
+Returns the key located at a specific numerical index in a map. Not very good for enumerating.
+
+```pawn
+native map_value_at(Map:map, index, offset=0);
+native map_arr_value_at(Map:map, index, AnyTag:value[], value_size=sizeof(value));
+native Variant:map_var_value_at(Map:map, index);
+native bool:map_value_at_safe(Map:map, index, &AnyTag:value, offset=0, value_tag_id=tagof(value));
+native map_arr_value_at_safe(Map:map, index, AnyTag:value[], value_size=sizeof(value), key_tag_id=tagof(value));
+```
+Returns the value located at a specific numerical index in a map.
+
+```pawn
+native map_tagof(Map:map, AnyTag:key, key_tag_id=tagof(key));
+native map_arr_tagof(Map:map, const AnyTag:key[], key_size=sizeof(key), key_tag_id=tagof(key));
+native map_str_tagof(Map:map, const key[]);
+native map_var_tagof(Map:map, VariantTag:key);
+```
+Returns the tag of a value specified by its key in a map.
+
+```pawn
+native map_sizeof(Map:map, AnyTag:key, key_tag_id=tagof(key));
+native map_arr_sizeof(Map:map, const AnyTag:key[], key_size=sizeof(key), key_tag_id=tagof(key));
+native map_str_sizeof(Map:map, const key[]);
+native map_var_sizeof(Map:map, VariantTag:key);
+```
+Returns the size of a value specified by its key in a map.
+
+```pawn
+native MapIterator:map_iter(Map:map);
+```
+Creates a new iterator pointing at the first key-value pair in the map (unordered).
+
+```pawn
+native MapIterator:map_next(MapIterator:iter);
+```
+Advances the map iterator by 1 (usable as the `++` operator).
+
+```pawn
+native bool:map_valid(Map:map, MapIterator:iter);
+```
+Checks if the iterator points to a valid pair in the map.
+
+```pawn
+native iter_get_key(MapIterator:iter, offset=0);
+native iter_get_key_arr(MapIterator:iter, AnyTag:value[], size=sizeof(value));
+native Variant:iter_get_key_var(MapIterator:iter);
+native bool:iter_get_key_safe(MapIterator:iter, &AnyTag:value, offset=0, tag_id=tagof(value));
+native iter_get_key_arr_safe(MapIterator:iter, AnyTag:value[], size=sizeof(value), tag_id=tagof(value));
+```
+Returns the key specified by an iterator in the map. Similar to `map_key_at`.
+
+```pawn
+native iter_get_value(MapIterator:iter, offset=0);
+native iter_get_value_arr(MapIterator:iter, AnyTag:value[], size=sizeof(value));
+native Variant:iter_get_value_var(MapIterator:iter);
+native bool:iter_get_value_safe(MapIterator:iter, &AnyTag:value, offset=0, tag_id=tagof(value));
+native iter_get_value_arr_safe(MapIterator:iter, AnyTag:value[], size=sizeof(value), tag_id=tagof(value));
+```
+Returns the value specified by an iterator in the map. Similar to `map_value_at`.
+
+```pawn
+native bool:iter_set_value(MapIterator:iter, AnyTag:value, value_tag_id=tagof(value));
+native bool:iter_set_value_arr(MapIterator:iter, const AnyTag:value[], size=sizeof(value), value_tag_id=tagof(value));
+native bool:iter_set_value_str(MapIterator:iter, const value[]);
+native bool:iter_set_value_var(MapIterator:iter, VariantTag:value);
+```
+Sets the value in a pair pointed to by the iterator.
+
+```pawn
+native bool:iter_set_value_cell(MapIterator:iter, offset, AnyTag:value);
+native bool:iter_set_value_cell_safe(MapIterator:iter, offset, AnyTag:value, value_tag_id=tagof(value));
+```
+Sets a single cell in an array value for a pair pointed to by the iterator.
 
 ## Tasks
 ```pawn
