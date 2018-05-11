@@ -138,12 +138,12 @@ for(new i = 0; i < list_size(l); i++)
 ```
 This way is fine, since accessing a list element by its index takes constant time. However, there is also a C++-like way, using iterator objects:
 ```pawn
-for(new ListIterator:i = list_iter(l); list_valid(l, i); i++)
+for(new ListIterator:i = list_iter(l); list_iter_valid(l, i); i++)
 {
     printf("%d", iter_get(i));
 }
 ```
-Here, a new iterator is created, which initially points to the first element in the list. `++` operator is overloaded on the iterator and advances it to the next element. Once the iterator stops pointing to the list, `list_valid` returns false and the loop is closed. Internally, `list_valid` compares the iterator with the pointer to the end of the internal vector, so it will only work for this specific purpose.
+Here, a new iterator is created, which initially points to the first element in the list. `++` operator is overloaded on the iterator and advances it to the next element. Once the iterator stops pointing to the list, `list_iter_valid` returns false and the loop is closed. Internally, `list_iter_valid` compares the iterator with the pointer to the end of the internal vector, so it will only work for this specific purpose.
 
 Iterators can be used to represent a specific place in a specific list and pass that with a single value.
 
@@ -156,7 +156,7 @@ new List:l = list_new();
 new GlobalString:s = @("str");
 list_add(l, s); //string is passed by reference
 list_delete(l);
-assert str_is_valid(s); //s still exists and must be deleted
+assert str_valid(s); //s still exists and must be deleted
 ```
 
 ### Generic lists
@@ -235,7 +235,7 @@ new Map:m = map_new();
 map_add(m, 1, 5.0);
 map_add(m, 1.1, false);
 map_add(m, true, 0);
-for(new MapIterator:i = map_iter(m); map_valid(m, i); i++)
+for(new MapIterator:i = map_iter(m); map_iter_valid(m, i); i++)
 {
     new c, Float:f;
     if(iter_get_key_safe(i, c)) printf("%d", c);
