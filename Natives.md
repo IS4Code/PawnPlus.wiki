@@ -1,11 +1,13 @@
 * [Config](#config)
 * [Miscellaneous](#miscellaneous)
+* [Guards](#guards)
 * [Strings](#strings)
 * [Variants](#variants)
 * [Lists](#lists)
 * [Maps](#maps)
 * [Tasks](#tasks)
 * [Threads](#threads)
+* [Tags](#tags)
 
 ## Config
 ```pawn
@@ -18,15 +20,30 @@ native pp_hook_check_ref_args(bool:hook);
 ```
 Variadic functions (with `...`) pass all arguments by reference, meaning `amx_GetAddr` will be used on the actual variable and not on the string address. It is possible to look into the variable if it contains a string address, but this decreases performance of _every_ call and may misinterpret normal values. This function enables this behaviour.
 
+```pawn
+native pp_num_tasks();
+native pp_num_local_strings();
+native pp_num_global_strings();
+native pp_num_local_variants();
+native pp_num_global_variants();
+native pp_num_lists();
+native pp_num_maps();
+native pp_num_guards();
+```
+
+Obtains the sizes of various pools.
+
 ## Miscellaneous
 ```pawn
 native pawn_call_native(const function[], const format[], AnyTag:...);
 ```
-You can use this function to call a native function specified by its name. The native function must be used at least once in the whole script, or it will not be found. `format` accepts the same  specifiers as `CallLocalFunction`, but enhanced with a couple of new ones. -1 is returned if the function cannot be found, and -2 is returned in case of an error.
+You can use this function to call a native function specified by its name. The native function doesn't have to be used in the script. `format` accepts the same  specifiers as `CallLocalFunction`, but enhanced with a couple of new ones. -1 is returned if the function cannot be found, and -2 is returned in case of an error.
 
 Additional specifiers are `S`, which can be used for dynamic strings (tagged `String` or `GlobalString`), `v` for passing a variant, and `l` for passing a list of variants as the argument list.
 
 The type of the variant determines whether it is to be passed by value or by reference. If the variant is a single cell, its value is passed directly to the function. If it is an array variant, the array will be copied to the AMX machine and its address passed to the function. Using `*`, `a` or `s` as the specifier will pass directly the reference to the variable to the native function, and thus doesn't need any length after it.
+
+If `+` is the last specifier, the remaining arguments are passed directly to the function.
 
 ```pawn
 native pawn_call_public(const function[], const format[], AnyTag:...);
@@ -44,6 +61,51 @@ In addition to common `CallLocalFunction` specifiers, `additional_format` also s
 native pawn_unregister_callback(callback:id);
 ```
 Removes the handler specified by its ID so it will not be triggered anymore.
+
+```pawn
+native hook:pawn_prehook_native(const function[], const format[], const handler[], const additional_format[]="", AnyTag:...);
+```
+Registers a pre-hook for a specific native function, identified by its name. When the function is called with parameters specified by _format_, _handler_ is called in the current script, optionally with extra arguments specified in *additional_format*, similarly to `pawn_register_callback`. `e` can be used to denote the registered hook id, for use in `pawn_remove_hook`.
+
+The signature of the handler function must be as follows:
+```pawn
+public Handler(AMX:amx, /*additional arguments*/, &result, /*by-ref arguments*/)
+```
+A pre-hook is invoked before a native function is called. The handler may modify the arguments, the result, or return false to suppress calling other handlers or the native function. _amx_ can be checked against `amx_this()`.
+
+```pawn
+native hook:pawn_posthook_native(const function[], const format[], const handler[], const additional_format[]="", AnyTag:...);
+```
+Usage similar to `pawn_prehook_native`. A post-hook is invoked after the native function is called.
+
+```pawn
+native pawn_remove_hook(hook:id);
+```
+Removes a hook (pre-hook or post-hook).
+
+### Guards
+
+```pawn
+native Guard:pawn_guard(AnyTag:value, tag_id=tagof(value));
+```
+Creates a new guard for a specific resource. If the result is stored in a properly-tagged variable, its destructor is called at the end of the scope, freeing the resource it was guarding (string, variant, list, map) and its contents. Otherwise, the resource is freed after the current public function ends.
+
+Guarded resources are not freed if a task is being awaited.
+
+```pawn
+native Guard:pawn_guard_arr(AnyTag:value[], size=sizeof(value), tag_id=tagof(value));
+```
+Creates a new guard for an array of resources (passed by value). Semantics akin to `pawn_guard`.
+
+```pawn
+native bool:pawn_guard_valid(Guard:guard);
+```
+Returns true if the guard is valid, or false otherwise.
+
+```pawn
+native bool:pawn_guard_free(Guard:guard);
+```
+Deletes the guard and frees the resource.
 
 ### Strings
 ```pawn
@@ -94,7 +156,7 @@ native bool:str_delete(StringTag:str);
 Frees the memory containing the string object. Works on local strings too, but it is not recommended. Returns true on success.
 
 ```pawn
-native bool:str_is_valid(StringTag:str);
+native bool:str_valid(StringTag:str);
 ```
 Returns true if the string pointer points to a valid (local or global) string. Should be only used as a last resort.
 
@@ -198,29 +260,34 @@ Sets the length of the string. If the string will be longer, `padding` will fill
 
 ```pawn
 native String:str_format(const format[], {StringTags,Float,_}:...);
-```
-Analogous to standard `format`, except that it returns a dynamic string. All standard formatting specifiers are usable, and several new ones can be used. `%S` and `%Q` behave the same way as `%s` and `%q`, but they accept dynamic strings (`String:` and `GlobalString:`, _not_ `AmxString:`). In addition, `%o` is included to format a number using base 8.
-
-```pawn
 native String:str_format_s(StringTag:format, {StringTags,Float,_}:...);
 ```
-The same as above, but the format string is represented by a dynamic string.
+Analogous to standard `format`, except that it returns a dynamic string. All standard formatting specifiers are usable, and several new ones can be used. `%S` and `%Q` behave the same way as `%s` and `%q`, but they accept dynamic strings (`String:` and `GlobalString:`, _not_ `AmxString:`). In addition, `%o` is included to format a number using base 8.
 
 ```pawn
 native String:str_set_format(StringTag:target, const format[], {StringTags,Float,_}:...);
 ```
 Instead of creating a new string instance, this uses an existing instance to store the output.
+native String:str_set_format_s(StringTag:target, StringTag:format, {StringTags,Float,_}:...);
 
 ```pawn
-native String:str_set_format_s(StringTag:target, StringTag:format, {StringTags,Float,_}:...);
+native List:str_split(StringTag:str, const delims[]);
+native List:str_split_s(StringTag:str, StringTag:delims);
 ```
-The same as above, but the format string is represented by a dynamic string.
+Separates the input string using delimiter characters. The result is a list of strings (non-dynamic).
+
+```pawn
+native String:str_join(List:list, const delim[]);
+native String:str_join_s(List:list, StringTag:delim);
+```
+Joins a list of values with a delimiter. The values may be any type, in which case `str_val` is used on them.
 
 ## Variants
 ```pawn
 native Variant:var_new(AnyTag:value, tag_id=tagof(value));
 native Variant:var_new_arr(const AnyTag:value[], size=sizeof(value), tag_id=tagof(value));
 native Variant:var_new_str(const value[]);
+native Variant:var_new_str_s(StringTag:value);
 native Variant:var_new_var(VariantTag:value);
 ```
 Creates a new variant from a value. Options are: a single value, an array, a string, or another variant to clone.
@@ -241,15 +308,24 @@ native bool:var_delete(VariantTag:var);
 Deletes a variant, freeing its memory. Not needed for a local variant.
 
 ```pawn
-native bool:var_is_valid(VariantTag:var);
+native bool:var_delete_deep(VariantTag:var);
+```
+Deletes a variant, freeing its memory and all resources it may hold.
+
+```pawn
+native bool:var_valid(VariantTag:var);
 ```
 Checks if the variant hasn't been deleted.
 
 ```pawn
 native var_get(VariantTag:var, offset=0);
 native var_get_arr(VariantTag:var, AnyTag:value[], size=sizeof(value));
+native var_get_str(VariantTag:var, value[], size=sizeof(value)) = var_get_arr;
+native String:var_get_str_s(VariantTag:var);
 native bool:var_get_safe(VariantTag:var, &AnyTag:value, offset=0, tag_id=tagof(value));
 native var_get_arr_safe(VariantTag:var, AnyTag:value[], size=sizeof(value), tag_id=tagof(value));
+native var_get_str_safe(VariantTag:var, value[], size=sizeof(value));
+native String:var_get_str_safe_s(VariantTag:var);
 ```
 Obtains the value stored in the variant, either as a single cell (specifying an offset, if the variant contains an array), or an array. The `_safe` versions check the tag of the output variable, failing if it is not compatible. `var_get_arr`(`_safe`) returns the number of elements.
 
@@ -276,39 +352,37 @@ Checks if the two variants are equal. Returns true if they contain the same valu
 
 ```pawn
 native Variant:var_add(VariantTag:var1, VariantTag:var2);
-```
-Adds the values in two variants and produces a new one. Usable as the `+` operator.
-
-```pawn
 native Variant:var_sub(VariantTag:var1, VariantTag:var2);
-```
-Subtracts the values in two variants and produces a new one. Usable as the `-` operator.
-
-```pawn
 native Variant:var_mul(VariantTag:var1, VariantTag:var2);
-```
-Multiplies the values in two variants and produces a new one. Usable as the `*` operator.
-
-```pawn
 native Variant:var_div(VariantTag:var1, VariantTag:var2);
-```
-Divides the values in two variants and produces a new one. Usable as the `/` operator.
-
-```pawn
 native Variant:var_mod(VariantTag:var1, VariantTag:var2);
 ```
-Computes the modulo of the values in two variants and produces a new one. Usable as the `%` operator.
+Performs an arithmetic operation on the values in two variants and produces a new one. Overloaded operators are usable as well.
 
 ## Lists
 ```pawn
 native List:list_new();
+native List:list_new_arr(AnyTag:values[], size=sizeof(values), tag_id=tagof(values));
+native List:list_new_args(AnyTag:...);
+native List:list_new_args_str(...);
+native List:list_new_args_var(VariantTag:...);
 ```
-Creates a new list.
+Creates a new list, optionally from an array of values (must be properly tagged), or an argument list. Only the tag of the first element can be correctly obtained.
 
 ```pawn
 native bool:list_delete(List:list);
 ```
 Deletes a list and frees its memory. Required after you're done with the object.
+
+```pawn
+native bool:list_delete_deep(List:list);
+```
+Deletes a list and frees its memory together with all resources it may contain.
+
+```pawn
+native bool:list_valid(List:list);
+```
+Returns true if the list pointer is valid.
 
 ```pawn
 native list_size(List:list);
@@ -327,6 +401,13 @@ native list_add_str(List:list, const value[], index=-1);
 native list_add_var(List:list, VariantTag:value, index=-1);
 ```
 Adds a new element from a list, constructed either from a single value, an array, a string, or a variant. Optionally, `index` can be used to specify the position of the new element in the list. Returns the index of the element.
+
+```pawn
+native list_add_args(List:list, AnyTag:...);
+native list_add_args_str(List:list, ...);
+native list_add_args_var(List:list, VariantTag:...);
+```
+Adds the passed arguments to the list as its elements.
 
 ```pawn
 native list_add_list(List:list, List:range, index=-1);
@@ -382,7 +463,7 @@ native ListIterator:list_next(ListIterator:iter);
 Advances a list iterator by 1 (usable as the `++` operator).
 
 ```pawn
-native bool:list_valid(List:list, ListIterator:iter);
+native bool:list_iter_valid(List:list, ListIterator:iter);
 ```
 Checks if an iterator points to an existing element in the list. Returns false for the end of the list.
 
@@ -408,13 +489,32 @@ Same as `list_set`, but without the index.
 ## Maps
 ```pawn
 native Map:map_new();
+native Map:map_new_args(AnyTag:...);
+native Map:map_new_args_str(AnyTag:...);
+native Map:map_new_args_var(AnyTag:...);
+native Map:map_new_str_args(AnyTag:...);
+native Map:map_new_str_args_str(...);
+native Map:map_new_str_args_var({_,VariantTags}:...);
+native Map:map_new_var_args(AnyTag:...);
+native Map:map_new_var_args_str({_,VariantTags}:...);
+native Map:map_new_var_args_var(VariantTag:...);
 ```
-Creates a new map.
+Creates a new map, optionally from the argument list, each key followed by its value. Only the tag of the first element can be correctly obtained.
 
 ```pawn
-native map_delete(Map:map);
+native bool:map_delete(Map:map);
 ```
 Deletes a map and frees its memory. Must be called when you are done with the object.
+
+```pawn
+native bool:map_delete_deep(Map:map);
+```
+Deletes a map and frees its memory, together with the resources it may contain.
+
+```pawn
+native bool:map_valid(Map:map);
+```
+Returns true if the map pointer is valid.
 
 ```pawn
 native map_size(Map:map);
@@ -555,7 +655,7 @@ native MapIterator:map_next(MapIterator:iter);
 Advances the map iterator by 1 (usable as the `++` operator).
 
 ```pawn
-native bool:map_valid(Map:map, MapIterator:iter);
+native bool:map_iter_valid(Map:map, MapIterator:iter);
 ```
 Checks if the iterator points to a valid pair in the map.
 
@@ -669,3 +769,25 @@ Returns the identifier of the current thread, usually numeric.
 native String:thread_id_s();
 ```
 The same as above, but using a dynamic string.
+
+## Tags
+```pawn
+native tag_uid(tag_id);
+```
+Returns the universal id of a tag. The result is valid in all scripts.
+
+```pawn
+native tag_id(tag_uid);
+```
+Returns the local id of a tag, or 0 if the tag is not defined in the script.
+
+```pawn
+native tag_name(tag_uid, name[], size=sizeof(name));
+native String:tag_name_s(tag_uid);
+```
+Returns the name of a tag.
+
+```pawn
+native bool:tag_derived_from(tag_uid, baseuid);
+```
+Checks if a tag is derived from another one. `Base@Derived` is derived from `Base`.
