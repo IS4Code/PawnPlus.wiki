@@ -22,6 +22,6 @@ native pp_num_guards();
 Obtains the sizes of various pools. These functions can be used for testing memory leaks, but not for iterating the elements, since they are not accessed using an index.
 
 ```pawn
-native String:pp_entry();
+native String:pp_entry_s();
 ```
 Returns the name of the current entry point, as a dynamic string. An entry point is the public function that was used to enter the code which called `pp_entry`. Special values are "#main" if the entry point is the main function of the script, or "#cont" if the script was resumed from a paused state but the context was lost. If the context is not present (e.g. in a threaded block), `STRING_NULL` is returned.
