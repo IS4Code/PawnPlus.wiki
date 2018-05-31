@@ -33,6 +33,11 @@ native bool:var_valid(VariantTag:var);
 Checks if the variant hasn't been deleted.
 
 ```pawn
+native Variant:var_clone(VariantTag:var);
+```
+Clones a variant and all the data it contains (deep copy). To create a shallow copy, use `var_new_var`.
+
+```pawn
 native var_get(VariantTag:var, offset=0);
 native var_get_arr(VariantTag:var, AnyTag:value[], size=sizeof(value));
 native var_get_str(VariantTag:var, value[], size=sizeof(value)) = var_get_arr;
