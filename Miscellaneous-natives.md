@@ -80,7 +80,7 @@ Returns the universal identifier of a tag. The returned value can be used in all
 ```pawn
 native tag_id(tag_uid);
 ```
-Returns the local identifier of a tag (i.e. the result of `tagof`). The result has always the highest bit set, so mask it with `0x7FFFFFFF` for comparisons.
+Returns the local identifier of a tag (i.e. the result of `tagof`). A valid tag has always the highest bit set, so mask it with `0x7FFFFFFF` for comparisons. Returns 0 for invalid tags only.
 
 ```pawn
 native tag_name(tag_uid, name[], size=sizeof(name));
