@@ -70,3 +70,34 @@ Returns true if the guard is valid, or false otherwise.
 native bool:pawn_guard_free(Guard:guard);
 ```
 Deletes the guard and frees the resource.
+
+### Tags
+```pawn
+native tag_uid(tag_id);
+```
+Returns the universal identifier of a tag. The returned value can be used in all scripts to refer to the same tag.
+
+```pawn
+native tag_id(tag_uid);
+```
+Returns the local identifier of a tag (i.e. the result of `tagof`). The result has always the highest bit set, so mask it with `0x7FFFFFFF` for comparisons.
+
+```pawn
+native tag_name(tag_uid, name[], size=sizeof(name));
+```
+Returns the name of a tag, identified by its universal identifier. Returns the length of the name.
+
+```pawn
+native String:tag_name_s(tag_uid);
+```
+Returns the name of a tag, as a dynamic string.
+
+```pawn
+native tag_base(tag_uid);
+```
+Returns the base the tag is derived from. The name of the tag specifies its base by appending `@` and a subname to it.
+
+```pawn
+native bool:tag_derived_from(tag_uid, base_uid);
+```
+Returns true if a specific tag is derived from another, either directly or indirectly.
