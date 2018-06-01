@@ -24,9 +24,9 @@ native bool:task_valid(Task:task);
 Returns true if a given task is valid.
 
 ```pawn
-native Task:task_keep(Task:task);
+native Task:task_keep(Task:task, bool:keep=true);
 ```
-Extends the lifetime of a task beyond its completion. Such a task must be deleted manually using `task_delete`.
+If `keep` is true, extends the lifetime of a task beyond its completion. Such a task must be deleted manually using `task_delete`. Passing false restored the original behaviour.
 
 ```pawn
 native task_set_result(Task:task, AnyTag:result);
