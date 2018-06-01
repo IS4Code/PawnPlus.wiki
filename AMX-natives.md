@@ -39,13 +39,17 @@ native amx_sizeof(Var:var);
 Returns the size of a given variable.
 
 ```pawn
-native bool:amx_fork(&result=0);
+native bool:amx_fork(&result=0, bool:clone=true, bool:use_data=true);
 ```
-Clones the current AMX machine and runs the new copy starting from the code that follows the function call. In the forked AMX machine, this function returns true. Once the execution of the script exits, the returned value is passed to `result` and the execution continues from the original call in the original AMX machine, the function returning false. Aside from exiting the standard way, `amx_yield` and `amx_commit` may be used to exit from the code.
+The default behaviour of this function is to clone the current AMX machine and run the new copy starting from the code that follows the function call. In the forked AMX machine, this function returns true. Once the execution of the script exits, the returned value is passed to `result` and the execution continues from the original call in the original AMX machine, the function returning false. Aside from exiting the standard way, `amx_yield` and `amx_commit` may be used to exit from the code.
 
-The lifetime of the new AMX machine is temporary, ending as soon as no code runs in it. It is possible to extend it by using a threaded block, in which case the execution is restored when a thread is detached, but the machine is not destroyed. This way, a true multithreaded environment can be created with each thread having its own isolated memory.
+The lifetime of the new AMX machine is temporary, ending as soon as no code runs in it or there are no references to it. It is possible to extend it by using a threaded block, in which case the execution is restored when a thread is detached, but the machine is not destroyed. This way, a true multithreaded environment can be created with each thread having its own isolated memory. Task-based functions can also be used to extend the lifetime of the fork.
 
-Any other function that pauses the execution of the code other than `thread_detach` doesn't prolong the lifetime of the AMX machine. Awaiting a task is not possible in the fork, but `task_yield` is usable.
+It is possible to use this function without creating a new AMX machine, by setting `clone` to false. In this case, the state (registers, stack+heap) of the original AMX machine is saved before executing the following code, and restored after that. It may help to work with plugin functions which expect to be notified of a new AMX before using their natives, but it decreases isolation and prevents the features the function has when used in combination with threaded code.
+
+If the caller doesn't intend to use the static data of the script, `use_data` can be set to false. Then if `clone` is true, the new AMX machine will not be updated with the latest static data of the original machine (and `amx_commit` will not restore them), or if `clone` is false, the function will not attempt to protect the static variables from the effects of the forked code.
+
+Creating a forked block can be done by using the `amx_forked` pseudo-statement. After it, a block of code is expected, which will be entered by calling `amx_fork` using the arguments of the statement. At the end of the block, `amx_end_fork` is called to exit the block. In the block, you can call `amx_yield` to exit it, but using `amx_commit` there is not recommended. Returning from the block will automatically end it as well.
 
 ```pawn
 native amx_commit();
@@ -58,3 +62,8 @@ native amx_yield(val=0);
 This function terminates the execution of the current script, returning a value from its entry point public function. Compared to `task_yield`, it exists immediately, and the following code will never be executed.
 
 This function is actually implemented in Pawn, because it uses `#emit halt 0` which cannot be reproduced from a plugin.
+
+```pawn
+native amx_end_fork();
+```
+This function is used automatically by the `amx_forked` statement to end it. If used in a non-forked code, it will only print a warning to the log, unlike `amx_yield`, which will terminate the script.
