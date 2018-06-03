@@ -39,9 +39,9 @@ native amx_sizeof(Var:var);
 Returns the size of a given variable.
 
 ```pawn
-native bool:amx_fork(&result=0, bool:clone=true, bool:use_data=true);
+native bool:amx_fork(&result=0, bool:clone=true, bool:use_data=true, &error=0);
 ```
-The default behaviour of this function is to clone the current AMX machine and run the new copy starting from the code that follows the function call. In the forked AMX machine, this function returns true. Once the execution of the script exits, the returned value is passed to `result` and the execution continues from the original call in the original AMX machine, the function returning false. Aside from exiting the standard way, `amx_yield` and `amx_commit` may be used to exit from the code.
+The default behaviour of this function is to clone the current AMX machine and run the new copy starting from the code that follows the function call. In the forked AMX machine, this function returns true. Once the execution of the script exits, the returned value is passed to `result` and the execution continues from the original call in the original AMX machine, the function returning false. Aside from exiting the standard way, `amx_yield` and `amx_commit` may be used to exit from the code. If the forked code exists via an error, you can use the `error` parameter to obtain the error code.
 
 The lifetime of the new AMX machine is temporary, ending as soon as no code runs in it or there are no references to it. It is possible to extend it by using a threaded block, in which case the execution is restored when a thread is detached, but the machine is not destroyed. This way, a true multithreaded environment can be created with each thread having its own isolated memory. Task-based functions can also be used to extend the lifetime of the fork.
 
