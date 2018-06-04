@@ -3,6 +3,7 @@
   * [Strings](Strings)
   * [Tasks](Tasks)
   * [Threading](Threading)
+  * [AMX](AMX)
   * [Dynamic containers](Dynamic-containers)
     * [Variants](Dynamic-containers#variants)
     * [Lists](Dynamic-containers#lists)
