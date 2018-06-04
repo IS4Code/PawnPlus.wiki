@@ -153,7 +153,7 @@ amx_forked(.clone = false, .use_data = false)
             task_set_result(tasks[i], true);
         }
     }
-    task_keep(Task:task_await(when_all), false);
+    task_await(when_all);
     print("Threads are done");
 }
 print("Threads are started");
