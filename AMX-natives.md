@@ -52,9 +52,9 @@ If the caller doesn't intend to use the static data of the script, `use_data` ca
 Creating a forked block can be done by using the `amx_forked` pseudo-statement. After it, a block of code is expected, which will be entered by calling `amx_fork` using the arguments of the statement. At the end of the block, `amx_end_fork` is called to exit the block. In the block, you can call `amx_yield` to exit it, but using `amx_commit` there is not recommended. Returning from the block will automatically end it as well.
 
 ```pawn
-native amx_commit();
+native amx_commit(bool:context=true);
 ```
-This function can be only used from a forked AMX machine. It destroys the fork and copies all its data back to the original AMX machine, provided it is still waiting for its termination.
+This function can be only used from a forked AMX machine. It destroys the fork and copies all its state back to the original AMX machine, provided it is still waiting for its termination. If `context` is false, it will destroy the current context instead of the original one.
 
 ```pawn
 native amx_yield(val=0);
@@ -67,3 +67,8 @@ This function is actually implemented in Pawn, because it uses `#emit halt 0` wh
 native amx_end_fork();
 ```
 This function is used automatically by the `amx_forked` statement to end it. If used in a non-forked code, it will only print a warning to the log, unlike `amx_yield`, which will terminate the script.
+
+```pawn
+native amx_error(amx_err:code, result=0);
+```
+Causes the AMX machine to exit in an error state.
