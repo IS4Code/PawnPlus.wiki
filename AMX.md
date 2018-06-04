@@ -51,10 +51,110 @@ if(amx_fork(result))
     task_yield(15);
     wait_ms(100);
     print("After 100 ms");
-    amx_yield();
+    amx_yield(20);
 }
 assert result == 15;
 ```
-`task_yield` can be used as the usual mechanism to return a value from a code that is about to get paused.
+Since pauses inside a new context don't propagate to the parent, the old code will continue when `wait_ms` gets called. `task_yield` can be used as the usual mechanism to return a value from a code that is about to get paused.
 
-To be continued.
+Using the `result` variable is necessary, because the new AMX machine has completely separate memory, so attempting to assign it directly will not update the original value. However, using AMX references or variants will work:
+```pawn
+new result;
+new Var:ref = amx_var(result); 
+if(amx_fork())
+{
+    amx_set(ref, 50);
+    amx_yield();
+}
+assert result == 50;
+```
+There is another way to exit the forked code. Calling `amx_commit` will discard the original context and replace it with the forked one, continuing from the call to `amx_commit` onwards. However, note that since the original context is destroyed, it may result in unexpected behaviour:
+```pawn
+new Variant:v = var_new(0);
+pawn_guard(v);
+if(amx_fork())
+{
+    amx_commit();
+}
+assert !var_valid(v);
+```
+Since `v` was guarded in the original context, it is freed when the call to `amx_commit` happens. This can be fixed by calling `amx_commit(false)`, since that will discard the forked context instead of the original one.
+
+#### Non-cloning forking
+Having to clone an AMX machine together with its code and data may sometimes prove to be unnecessary. In that case, `amx_fork` can be used to create a protected context that protects the memory but doesn't allocate a new AMX machine:
+```pawn
+new var = 10;
+if(amx_fork(.clone = false, .use_data = false))
+{
+    var = 0;
+    amx_yield();
+}
+assert var == 10;
+```
+`use_data` specifies whether the forked code will access the global and static data of the program. The semantics of a non-cloned fork are usually consistent with the cloned one, but there are differences. If a cloned code accesses data while `use_data` is false, it will get their default values instead (and `amx_commit` will not copy them), and if it is a non-cloned code, the data will not be protected from changes (so `amx_commit` doesn't need to copy them). The heap and the stack are always isolated.
+
+#### `amx_forked` pseudo-statement
+Similarly to the `threaded` statement, there is `amx_forked` that creates a forked block. The code in a forked block is initialized by calling `amx_fork`, passing the arguments to `amx_forked`, and `amx_end_fork` is called automatically at the end (it checks whether the code is actually forked, in comparison to `amx_yield`, but it doesn't allow returning a value).
+
+If the code attempts to escape a forked block, a destructor is used to exit the fork. Both `break` and `amx_yield` can be used in a forked block to exit it, but `amx_commit` shouldn't be used (even though it works, it breaks the purpose of the pseudo-statement).
+```pawn
+new result;
+amx_forked(result)
+{
+    task_yield(1);
+}
+assert result == 1;
+```
+
+#### Use in threading
+Since multiple threads cannot be run in a single AMX machine, forking is a solution to creating a new independent thread. The thread will preserve the context of the fork and will keep the AMX machine alive.
+```pawn
+new result;
+amx_forked(result)
+{
+    task_yield(1);
+    threaded(sync_explicit)
+    {
+        thread_sleep(1000);
+        print("Thread end");
+    }
+    print("Fork end"); //after 1 s
+}
+assert result == 1; //immediately
+```
+Since the new AMX machine has independent execution, it is possible to start any number of threads executing the same code at the same time:
+```pawn
+for(new i = 0; i < 5; i++)
+{
+    amx_forked() threaded(sync_explicit)
+    {
+        thread_sleep(1000+i*100);
+        printf("Thread %d ends", i);
+    }
+}
+print("Threads are started");
+```
+Each thread will have a copy of the original memory to work with, independent on the other threads. Combined with task functions, it is possible to run a synchronous code after all the threads are finished:
+```pawn
+amx_forked(.clone = false, .use_data = false)
+{
+    new Task:tasks[3];
+    tasks[0] = task_new(), tasks[1] = task_new(), tasks[2] = task_new();
+    new Task:when_all = task_all(tasks[0], tasks[1], tasks[2]);
+    for(new i = 0; i < 3; i++)
+    {
+        amx_forked(.use_data = false)
+        {
+            threaded(sync_explicit)
+            {
+                thread_sleep(500+i*200);
+            }
+            printf("Thread %d is done", i);
+            task_set_result(tasks[i], true);
+        }
+    }
+    task_keep(Task:task_await(when_all), false);
+    print("Threads are done");
+}
+print("Threads are started");
+```
