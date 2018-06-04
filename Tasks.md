@@ -15,7 +15,7 @@ The work itself doesn't have to done by a script, or it may not be an active wor
 A script can "wait" for any task to be finished. The waiting is non-blocking, meaning that the server will not freeze when such a wait occurs, and will instead continue as normal:
 
 ```pawn
-new task:end_task;
+new Task:end_task;
 
 public OnFilterScriptInit()
 {
@@ -100,8 +100,8 @@ The script is entered from the main thread, so no race conditions occur. This al
 Waiting for a specific amount of time is useful, but even more useful is waiting for a specific action to happen. Let's say we want to wait until any player connects to the server. The initial take on this could look like this:
 
 ```pawn
-new task:player_connect;
-stock task:WhenPlayerConnect()
+new Task:player_connect;
+stock Task:WhenPlayerConnect()
 {
     player_connect = task_new();
 }
@@ -156,18 +156,18 @@ public MyPlayerConnect(callback:id, playerid)
 ```
 This is a single-fire handler – it is triggered only once and then unregisters itself. Let's use this technique to create something more useful: waiting for an event when a player returns:
 ```pawn
-stock task:WhenPlayerReturns(playerid)
+stock Task:WhenPlayerReturns(playerid)
 {
     new name[MAX_PLAYER_NAME];
     GetPlayerName(playerid, name, sizeof name);
-    new task:t = task_new();
+    new Task:t = task_new();
     pawn_register_callback(#OnPlayerConnect, #SingleFireNameTaskHandler, "eds", t, name); //"e" does not need an argument
     return t;
 }
 
 // A handler that checks the name of a player and compares it to the one it is bound to.
-forward SingleFireNameTaskHandler(callback:id, task:task, name[], playerid);
-public SingleFireNameTaskHandler(callback:id, task:task, name[], playerid)
+forward SingleFireNameTaskHandler(callback:id, Task:task, name[], playerid);
+public SingleFireNameTaskHandler(callback:id, Task:task, name[], playerid)
 {
     new name2[16];
     GetPlayerName(playerid, name2, sizeof name2);
@@ -186,5 +186,11 @@ public OnPlayerDisconnect(playerid, reason)
 }
 ```
 The `SingleFire…` function encapsulates a simple pattern – check for the source object, unregistering itself and completing a task if the check is successful. In this case, it is bound to a name, but it can be bound to anything that can be used to identify the object, like its ID.
+
+### Task lifetime
+Tasks reside in a single pool, but are collected aggresively. Since they are primarily made for notifying other pieces of code of a completion of an event, there is no need for a task to live longer after it is completed. When a call to `task_set_result` happens, its handlers are executed but the task is destroyed after the call. There are two options to prolong the lifetime of a task – `task_keep` and `task_reset`. The first function specifies that after the completion, the task shouldn't be destroyed, while the second function resets the task to its initial uncompleted state, making it reusable.
+
+### Combining tasks
+Sometimes, it is useful to combine tasks to create a new compound task that is completed based on the input tasks. Standard operations are `task_any` and `task_all`. A task produced from the first function is completed as soon as one of the input tasks is completed, using it as its result, while a task produced from `task_all` requires all its input tasks to be completed at the same time, returning the last task to be completed.
 
 ### [Examples](Examples#tasks)
