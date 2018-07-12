@@ -39,15 +39,15 @@ native amx_sizeof(Var:var);
 Returns the size of a given variable.
 
 ```pawn
-native bool:amx_fork(&result=0, bool:clone=true, bool:use_data=true, &amx_err:error=amx_err:0);
+native bool:amx_fork(fork_level:level=fork_machine, &result=0, bool:use_data=true, &amx_err:error=amx_err:0);
 ```
 The default behaviour of this function is to clone the current AMX machine and run the new copy starting from the code that follows the function call. In the forked AMX machine, this function returns true. Once the execution of the script exits, the returned value is passed to `result` and the execution continues from the original call in the original AMX machine, the function returning false. Aside from exiting the standard way, `amx_yield` and `amx_commit` may be used to exit from the code. If the forked code exists via an error, you can use the `error` parameter to obtain the error code.
 
 The lifetime of the new AMX machine is temporary, ending as soon as no code runs in it or there are no references to it. It is possible to extend it by using a threaded block, in which case the execution is restored when a thread is detached, but the machine is not destroyed. This way, a true multithreaded environment can be created with each thread having its own isolated memory. Task-based functions can also be used to extend the lifetime of the fork.
 
-It is possible to use this function without creating a new AMX machine, by setting `clone` to false. In this case, the state (registers, stack+heap) of the original AMX machine is saved before executing the following code, and restored after that. It may help to work with plugin functions which expect to be notified of a new AMX before using their natives, but it decreases isolation and prevents the features the function has when used in combination with threaded code.
+It is possible to use this function without creating a new AMX machine, by setting the `level` parameter to `fork_exec` or `fork_data`. In this case, the state (registers, stack+heap in case of `fork_data`) of the original AMX machine is saved before executing the following code, and restored after that. It may help to work with plugin functions which expect to be notified of a new AMX before using their natives, but it decreases isolation and prevents the features the function has when used in combination with threaded code.
 
-If the caller doesn't intend to use the static data of the script, `use_data` can be set to false. Then if `clone` is true, the new AMX machine will not be updated with the latest static data of the original machine (and `amx_commit` will not restore them), or if `clone` is false, the function will not attempt to protect the static variables from the effects of the forked code.
+If the caller doesn't intend to use the static data of the script, `use_data` can be set to false. For `fork_machine`, the new AMX machine will not be updated with the latest static data of the original machine (and `amx_commit` will not restore it), or for `fork_data` or less, the function will not attempt to protect the static variables from the effects of the forked code.
 
 Creating a forked block can be done by using the `amx_forked` pseudo-statement. After it, a block of code is expected, which will be entered by calling `amx_fork` using the arguments of the statement. At the end of the block, `amx_end_fork` is called to exit the block. In the block, you can call `amx_yield` to exit it, but using `amx_commit` there is not recommended. Returning from the block will automatically end it as well.
 
