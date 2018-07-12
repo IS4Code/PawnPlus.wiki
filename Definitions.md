@@ -3,6 +3,7 @@
 * [Variants](#variants)
 * [Tasks](#tasks)
 * [Threads](#threads)
+* [AMX](#amx)
 
 ### Miscellaneous
 ```pawn
@@ -41,12 +42,14 @@ Always use `StringTag` in a parameter list (if you don't expect a specific type 
 ```
 `@` itself is an invalid symbol, but a valid definition. Sadly, the parentheses are still required, but this nicely complements the `!` prefix for packed strings.
 
-You can disable this definition by defining `PP_NO_ALIASES` before the inclusion of the script.
+This extension is disabled by default. Define `PP_SYNTAX` or `PP_SYNTAX_@` to enable it in your script.
 
 ```pawn
 #define @@ str_val
 ```
-If a lot of conversions happens, you might want to use this define (disabled by default, use `PP_MORE_ALIASES`) in that case. However, since this introduces conflicts with other libraries, using `%` for concatenation with values, or `str_format` for performance is advised.
+If a lot of conversions happens, you might want to use this extension in that case. However, since this introduces conflicts with other libraries, using `%` for concatenation with values, or `str_format` for performance is advised.
+
+This extension is disabled by default. Define `PP_SYNTAX` or `PP_SYNTAX_@@` to enable it in your script.
 
 ### Variants
 ```pawn
@@ -65,10 +68,22 @@ Similar to `StringTags`.
 #define await%9\32;%0; task_await(%0);
 #define yield%9\32;%0; task_yield(%0);
 ```
-These are aliases for comfort and similarity to other programming languages. You can disable them via `PP_NO_ALIASES` as well. Do _not_ use this in a compound expression, only as a direct statement (`await x;`) or in assignment (`new y = await x;`) since it could misinterpret parentheses.
+These are aliases for comfort and similarity to other programming languages. Do _not_ use this in a compound expression, only as a direct statement (`await x;`) or in assignment (`new y = await x;`) since the compiler could misinterpret the parentheses.
+
+These extensions are disabled by default. Define `PP_SYNTAX` or `PP_SYNTAX_AWAIT` and `PP_SYNTAX_YIELD` respectively to enable them in your script.
 
 ### Threads
 ```pawn
 #define threaded(%0) for(new PP@ts:_@pp_thread_running=PP@ts:(thread_detach(%0)|1);_@pp_thread_running;_@pp_thread_running=PP@ts:(thread_attach()&0))
 ```
-Initialises a threaded block, by calling `thread_detach` at the beginning and `thread_attach` at the end. The arguments to the first function can be specified. Disabled by `PP_NO_ALIASES`.
+Initialises a threaded block, by calling `thread_detach` at the beginning and `thread_attach` at the end.
+
+This extension is disabled by default. Define `PP_SYNTAX` or `PP_SYNTAX_THREADED` to enable it in your script.
+
+###AMX
+```pawn
+#define amx_forked(%0) for(new PP@af:_@pp_amx_forked=PP@af:amx_fork(%0);_@pp_amx_forked;_@pp_amx_forked=PP@af:amx_end_fork())
+```
+Initiates a forked block, by calling `amx_fork` at the beginning and `amx_end_fork` at the end.
+
+This extension is disabled by default. Define `PP_SYNTAX` or `PP_SYNTAX_AMX_FORKED` to enable it in your script.
