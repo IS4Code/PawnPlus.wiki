@@ -1,6 +1,6 @@
 A thread is an object that allows parallel execution of a specified piece of code. In standard programming languages, a thread is constructed by specifying the code which should be run, and provides methods to control or observe the exceution.
 
-However, since Pawn and AMX weren't designed with the support for multi-threaded programs in mind, the support for parallel execution is still limited in this plugin. First of all, you cannot create new threads directly, and only one piece of code can be running at a time on every AMX machine.
+However, since Pawn and AMX weren't designed with the support for multi-threaded programs in mind, the support for parallel execution is still limited in this plugin. First of all, you cannot create new threads directly, and only one piece of code can be running at a time on every AMX machine. To circumvent this limitation, [AMX forking](AMX#forking) can be used.
 
 * [Running threaded code](#running-threaded-code)
 * [Synchronisation](#synchronisation)
@@ -10,7 +10,7 @@ However, since Pawn and AMX weren't designed with the support for multi-threaded
 
 ## Running threaded code
 
-Beause of the limitations, instead of specifying the function containing the code that should be run concurrently, the execution of the code is "transferred" to a new thread, which will then run it in parallel with the main server's thread.
+Beause of the limitations, instead of specifying the function containing the code that should be run concurrently, the execution of the code is "transferred" to a new thread, which will then run it in parallel with the server's main thread.
 ```pawn
 print("begin");
 threaded(sync_explicit)
@@ -25,7 +25,7 @@ The `threaded` pseudo-statement is a convenient syntactic shortcut to enclosing 
 
 Notice the argument in `threaded(sync_explicit)`. In a threaded block, you may want to call native functions, but doing so could introduce race conditions (effects when the result of a process can be affected by the order of concurrent operations). For functions like `GetPlayerPos`, `strcmp`, or `gettime`, which have no side effects, it doesn't matter, but changing e.g. a server rule when somebody wants to read it may produce inconsistent behaviour.
 
-To address this reason, using `thread(sync_auto)` will run the thread in the auto-sync mode, which will synchronize _all_ native calls with the process tick of the server. The main code will run in parallel, but any native call will pause the execution and wait until the next process tick happens, then executes the call and resumes the thread.
+To address this reason, using `thread(sync_auto)` will run the thread in the auto-sync mode, which will synchronize _all_ native calls with the process tick of the server. The main code will run in parallel, but any native call will pause the execution and wait until the next process tick happens, then execute the call and resume the thread.
 
 Use the auto-sync mode whenever you only have a small amount of non-CPU-intensive native calls, and the work is done only by your script. If the work is done by a native function instead, use `threaded(sync_explicit)`, because otherwise the function would be run synchronously.
 
