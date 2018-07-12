@@ -90,7 +90,7 @@ public StringReceiver(str[])
 ```
 If `str_addr` hadn't been used, the compiler would issue a warning, but wouldn't attempt to convert the value. This is also the second way to extract the contents of a dynamically allocated string, one which doesn't require to know the size of the buffer.
 
-Using dynamic strings is safe if the function uses the string as its input and does't modify the contents (usually coupled with `const` in the declaration), but it is also possible to use them as buffers for functions that modify the contents.
+Using dynamic strings is safe if the function uses the string as its input and doesn't modify the contents (usually coupled with `const` in the declaration), but it is also possible to use them as buffers for functions that modify the contents.
 
 Converting these functions is not always simple or consistent, because while standard Pawn functions and plugins use `amx_GetAddr`, SA-MP doesn't use it for output strings, and it computes the pointer from the address directly, without any checks. "Well-behaved" functions can be converted in the standard way, but the size of the string must be taken into account:
 ```pawn
@@ -174,6 +174,8 @@ Notice the change of tag from `GlobalString` to `String`. A variable tagged `Str
 
 It is recommended to use the second approach if possible to avoid the danger of forgetting to free the string in all of the branches of the functions. It makes no significant performance issue.
 
+All string functions have checks against invalid strings, and `str_valid` can be used to test whether a string reference is valid.
+
 ### Null characters
 Strings in Pawn (and SA-MP) are null-terminated, meaning that the string end is located at the first zero cell. There are two ways to get around this problem – store the length together with the string, or use another character:
 ```pawn
@@ -232,5 +234,7 @@ public OnFilterScriptInit()
     print(data2[_:S_FIELD3]); //abcdefghijklmno
 }
 ```
+
+[Variants](Dynamic-containers#variants) are more suited for storing standard (tagged) arrays.
 
 ### [Examples](Examples#strings)
