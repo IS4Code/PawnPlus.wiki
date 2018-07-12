@@ -33,7 +33,7 @@ AMX forking is an advanced way of creating a new context or an AMX machine from 
 
 ```pawn
 new result, Variant:var = var_new(0);
-if(amx_fork(result))
+if(amx_fork(.result=result))
 {
     pawn_guard(var);
     amx_yield(15);
@@ -46,7 +46,7 @@ By default, `amx_fork` creates a copy of the current AMX machine and runs the co
 The forked context doesn't have to be destroyed immediately. In the following case, the context is saved by calling `wait_ms` and restored after the given time:
 ```pawn
 new result;
-if(amx_fork(result))
+if(amx_fork(.result=result))
 {
     task_yield(15);
     wait_ms(100);
@@ -84,14 +84,14 @@ Since `v` was guarded in the original context, it is freed when the call to `amx
 Having to clone an AMX machine together with its code and data may sometimes prove to be unnecessary. In that case, `amx_fork` can be used to create a protected context that protects the memory but doesn't allocate a new AMX machine:
 ```pawn
 new var = 10;
-if(amx_fork(.clone = false, .use_data = false))
+if(amx_fork(fork_data, .use_data = false))
 {
     var = 0;
     amx_yield();
 }
 assert var == 10;
 ```
-`use_data` specifies whether the forked code will access the global and static data of the program. The semantics of a non-cloned fork are usually consistent with the cloned one, but there are differences. If a cloned code accesses data while `use_data` is false, it will get their default values instead (and `amx_commit` will not copy them), and if it is a non-cloned code, the data will not be protected from changes (so `amx_commit` doesn't need to copy them). The heap and the stack are always isolated.
+The first argument to `amx_fork` is the level of forking, one of `fork_exec`, `fork_data`, and `fork_machine`. `fork_exec` only stores and restores the original registers of the machine, without copying any memory at all (`use_data` makes no difference). `fork_data` does not clone the AMX machine, but it does preserve the stack and the heap (optionally the static data as well, if `use_data` is true). `fork_machine` clones the entire AMX machine and executes the code there. If `use_data` is false then, the static data of the machine will not be copied at all and will result in their initial values (and `amx_commit` will not copy them back).
 
 #### `amx_forked` pseudo-statement
 Similarly to the `threaded` statement, there is `amx_forked` that creates a forked block. The code in a forked block is initialized by calling `amx_fork`, passing the arguments to `amx_forked`, and `amx_end_fork` is called automatically at the end (it checks whether the code is actually forked, in comparison to `amx_yield`, but it doesn't allow returning a value).
@@ -99,7 +99,7 @@ Similarly to the `threaded` statement, there is `amx_forked` that creates a fork
 If the code attempts to escape a forked block, a destructor is used to exit the fork. Both `break` and `amx_yield` can be used in a forked block to exit it, but `amx_commit` shouldn't be used (even though it works, it breaks the purpose of the pseudo-statement).
 ```pawn
 new result;
-amx_forked(result)
+amx_forked(.result=result)
 {
     task_yield(1);
 }
@@ -110,7 +110,7 @@ assert result == 1;
 Since multiple threads cannot be run in a single AMX machine, forking is a solution to creating a new independent thread. The thread will preserve the context of the fork and will keep the AMX machine alive.
 ```pawn
 new result;
-amx_forked(result)
+amx_forked(.result=result)
 {
     task_yield(1);
     threaded(sync_explicit)
@@ -136,7 +136,7 @@ print("Threads are started");
 ```
 Each thread will have a copy of the original memory to work with, independent on the other threads. Combined with task functions, it is possible to run a synchronous code after all the threads are finished:
 ```pawn
-amx_forked(.clone = false, .use_data = false)
+amx_forked(fork_exec)
 {
     new Task:tasks[3];
     tasks[0] = task_new(), tasks[1] = task_new(), tasks[2] = task_new();
