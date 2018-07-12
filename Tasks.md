@@ -29,7 +29,7 @@ public OnFilterScriptExit()
     task_set_result(end_task, 0);
 }
 ```
-Here, a new task is created and its ID assigned to `end_task`. Then, the new pseudo-keyword `await` is used to pause the execution of the script and await the completion of the task. The keyword is actually an alias to native `task_await` (can be disabled by defining `PP_NO_ALIASES`).
+Here, a new task is created and its ID assigned to `end_task`. Then, the new pseudo-statement `await` is used to pause the execution of the script and await the completion of the task. The keyword is actually an alias to native `task_await`.
 
 When the awaiting starts, the execution of the _current_ public function is paused, and the function is forced to return. The state of the abstract machine is saved and associated with the task. Once the task is completed (via `task_set_result` or externally), all saved states sequentially temporarily replace the old states in their respective AMX machines, and their execution is resumed.
 
@@ -44,7 +44,7 @@ public OnPlayerUpdate()
 ```
 Since the public function has to return, and since the intended return value is not yet produced at this time, the function returns 0 (false), which leads to desynchronisation of all players. There are two ways to work around this.
 
-The `yield` pseudo-keyword (alias to `task_yield`, again configurable with `PP_NO_ALIASES`) stores the result value of the current public function in a special location, which is then read from when the public function has to return.
+The `yield` pseudo-statement (alias to `task_yield`) stores the result value of the current public function in a special location, which is then read from when the public function has to return.
 ```pawn
 public OnPlayerUpdate(playerid)
 {
@@ -94,7 +94,7 @@ Note that in contrast to the _SetTimer_ function, an interval of 0 does not paus
 
 Functions `wait_ms` and `wait_ticks` are equivalent to `await task_ms` and `await task_ticks` semantically, but may not create the actual task on some occasions, so don't rely on their return value. If you pass a negative number, the task is never completed.
 
-The script is entered from the main thread, so no race conditions occur. This also mean that the granularity of the actual delay in milliseconds depends on the server tick rate, and may take longer by a small amount if the execution of the code goes past the interval. However, it is still more accurate than _SetTimer_ and resumes the execution as early as possible.
+The script is entered from the main thread, so no race conditions occur. This also means that the granularity of the actual delay in milliseconds depends on the server tick rate, and may take longer by a small amount if the execution of the code goes past the interval. However, it is still more accurate than _SetTimer_ and resumes the execution as early as possible.
 
 ### Event-based to task-based conversion
 Waiting for a specific amount of time is useful, but even more useful is waiting for a specific action to happen. Let's say we want to wait until any player connects to the server. The initial take on this could look like this:
@@ -147,8 +147,8 @@ public OnFilterScriptInit()
     pawn_register_callback(#OnPlayerConnect, #MyPlayerConnect, "e");
 }
 
-forward MyPlayerConnect(callback:id, playerid);
-public MyPlayerConnect(callback:id, playerid)
+forward MyPlayerConnect(CallbackHandler:id, playerid);
+public MyPlayerConnect(CallbackHandler:id, playerid)
 {
     pawn_unregister_callback(id);
     //...
@@ -166,8 +166,8 @@ stock Task:WhenPlayerReturns(playerid)
 }
 
 // A handler that checks the name of a player and compares it to the one it is bound to.
-forward SingleFireNameTaskHandler(callback:id, Task:task, name[], playerid);
-public SingleFireNameTaskHandler(callback:id, Task:task, name[], playerid)
+forward SingleFireNameTaskHandler(CallbackHandler:id, Task:task, name[], playerid);
+public SingleFireNameTaskHandler(CallbackHandler:id, Task:task, name[], playerid)
 {
     new name2[16];
     GetPlayerName(playerid, name2, sizeof name2);
@@ -188,9 +188,9 @@ public OnPlayerDisconnect(playerid, reason)
 The `SingleFire…` function encapsulates a simple pattern – check for the source object, unregistering itself and completing a task if the check is successful. In this case, it is bound to a name, but it can be bound to anything that can be used to identify the object, like its ID.
 
 ### Task lifetime
-Tasks reside in a single pool, but are collected aggresively. Since they are primarily made for notifying other pieces of code of a completion of an event, there is no need for a task to live longer after it is completed. When a call to `task_set_result` happens, its handlers are executed but the task is destroyed after the call. There are two options to prolong the lifetime of a task – `task_keep` and `task_reset`. The first function specifies that after the completion, the task shouldn't be destroyed, while the second function resets the task to its initial uncompleted state, making it reusable.
+Tasks reside in a single pool, but are collected aggressively. Since they are primarily made for notifying other pieces of code of a completion of an event, there is no need for a task to live longer after it is completed. When a call to `task_set_result` happens, its handlers are executed but the task is destroyed immediately after the call. There are two options to prolong the lifetime of a task – `task_keep` and `task_reset`. The first function specifies that after the completion, the task shouldn't be destroyed, while the second function resets the task to its initial uncompleted state, making it reusable.
 
 ### Combining tasks
-Sometimes, it is useful to combine tasks to create a new compound task that is completed based on the input tasks. Standard operations are `task_any` and `task_all`. A task produced from the first function is completed as soon as one of the input tasks is completed, using it as its result, while a task produced from `task_all` requires all its input tasks to be completed at the same time, returning the last task to be completed.
+Sometimes, it is useful to combine tasks to create a new compound task that is completed based on the input tasks. Standard operations are `task_any` and `task_all`. A task produced from the first function is completed as soon as one of the input tasks is completed, using it as its result, while a task produced from `task_all` requires all its input tasks to be completed at the same time, returning the last task that was completed. The actual task object is returned from these functions, so their return value should be properly retagged to `Task:`.
 
 ### [Examples](Examples#tasks)
