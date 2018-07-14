@@ -133,11 +133,11 @@ public Func()
 ### Waiting for a user-defined event
 ```pawn
 // A MoveObject wrapper returning a waitable task, representing the event of finishing the movement of a certain object.
-stock task:MoveObjectTask(objectid, Float:X, Float:Y, Float:Z, Float:Speed, Float:RotX = -1000.0, Float:RotY = -1000.0, Float:RotZ = -1000.0)
+stock Task:MoveObjectTask(objectid, Float:X, Float:Y, Float:Z, Float:Speed, Float:RotX = -1000.0, Float:RotY = -1000.0, Float:RotZ = -1000.0)
 {
     // A task represents an abstract process which can be finished, optionally having a result.
     // task_new creates a new empty (unfinished) task.
-    new task:t = task_new();
+    new Task:t = task_new();
 
     // This registers a new handler for the OnObjectMoved callback. Public function SingleFireObjectTask
     // will be called every time OnObjectMoved is to be called (before it).
@@ -165,8 +165,8 @@ stock ObjectTest()
 // The point of this handler is to compare the third argument with the fourth, complete a task
 // in the case of success, and unregister itself. It can be used for any single entity event
 // (players, vehicles, actors, objects etc.).
-forward SingleFireObjectTask(callback:id, task:task, obj, objectid);
-public SingleFireObjectTask(callback:id, task:task, obj, objectid)
+forward SingleFireObjectTask(CallbackHandler:id, Task:task, obj, objectid);
+public SingleFireObjectTask(CallbackHandler:id, Task:task, obj, objectid)
 {
     if(obj == objectid)
     {
@@ -196,16 +196,16 @@ public OnFilterScriptInit()
 
 ### Waiting for a player return (by IP address)
 ```pawn
-stock task:WhenPlayerReturns(ip[])
+stock Task:WhenPlayerReturns(ip[])
 {
-    new task:t = task_new();
+    new Task:t = task_new();
     pawn_register_callback(#OnPlayerConnect, #SingleFireIpTaskHandler, "eds", t, ip);
     return t;
 }
 
 // A handler that checks the IP address of a player and compares it to the one it is bound to.
-forward SingleFireIpTaskHandler(callback:id, task:task, ip[], playerid);
-public SingleFireIpTaskHandler(callback:id, task:task, ip[], playerid)
+forward SingleFireIpTaskHandler(CallbackHandler:id, Task:task, ip[], playerid);
+public SingleFireIpTaskHandler(CallbackHandler:id, Task:task, ip[], playerid)
 {
     new ip2[16];
     GetPlayerIp(playerid, ip2, sizeof ip2);
@@ -220,7 +220,7 @@ public OnPlayerConnect(playerid)
 {
     new ip[16];
     GetPlayerIp(playerid, ip, sizeof ip);
-    new task:t = task_new();
+    new Task:t = task_new();
     pawn_register_callback(#OnPlayerDisconnect, #SingleFireIdTaskHandler, "eds", t, playerid);
     await t;
     // GetPlayerIp does not work on disconnect, so it is temporarily stored here.
@@ -229,8 +229,8 @@ public OnPlayerConnect(playerid)
     printf("%d is back!", playerid);
 }
 
-forward SingleFireIdTaskHandler(callback:id, task:task, stored_id, test_id);
-public SingleFireIdTaskHandler(callback:id, task:task, stored_id, test_id)
+forward SingleFireIdTaskHandler(CallbackHandler:id, Task:task, stored_id, test_id);
+public SingleFireIdTaskHandler(CallbackHandler:id, Task:task, stored_id, test_id)
 {
     if(stored_id == test_id)
     {
