@@ -71,6 +71,14 @@ native bool:map_var_remove(Map:map, VariantTag:key);
 Removes a pairing from a map, specified by its key.
 
 ```pawn
+native bool:map_has_key(Map:map, AnyTag:key, key_tag_id=tagof(key));
+native bool:map_has_arr_key(Map:map, const AnyTag:key[], key_size=sizeof(key), key_tag_id=tagof(key));
+native bool:map_has_str_key(Map:map, const key[]);
+native bool:map_has_var_key(Map:map, VariantTag:key);
+```
+Determines whether a pairing specified by its key exists in a map.
+
+```pawn
 native map_get(Map:map, AnyTag:key, offset=0, key_tag_id=tagof(key));
 native map_get_arr(Map:map, AnyTag:key, AnyTag:value[], value_size=sizeof(value), key_tag_id=tagof(key));
 native Variant:map_get_var(Map:map, AnyTag:key, key_tag_id=tagof(key));
