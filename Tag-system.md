@@ -65,4 +65,46 @@ main()
     print_s(str_val(c)); // [6]
 }
 ```
-The public functions will be called for every operation defined on `MyTag`, regardless of the calling script. Arithmetic binary and unary operations return values as expected, logical operations return bool, `tag_op_string` must return a dynamic string, `tag_op_hash` returns a cell hash of the value, and other operations (`tag_op_delete`, `tag_op_copy`) return either bool specifying success or a new value.
+The public functions will be called for every operation defined on `MyTag`, regardless of the calling script. Arithmetic binary and unary operations return values as expected, logical operations return bool, `tag_op_string` must return a dynamic string, `tag_op_hash` returns a hash of the value, and other operations (`tag_op_delete`, `tag_op_copy`) return either bool specifying success or a new value.
+
+|Operation|Description|Operands|Returns|Example (`Variant:a, Variant:b`)|
+|-|-|-|-|-|
+|`add`|Addition|2|_tag_|`a + b`|
+|`sub`|Subtraction|2|_tag_|`a - b`|
+|`mul`|Multiplication|2|_tag_|`a * b`|
+|`div`|Division|2|_tag_|`a / b`|
+|`mod`|Modulo|2|_tag_|`a % b`|
+|`neg`|Unary minus|1|_tag_|`-a`|
+|`inc`|Increment|1|_tag_|`a++`|
+|`dec`|Decrement|1|_tag_|`a--`|
+|`eq`|Equality|2|`bool`|`a == b`|
+|`neq`|Inequality|2|`bool`|`a != b`|
+|`lt`|Less than|2|`bool`|`a < b`|
+|`gt`|Greater than|2|`bool`|`a > b`|
+|`lte`|Less than or equal|2|`bool`|`a <= b`|
+|`gte`|Greater than or equal|2|`bool`|`a >= b`|
+|`not`|Logical negation|1|`bool`|`!a`|
+|`string`|String value|1|`String`|`str_val(a)`|
+|`delete`|Deletion|1|`bool`|`var_delete_deep(a)`|
+|`delete_deep`|Deep deletion|1|`bool`|`var_delete_deep(a)`|
+|`copy`|Copy|1|_tag_|`var_clone(a)`|
+|`clone`|Deep copy|1|_tag_|`var_clone(a)`|
+|`hash`|Hash value|1|int|`map_var_add(m, a, 0)`|
+
+### Creating new tags
+
+The PawnPlus tag system can be used as a dynamic replacement of a type system, but so far, the created tags were always coming from the current script. However, it is possible to create a brand new tag, not bound to any script, just by specifying its name, using the `tag_new` function.
+
+The function ensures that a new tag is created every time, instead of reusing a previous one, and can even specify the base tag. The actual name is generated 
+```pawn
+new tag_uid:tag = tag_new("Complex", tag_uid_list);
+print_s(tag_name_s(tag)); // List@Complex+95174200
+```
+Since variant operations are performed on cells and not on arrays, a list (or another variant) must be used as the base of our new `Complex` type. Deriving from `List` already ensures that the `delete_deep` operation destroys the list stored inside any structure, so we don't need to define it again:
+```pawn
+new num_lists = pp_num_lists();
+new Variant:v = var_new(list_new_args(1.0, 1.0), tag);
+var_delete_deep(v);
+assert num_lists == pp_num_lists();
+```
+The tag name cannot be used in any script (because it's always unique), so all operations must be performed either via a `Variant`, or by using `tag_call_op`.
