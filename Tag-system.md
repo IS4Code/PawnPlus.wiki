@@ -1,5 +1,12 @@
 In standard Pawn, tags are used as a mostly compile-time only way of attaching a meaning to a value or a variable. Some functions can accept values with multiple tags and differentiate between them via the tag id passes as a separate parameter (using the `tagof` operator). Each AMX program has its own set of exported tags and their unique identifiers.
 
+* [Universal tags](#universal-tags)
+* [Derived tags](#derived-tags)
+* [Tag operations](#tag-operations)
+* [Creating new tags](#creating-new-tags)
+  * _[Example tag operations](#example-tag-operations)_
+  * _[Controlling ownership and encapsulation](#controlling-ownership-and-encapsulation)_
+
 ### Universal tags
 
 PawnPlus extends the tag system by assigning universal identifiers to different tags based on their name, which is required by [dynamic containers](dynamic-containers) in order to transport a tag identifier from one script to another. This is represented by the `tag_uid` weak tag in Pawn.
@@ -111,6 +118,8 @@ assert num_lists == pp_num_lists();
 ```
 The tag name cannot be used in any script (because it's always unique), so all operations must be performed either via a `Variant`, or by using `tag_call_op`.
 
+#### Example tag operations
+
 See how a basic complex number type could work as a dynamically created tag:
 ```pawn
 forward List:Complex_Add(List:arg1, List:arg2);
@@ -186,6 +195,8 @@ main()
 }
 ```
 A variant containing a value tagged with `complex_tag` will correctly process the standard arithmetic operators, conversion to string, copying (triggered by `var_clone` for example) and garbage collection.
+
+#### Controlling ownership and encapsulation
 
 The `collect` operation is a bit special when compared to others. It cannot be triggered directly (via `tag_op_call`) and is called last before any variant is deleted (even in lists and maps), even automatically as part of the usual garbage collection. Defining it on a tag indicates that any dynamic container that stores it completely owns the object. In the case of our complex type, the list stored inside the variant has its lifetime bound to it and will be deleted:
 ```pawn
