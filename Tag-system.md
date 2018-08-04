@@ -90,6 +90,7 @@ The public functions will be called for every operation defined on `MyTag`, rega
 |`collect`|GC collection|1|`bool`|`pp_collect()`|
 |`copy`|Copy|1|_tag_|`var_clone(a)`|
 |`clone`|Deep copy|1|_tag_|`var_clone(a)`|
+|`assign`|Copy assignment|1|_tag_|`var_get(a)`|
 |`hash`|Hash value|1|int|`map_var_add(m, a, 0)`|
 
 ### Creating new tags
@@ -193,3 +194,14 @@ new Variant:v = var_new(l, tag); // v assumes ownership of l
 var_delete(v);
 assert !list_valid(l);
 ```
+In some cases, this might not be the desirable behavior. To achieve both absolute ownership and isolation, one can use the `assign` operation to force copying the value whenever it is assigned to another location.
+```pawn
+tag_set_op(tag, tag_op_assign, "Complex_Copy");
+
+new List:l = list_new_args(1.0, 1.0);
+new Variant:v = var_new(l, tag); // v assumes ownership of l
+new num_lists = pp_num_lists();
+var_delete(v);
+assert pp_num_lists() == num_lists - 1 && list_valid(l);
+```
+The value will be copied when passed as the input, when extracted via corresponding functions, or when the variant itself is copied. As a consequence, only the operations defined on the tag will be able to access the real value stored inside.
