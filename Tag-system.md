@@ -87,6 +87,7 @@ The public functions will be called for every operation defined on `MyTag`, rega
 |`string`|String value|1|`String`|`str_val(a)`|
 |`delete`|Deletion|1|`bool`|`var_delete_deep(a)`|
 |`delete_deep`|Deep deletion|1|`bool`|`var_delete_deep(a)`|
+|`collect`|GC collection|1|`bool`|`pp_collect()`|
 |`copy`|Copy|1|_tag_|`var_clone(a)`|
 |`clone`|Deep copy|1|_tag_|`var_clone(a)`|
 |`hash`|Hash value|1|int|`map_var_add(m, a, 0)`|
@@ -108,3 +109,87 @@ var_delete_deep(v);
 assert num_lists == pp_num_lists();
 ```
 The tag name cannot be used in any script (because it's always unique), so all operations must be performed either via a `Variant`, or by using `tag_call_op`.
+
+See how a basic complex number type could work as a dynamically created tag:
+```pawn
+forward List:Complex_Add(List:arg1, List:arg2);
+public List:Complex_Add(List:arg1, List:arg2)
+{
+    new Float:a = Float:list_get(arg1, 0), Float:b = Float:list_get(arg1, 1), Float:c = Float:list_get(arg2, 0), Float:d = Float:list_get(arg2, 1);
+    return list_new_args(a+c, b+d);
+}
+
+forward List:Complex_Sub(List:arg1, List:arg2);
+public List:Complex_Sub(List:arg1, List:arg2)
+{
+    new Float:a = Float:list_get(arg1, 0), Float:b = Float:list_get(arg1, 1), Float:c = Float:list_get(arg2, 0), Float:d = Float:list_get(arg2, 1);
+    return list_new_args(a-c, b-d);
+}
+
+forward List:Complex_Mul(List:arg1, List:arg2);
+public List:Complex_Mul(List:arg1, List:arg2)
+{
+    new Float:a = Float:list_get(arg1, 0), Float:b = Float:list_get(arg1, 1), Float:c = Float:list_get(arg2, 0), Float:d = Float:list_get(arg2, 1);
+    return list_new_args(a*c-b*d, a*d+b*c);
+}
+
+forward List:Complex_Div(List:arg1, List:arg2);
+public List:Complex_Div(List:arg1, List:arg2)
+{
+    new Float:a = Float:list_get(arg1, 0), Float:b = Float:list_get(arg1, 1), Float:c = Float:list_get(arg2, 0), Float:d = Float:list_get(arg2, 1);
+    new Float:e = c*c+d*d;
+    return list_new_args((a*c+b*d)/e, (b*c-a*d)/e);
+}
+
+forward List:Complex_Neg(List:arg);
+public List:Complex_Neg(List:arg)
+{
+    new Float:a = Float:list_get(arg, 0), Float:b = Float:list_get(arg, 1);
+    return list_new_args(-a, -b);
+}
+
+forward List:Complex_Copy(List:arg);
+public List:Complex_Copy(List:arg)
+{
+    new Float:a = Float:list_get(arg, 0), Float:b = Float:list_get(arg, 1);
+    return list_new_args(a, b);
+}
+
+forward String:Complex_String(List:arg);
+public String:Complex_String(List:arg)
+{
+    new Float:a = Float:list_get(arg, 0), Float:b = Float:list_get(arg, 1);
+    return str_format("%f+%fi", a, b);
+}
+
+forward bool:Complex_Collect(List:arg);
+public bool:Complex_Collect(List:arg)
+{
+    return list_delete(arg);
+}
+
+new tag_uid:complex_tag;
+
+main()
+{
+    complex_tag = tag_new("Complex", tag_uid_list);
+    tag_set_op(complex_tag, tag_op_add, #Complex_Add);
+    tag_set_op(complex_tag, tag_op_sub, #Complex_Sub);
+    tag_set_op(complex_tag, tag_op_mul, #Complex_Mul);
+    tag_set_op(complex_tag, tag_op_div, #Complex_Div);
+    tag_set_op(complex_tag, tag_op_neg, #Complex_Neg);
+    tag_set_op(complex_tag, tag_op_copy, #Complex_Copy);
+    tag_set_op(complex_tag, tag_op_string, #Complex_String);
+    tag_set_op(complex_tag, tag_op_collect, #Complex_Collect);
+    tag_lock(complex_tag);
+}
+```
+A variant containing a value tagged with `complex_tag` will correctly process the standard arithmetic operators, conversion to string, copying (triggered by `var_clone` for example) and garbage collection.
+
+The `collect` operation is a bit special when compared to others. It cannot be triggered directly (via `tag_op_call`) and is called last before any variant is deleted (even in lists and maps), even automatically as part of the usual garbage collection. Defining it on a tag indicates that any dynamic container that stores it completely owns the object. In the case of our complex type, the list stored inside the variant has its lifetime bound to it and will be deleted:
+```pawn
+new List:l = list_new_args(1.0, 1.0);
+new Variant:v = var_new(l, tag); // v assumes ownership of l
+var_delete(v);
+assert !list_valid(l);
+```
