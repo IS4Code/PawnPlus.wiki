@@ -1,4 +1,4 @@
-Here you can find the help for this plugin. The tutorials assume that `PP_SYNTAX` is defined to enable new syntax features.
+Here you can find the help for this plugin. The tutorials assume that `PP_SYNTAX` is defined to enable additional syntax features.
 
 ## Pages
 * Tutorials
