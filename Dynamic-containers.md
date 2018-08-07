@@ -19,7 +19,7 @@ Pawn has limited support for compound types and pratically zero support for dyna
 * **[Iterators](#iterators)**
   * [Introduction](#introduction-3)
   * [Operations](#operations-3)
-  * [Lifetime and garbage collection](#lifetime-and-garbage-collection-2)
+  * [Lifetime and garbage collection](#lifetime-and-garbage-collection-1)
   * [Generic iterators](#generic-iterators)
 
 ## Variants
