@@ -16,6 +16,11 @@ Pawn has limited support for compound types and pratically zero support for dyna
   * [Operations](#operations-2)
   * [Iterating](#iterating-1)
   * [Generic maps](#generic-maps)
+* **[Iterators](#iterators)**
+  * [Introduction](#introduction-3)
+  * [Operations](#operations-3)
+  * [Lifetime and garbage collection](#lifetime-and-garbage-collection-2)
+  * [Generic iterators](#generic-iterators)
 
 ## Variants
 ### Introduction
@@ -136,18 +141,15 @@ for(new i = 0; i < list_size(l); i++)
     printf("%d", list_get(l, i));
 }
 ```
-This way is fine, since accessing a list element by its index takes constant time. However, there is also a C++-like way, using iterator objects:
+This way is fine, since accessing a list element by its index takes constant time. However, there is also a C++-like way, using iterator objects and a special piece of syntax:
 ```pawn
-for(new ListIterator:i = list_iter(l); list_iter_valid(l, i); i++)
+for_list(i : l)
+//for(new Iter:i = list_iter(l); iter_inside(i); iter_move_next(i))
 {
     printf("%d", iter_get(i));
 }
 ```
-Here, a new iterator is created, which initially points to the first element in the list. `++` operator is overloaded on the iterator and advances it to the next element. Once the iterator stops pointing to the list, `list_iter_valid` returns false and the loop is closed. Internally, `list_iter_valid` compares the iterator with the pointer to the end of the internal vector, so it will only work for this specific purpose.
-
-Iterators can be used to represent a specific place in a specific list and pass that with a single value.
-
-Despite being an abstract concept, vector iterators in C++ are implemented with a single pointer which fits in a cell. Thanks to this, iterators do not take any additional memory and do not need to be deleted. However, an iterator is invalid when its respective list is deleted, and using it may crash the server.
+Here, a new iterator is created via `list_iter`, initially pointing to the first element in the list. An iterator can point to any element in the list, or to none, which can be checked using `iter_inside`.
 
 ### Lifetime
 Lists are not garbage collected, and will reside forever in memory if not deleted. Values stored inside lists are, even though variants, bound to the existence of the list and will not be deleted in the manner standard variants are. However, a list, variant, or string _reference_ inside a list is not bound to the list instance and has its own lifetime.
@@ -229,13 +231,14 @@ assert map_get(m, @("str1")) == 1;
 ```
 
 ### Iterating
-Maps can be iterated in the same fashion as lists, but they use `MapIterator` instead of `ListIterator`:
+Maps can be iterated in virtually the same fashion as lists:
 ```pawn
 new Map:m = map_new();
 map_add(m, 1, 5.0);
 map_add(m, 1.1, false);
 map_add(m, true, 0);
-for(new MapIterator:i = map_iter(m); map_iter_valid(m, i); i++)
+for_map(i : m)
+//for(new Iter:i = map_iter(m); iter_inside(i); iter_move_next(i))
 {
     new c, Float:f;
     if(iter_get_key_safe(i, c)) printf("%d", c);
@@ -245,7 +248,7 @@ for(new MapIterator:i = map_iter(m); map_iter_valid(m, i); i++)
     else if(iter_get_value_safe(i, f)) printf("%f", f);
 }
 ```
-While a value in a pair can be modified, the key cannot, since that could cause inconsistencies in the map. It is possible to modify a key by changing the object it points to in case of a string or a variant, but doing so is not recommnded. You should first remove the pair and then insert a new one.
+While a value in a pair can be modified, the key cannot, since that could cause inconsistencies in the map. It is possible to modify a key by changing the object it points to in case of a string or a variant, but doing so is not recommended. You should first remove the pair and then insert a new one.
 
 ### Generic maps
 Maps can be generic in the same fashion as lists. Doing so requires a similar importing, but this time there are two generic parameters:
@@ -263,3 +266,67 @@ map_add<_,Float>(m, 1.0, 6.0); //tag mismatch
 new Float:f = map_get<_,Float>(m, 1);
 ```
 As with lists, this will only insert an int-float pair in the map, but retagging it to `Map` could break it in a similar way.
+
+## Iterators
+### Introduction
+Since 0.8, iterators are normal objects like variants, lists, and maps with their own data and lifetime, resulting in much safer behavior. All iterators share the same set of basic operations which don't depend on the source object, i.e. list iterators and map iterators use the same functions for manipulation.
+
+An iterator points to a single item in a collection, and can be used to access its value, optionally also its key (map iterators). Iterators also support erasing the item they point to, and list iterators can also be used to insert an item in a place where the original item was.
+
+```pawn
+new List:l = list_new();
+list_add(l, 1);
+list_add(l, 2);
+list_add(l, 3);
+new Iter:i = list_iter(l); // points to the first element
+assert iter_get(i) == 1;
+iter_move_next(i);
+assert iter_get(i) == 2;
+iter_erase(i);
+assert iter_get(i) == 3 && list_size(l) == 2;
+iter_insert(i, 4);
+assert list_get(l, 1) == 4 && list_size(l) == 3;
+```
+
+### Operations
+Iterators support both relative and absolute movement (`iter_move_next`, `iter_move_previous`, `iter_to_first`, `iter_to_last`). In contrast with C++, pointing to the "end" of a collection is usually represented by an iterator being "inside" or "outside" it (`iter_inside`). Inserting an item via an "outside" iterator adds it to the end of the collection. `iter_reset` moves the iterator "outside" the collection.
+
+Iterators also support the equality operation and cloning. Two iterators are equal if the point to the same position in the same collection.
+
+Every iterator has access to its collection, and is notified when the collection is deleted. In this case, the iterator object still exists, but cannot be used to access the collection anymore.
+```pawn
+new List:l = list_new();
+new Iter:i = list_iter(l);
+assert iter_valid(i) && iter_linked(i);
+list_delete(l);
+assert iter_valid(i) && !iter_linked(i);
+```
+
+Since modifying a collection in any way may break existing iterators, all iterators are automatically invalidated when a collection is altered (like `iter_reset`, so absolute movement is still possible).
+```pawn
+new List:l = list_new();
+list_add(l, 1);
+new Iter:i = list_iter(l);
+assert iter_inside(i);
+list_add(l, 2);
+assert !iter_inside(i);
+```
+
+### Lifetime and garbage collection
+The lifetime of iterators is handled similarly to strings and variants, since usually they are only used temporarily. When created, an iterator is in the "local object pool" which is cleared automatically and aggressively. If you use `iter_to_global` or assign the iterator to `GlobalIter:`, the iterator is moved to the global object pool where it stays forever, unless deleted (`iter_delete`) or moved back (`iter_to_local`).
+
+If the collection where an iterator points to is deleted, the iterator's lifetime will stay unaffected.
+
+### Generic iterators
+Generic lists and maps produce generic iterators which employ compile-time safety measures preventing assigning or retrieving incorrectly tagged values:
+
+```pawn
+new List<Float>:l = list_new<Float>();
+list_add<Float>(l, 1.0);
+list_add<Float>(l, 2.0);
+list_add<Float>(l, 3.0);
+for_list_of<Float>(i : l)
+{
+    printf("%f", iter_get<Float>(i));
+}
+```
