@@ -8,6 +8,8 @@
     * [Variants](Dynamic-containers#variants)
     * [Lists](Dynamic-containers#lists)
     * [Maps](Dynamic-containers#maps)
+    * [Iterators](Dynamic-containers#iterators)
+  * [Tag system](Tag-system)
 * Reference
   * [Natives](Natives)
   * [Definitions](Definitions)
