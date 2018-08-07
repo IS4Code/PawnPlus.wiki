@@ -10,6 +10,8 @@ Here you can find the help for this plugin. The tutorials assume that `PP_SYNTAX
     * [Variants](Dynamic-containers#variants)
     * [Lists](Dynamic-containers#lists)
     * [Maps](Dynamic-containers#maps)
+    * [Iterators](Dynamic-containers#iterators)
+  * [Tag system](Tag-system)
 * Reference
   * [Natives](Natives)
   * [Definitions](Definitions)
