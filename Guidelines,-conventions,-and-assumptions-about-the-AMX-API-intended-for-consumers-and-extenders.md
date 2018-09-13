@@ -21,7 +21,7 @@ Every AMX API function can fail. Even though there may be no indication of a pos
 Neglecting this point can lead to hard-to-detect bugs, like memory corruption. 
 
 ## Raise errors on failure
-When a native function fails in a way that is unexpected or cannot be handled from Pawn, use `amx_RaiseError` to stop the execution. This prevents any further code from manipulating incorrect values, and allows plugins like crashdetect to process the error and provide useful debugging information.
+When a native function fails in a way that is unexpected or cannot be handled from Pawn, use `amx_RaiseError` to stop the execution of the script. This prevents any further code from manipulating incorrect values, and allows plugins like crashdetect to process the error and provide useful debugging information.
 
 ## Check the number of arguments
 A registered native function can be called with any number of arguments, even from Pawn. If you expect a certain number of arguments, always check the actual number is not smaller. If a range of parameters has constant default values, be prepared to fill them in at runtime rather than relying on them being supplemented from Pawn.
