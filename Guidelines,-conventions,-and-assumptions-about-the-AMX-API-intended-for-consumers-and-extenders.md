@@ -93,6 +93,6 @@ Your hooks may be called from "weird" places in plugins that use the AMX API for
 
 # Common conventions
 ## Handling strings
-In case a string provided to native functions must contain the null character somewhere in the middle, use `0xFFFF00` in its place (in an unpacked string). `amx_StrLen` and `amx_GetString` will skip the character and store the null in the output buffer, respectively.
+In case a string provided to native functions must contain the null character somewhere in the middle, use `0xFFFF00` in its place (in an unpacked string). `amx_StrLen` and `amx_GetString` will skip the character and store the null in the output buffer, respectively (any value with the middle two octets non-zero will do, but some extension functions may interpret as extension-specific metadata).
 
 Try to use `amx_StrLen` to obtain the correct length of the string (packed or unpacked). Plugins may hook this function to decrease its complexity or return the true length of the string for a set of known strings.
