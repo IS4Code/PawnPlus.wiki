@@ -31,7 +31,7 @@ Your plugin may be invoked from a script compiled for an older version of your A
 Note that plugins that adapt native functions to other languages may remove sanity checks imposed on the parameters in Pawn. Be prepared for invalid values in the arguments.
 
 ## Ensure proper buffer size
-Always make sure the output buffer can contain the data you copy there. Do not rely on any fixed size and use information from Pawn/AMX to dynamically calculate the size. Also keep in mind that if your native function is provided with a large string or array, using `alloca` (even indirectly via `amx_StrParam`) to allocate the buffer takes up the space from stack, so if you expect very large strings or recursion, using conventional allocation is better (at least from a certain size).
+Always make sure the output buffer can contain the data you copy there. Do not rely on any fixed size and use information from Pawn/AMX to dynamically calculate the size. Also keep in mind that if your native function is provided with a large string or array, using `alloca` (even indirectly via `amx_StrParam`) to allocate the buffer takes up the space from the stack, so if you expect very large strings or recursion, using conventional allocation is better (at least from a certain size) to avoid stack overflow.
 
 When querying names from the AMX instance, use `amx_NameLength` every time to obtain the proper size of the output buffer.
 
