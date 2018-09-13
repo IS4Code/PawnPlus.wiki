@@ -31,12 +31,12 @@ Your plugin may be invoked from a script compiled for an older version of your A
 Note that plugins that adapt native functions to other languages may remove sanity checks imposed on the parameters in Pawn. Be prepared for invalid values in the arguments.
 
 ## Ensure proper buffer size
-Always make sure the output buffer can contain the data you copy there. Do not rely on any fixed size and use information from Pawn/AMX to dynamically calculate the size. If you expect a larger size, do not use `alloca` (therefore not `amx_StrParam` as well) to allocate the buffer.
+Always make sure the output buffer can contain the data you copy there. Do not rely on any fixed size and use information from Pawn/AMX to dynamically calculate the size. Also keep in mind that if your native function is provided with a large string or array, using `alloca` (even indirectly via `amx_StrParam`) to allocate the buffer takes up the space from stack, so if you expect very large strings or recursion, using conventional allocation is better (at least from a certain size).
 
 When querying names from the AMX instance, use `amx_NameLength` every time to obtain the proper size of the output buffer.
 
 ## Handle packed strings
-A packed string is an equally valid string compared to an unpacked one. You can work with character data directly (without `amx_GetString`/`amx_SetString`) but make sure you check if the string is packed or not. Since there is no function in the AMX API to check if a string is packed, and the layout of packed strings is not an implementation detail, you can compare the first cell in the string to `UNPACKEDMAX` (as `ucell`!). Larger values are guaranteed to be part of a packed string (since the first character in a packed string corresponds to the highest octet in the first cell).
+A packed string is an equally valid string compared to an unpacked one. You can work with character data directly via the pointer you obtain from `amx_GetAddr` (without `amx_GetString`/`amx_SetString`) but make sure you check if the string is packed or not. Since there is no function in the AMX API to check if a string is packed, and the layout of packed strings is not an implementation detail, you can compare the first cell in the string to `UNPACKEDMAX` (as `ucell`!). Larger values are guaranteed to be part of a packed string (since the first character in a packed string corresponds to the highest octet in the first cell).
 
 ## Do not rely on consistency
 The state of the AMX instance may change at any time in the call to `amx_Exec`, or when you return from a native function. Be cautious when caching ids and names of public functions, native functions, public variables, or tags, since AMX API extenders may introduce features that allow modifying the corresponding tables dynamically.
@@ -93,6 +93,6 @@ Your hooks may be called from "weird" places in plugins that use the AMX API for
 
 # Common conventions
 ## Handling strings
-In case a string provided to native functions must contain the null character, use `0xFFFF00` in its place (in an unpacked string). `amx_StrLen` and `amx_GetString` will skip the character and store the null in the output buffer, respectively.
+In case a string provided to native functions must contain the null character somewhere in the middle, use `0xFFFF00` in its place (in an unpacked string). `amx_StrLen` and `amx_GetString` will skip the character and store the null in the output buffer, respectively.
 
 Try to use `amx_StrLen` to obtain the correct length of the string (packed or unpacked). Plugins may hook this function to decrease its complexity or return the true length of the string for a set of known strings.
