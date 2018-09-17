@@ -31,12 +31,17 @@ If `keep` is true, extends the lifetime of a task beyond its completion. Such a 
 ```pawn
 native task_set_result(Task:task, AnyTag:result);
 ```
-Sets the result of a task. This sequentially resumes all paused code that waits for the task.
+Sets the result of a task. This sequentially resumes all paused code that waits for the task. If `task_keep` has not been use to extend the lifetime of the task, the task will be deleted at the end of the call, if it has not been reset (via `task_reset`).
 
 ```pawn
 native task_get_result(Task:task);
 ```
 Returns the result of a task as an untagged value.
+
+```pawn
+native task_reset(Task:task);
+```
+Restores a task to its initial state (i.e. not completed).
 
 ```pawn
 native Task:task_ticks(ticks);
