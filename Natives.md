@@ -2,6 +2,7 @@
 * [Miscellaneous](Miscellaneous-natives)
 * [AMX](AMX-natives)
 * [Strings](String-natives)
+* [Tags](Tag-natives)
 * [Variants](Variant-natives)
 * [Lists](List-natives)
 * [Maps](Map-natives)
