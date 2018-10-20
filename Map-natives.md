@@ -170,7 +170,5 @@ native map_var_sizeof(Map:map, VariantTag:key);
 ```
 Returns the size of a value specified by its key in a map.
 
-```pawn
-native Iter:map_iter(Map:map);
-```
+#### `native Iter:map_iter(Map:map);`
 Creates a new iterator pointing at the first key-value pair in the map (unordered).
