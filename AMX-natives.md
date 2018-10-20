@@ -1,46 +1,61 @@
-```pawn
-native AMX:amx_this();
-```
-Returns the pointer to the current AMX machine that executes the script. Useful in hook handlers to determine the original calling script.
+#### `native AMX:amx_this();`
+Returns the pointer to the current AMX machine that executes the script.
 
-```pawn
-native Var:amx_var(&AnyTag:var);
-```
+#### `stock amx_yield(val=0)`
+This function terminates the execution of the current script, returning a value from its entry point public function. Compared to `task_yield`, it exists immediately, and the following code will never be executed.
+
+This function must be in Pawn, because it uses `#emit halt 0` which cannot be reproduced from a plugin.
+
+#### `native amx_error(amx_err:code, result=0);`
+Causes the AMX machine to exit in an error state.
+
+### AMX variables
+
+#### `native Var:amx_var(&AnyTag:var);`
 Returns a reference to a variable in the script. It can be used in other scripts to access local data.
 
-```pawn
-native Var:amx_var_arr(AnyTag:arr[], size=sizeof(arr));
-```
+#### `native Var:amx_var_arr(AnyTag:arr[], size=sizeof(arr));`
 Returns a reference to an array variable in the script.
 
-```pawn
-native bool:amx_valid(Var:var);
-```
-Returns true if a given variable reference is valid, i.e. the target AMX machine exists and the variable reference is not deleted.
+#### `native Var:amx_public_var(AMX:amx, const name[]);`
+Returns a reference to a public variable in the script.
 
-```pawn
-native bool:amx_delete(Var:var);
-```
+#### `native bool:amx_valid(Var:var);`
+Returns true if a given variable reference object is valid. However, the variable itself may not be (see `amx_linked` and `amx_inside`).
+
+#### `native bool:amx_delete(Var:var);`
 Deletes a variable reference. Must be used to free the object.
 
-```pawn
-native amx_set(Var:var, AnyTag:value, index=0);
-```
+#### `native bool:amx_linked(Var:var);`
+Returns true if the variable reference points to a valid AMX instance.
+
+#### `native bool:amx_inside(Var:var);`
+Returns true if the variable reference points to a valid memory range in an AMX instance (i.e. its value may be changed).
+
+#### `native Var:amx_alloc(size, bool:zero=true);`
+Allocates space on the AMX heap and returns a variable reference to it. The allocated space will be available for the duration of the current function, but must be freed when no longer.
+
+#### `native bool:amx_free(Var:var);`
+Frees the heap memory associated with the variable reference. The variable object will not be deleted.
+
+#### `native amx_set(Var:var, AnyTag:value, index=0);`
 Sets the value of a variable at a given index.
 
-```pawn
-native amx_get(Var:var, index=0);
-```
+#### `native amx_get(Var:var, index=0);`
 Returns the value of a variable at a given index.
 
-```pawn
-native amx_sizeof(Var:var);
-```
+#### `native amx_sizeof(Var:var);`
 Returns the size of a given variable.
 
-```pawn
-native bool:amx_fork(fork_level:level=fork_machine, &result=0, bool:use_data=true, &amx_err:error=amx_err:0);
-```
+#### `native bool:amx_my(Var:var);`
+Returns true if the variable reference points to this AMX instance.
+
+#### `native bool:amx_to_ref(Var:var, ref[1][]);`
+If the variable reference points to this AMX instance, modifies the indirection table of `ref` to point to the variable. `ref[0]` will be indexable and point directly to the variable.
+
+### Forking
+
+#### `native bool:amx_fork(fork_level:level=fork_machine, &result=0, bool:use_data=true, &amx_err:error=amx_err:0);`
 The default behaviour of this function is to clone the current AMX machine and run the new copy starting from the code that follows the function call. In the forked AMX machine, this function returns true. Once the execution of the script exits, the returned value is passed to `result` and the execution continues from the original call in the original AMX machine, the function returning false. Aside from exiting the standard way, `amx_yield` and `amx_commit` may be used to exit from the code. If the forked code exists via an error, you can use the `error` parameter to obtain the error code.
 
 The lifetime of the new AMX machine is temporary, ending as soon as no code runs in it or there are no references to it. It is possible to extend it by using a threaded block, in which case the execution is restored when a thread is detached, but the machine is not destroyed. This way, a true multithreaded environment can be created with each thread having its own isolated memory. Task-based functions can also be used to extend the lifetime of the fork.
@@ -51,24 +66,8 @@ If the caller doesn't intend to use the static data of the script, `use_data` ca
 
 Creating a forked block can be done by using the `amx_forked` pseudo-statement. After it, a block of code is expected, which will be entered by calling `amx_fork` using the arguments of the statement. At the end of the block, `amx_end_fork` is called to exit the block. In the block, you can call `amx_yield` to exit it, but using `amx_commit` there is not recommended. Returning from the block will automatically end it as well.
 
-```pawn
-native amx_commit(bool:context=true);
-```
+#### `native amx_commit(bool:context=true);`
 This function can be only used from a forked AMX machine. It destroys the fork and copies all its state back to the original AMX machine, provided it is still waiting for its termination. If `context` is false, it will destroy the current context instead of the original one.
 
-```pawn
-native amx_yield(val=0);
-```
-This function terminates the execution of the current script, returning a value from its entry point public function. Compared to `task_yield`, it exists immediately, and the following code will never be executed.
-
-This function is actually implemented in Pawn, because it uses `#emit halt 0` which cannot be reproduced from a plugin.
-
-```pawn
-native amx_end_fork();
-```
+#### `native amx_end_fork();`
 This function is used automatically by the `amx_forked` statement to end it. If used in a non-forked code, it will only print a warning to the log, unlike `amx_yield`, which will terminate the script.
-
-```pawn
-native amx_error(amx_err:code, result=0);
-```
-Causes the AMX machine to exit in an error state.
