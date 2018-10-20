@@ -30,7 +30,7 @@ Clones a list and all the data it contains (deep copy). You can use `list_add_li
 #### `native list_size(List:list);`
 Returns the number of elements in the list.
 
-#### `native list_add_*(List:list, ...);
+#### `native list_add_*(List:list, ...);`
 ```pawn
 native list_add(List:list, AnyTag:value, index=-1, tag_id=tagof(value));
 native list_add_arr(List:list, const AnyTag:value[], index=-1, size=sizeof(value), tag_id=tagof(value));
@@ -54,7 +54,7 @@ Copies values from one list into another one. Returns the index where the values
 Removes an element from the list at a specific index. The following values are moved to fill the gap.
 
 #### `native list_get_*(List:list, index, ...);`
-````
+```pawn
 native list_get(List:list, index, offset=0);
 native list_get_arr(List:list, index, AnyTag:value[], size=sizeof(value));
 native Variant:list_get_var(List:list, index);
