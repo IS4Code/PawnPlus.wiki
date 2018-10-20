@@ -74,7 +74,7 @@ native bool:map_has_var_key(Map:map, VariantTag:key);
 ```
 Determines whether a pairing specified by its key exists in a map.
 
-#### `native map_*_get_*(Map:map, ...);
+#### `native map_*_get_*(Map:map, ...);`
 ```pawn
 native map_get(Map:map, AnyTag:key, offset=0, key_tag_id=tagof(key));
 native map_get_arr(Map:map, AnyTag:key, AnyTag:value[], value_size=sizeof(value), key_tag_id=tagof(key));
@@ -99,7 +99,7 @@ native map_var_get_arr_safe(Map:map, VariantTag:key, AnyTag:value[], value_size=
 ```
 Obtains the value specified by its key from a map.
 
-#### `native map_*_set_*(Map:map, ...);
+#### `native map_*_set_*(Map:map, ...);`
 ```pawn
 native bool:map_set(Map:map, AnyTag:key, AnyTag:value, key_tag_id=tagof(key), value_tag_id=tagof(value));
 native bool:map_set_arr(Map:map, AnyTag:key, const AnyTag:value[], value_size=sizeof(value), key_tag_id=tagof(key), value_tag_id=tagof(value));
