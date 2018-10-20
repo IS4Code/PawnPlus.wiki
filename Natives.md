@@ -5,6 +5,7 @@
 * [Tags](Tag-natives)
 * [Variants](Variant-natives)
 * [Lists](List-natives)
+* [Iterators](Iterator-natives)
 * [Maps](Map-natives)
 * [Tasks](Task-natives)
 * [Threads](Thread-natives)
