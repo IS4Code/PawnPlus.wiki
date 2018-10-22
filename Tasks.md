@@ -5,6 +5,9 @@ This plugin introduces task-based programming into Pawn, inspired by C# in synta
 * [Task](#task)
 * [Timers](#timers)
 * [Event-based to task-based conversion](#event-based-to-task-based-conversion)
+# [Task lifetime](#task-lifetime)
+# [Combining tasks](#combining-tasks)
+# [Binding tasks](#binding-tasks)
 * [Examples](Examples#tasks)
 
 ### Task
@@ -192,5 +195,33 @@ Tasks reside in a single pool, but are collected aggressively. Since they are pr
 
 ### Combining tasks
 Sometimes, it is useful to combine tasks to create a new compound task that is completed based on the input tasks. Standard operations are `task_any` and `task_all`. A task produced from the first function is completed as soon as one of the input tasks is completed, using it as its result, while a task produced from `task_all` requires all its input tasks to be completed at the same time, returning the last task that was completed. The actual task object is returned from these functions, so their return value should be properly retagged to `Task:`.
+
+### Binding tasks
+Binding is a mechanism that effectivelly makes it possible to wait for the completion of any public function, even if it is paused or raises an error.
+
+When a new context is created via `task_bind`, the task is assigned to the context. When the execution inside the context ends, the effect is analogous to calling `task_set_result`/`task_set_error` on the task.
+
+Binding a task is simple, but ensuring that it can handle any execution is a little bit more complicated:
+```pawn
+forward taskfunc(time);
+public taskfunc(time)
+{
+    wait_ms(time); // simulating an asynchronous operation
+    return 1;
+}
+
+stock test()
+{
+    new Task:t = task_new();
+    task_keep(t, true); // t will not be collected after it is completed, because taskfunc might end immediately and the return value is lost
+    task_bind(t, "taskfunc", "d", 100);
+    task_wait(t); // wait until the task is completed, but do not raise an error if it faults
+    // process the result
+    task_delete(t);
+}
+```
+Instead of deleting the task, it is possible to use `pawn_guard` to ensure the task will be deleted in any case.
+
+If `task_yield` is called inside a context with a bound task, it is equivalent to calling `task_set_completed` on the bound task in addition to its usual function.
 
 ### [Examples](Examples#tasks)
