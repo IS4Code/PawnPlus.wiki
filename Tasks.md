@@ -5,9 +5,9 @@ This plugin introduces task-based programming into Pawn, inspired by C# in synta
 * [Task](#task)
 * [Timers](#timers)
 * [Event-based to task-based conversion](#event-based-to-task-based-conversion)
-# [Task lifetime](#task-lifetime)
-# [Combining tasks](#combining-tasks)
-# [Binding tasks](#binding-tasks)
+* [Task lifetime](#task-lifetime)
+* [Combining tasks](#combining-tasks)
+* [Binding tasks](#binding-tasks)
 * [Examples](Examples#tasks)
 
 ### Task
