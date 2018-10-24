@@ -69,3 +69,6 @@ Calls the specified public function (with the passed arguments) and binds it to 
 Note that by default, tasks are collected right after they are set to completed (see `task_set_result`). This means that if the inner function ends without pausing the execution (`task_bind` returns after that in this case), the task will be immediately set to completed but likely without any continuations, so the result will be discarded when the task gets deleted.
 
 The best way to get around this is to call `task_keep` and `task_delete` to manually control the lifetime of the task.
+
+#### `native task_config(task_restore:heap=task_restore_full, task_restore:stack=task_restore_full);`
+Configures how the state of the AMX machine is stored when the code is paused to await a task. Possible values are `task_restore_none` (do not store the memory section), `task_restore_frame` (store only the memory associated with the stack frame), `task_restore_context` (store only the memory in the current context), or `task_restore_full` (store everything).
