@@ -8,6 +8,7 @@ This plugin introduces task-based programming into Pawn, inspired by C# in synta
 * [Task lifetime](#task-lifetime)
 * [Combining tasks](#combining-tasks)
 * [Binding tasks](#binding-tasks)
+* [Advanced configuration](#advanced-configuration)
 * [Examples](Examples#tasks)
 
 ### Task
@@ -223,5 +224,18 @@ stock test()
 Instead of deleting the task, it is possible to use `pawn_guard` to ensure the task will be deleted in any case.
 
 If `task_yield` is called inside a context with a bound task, it is equivalent to calling `task_set_completed` on the bound task in addition to its usual function.
+
+### Advanced configuration
+To change how asynchronous functions work, it is possible to use the `task_config` function. When the script is paused, all its memory is moved to a storage inside the awaited task. This might turn out to be inefficient for deeply nested scripts with a large part of irrelevant memory, but by default, it needs to be enabled, since the script might access variables from outside its current context or frame.
+
+`task_config` allows you to specify which parts of the stack and heap will be saved and restored when the execution is resumed.
+
+`task_restore_none` specifies that the memory section will not be saved. For heap, it discards all by-ref callback arguments, and temporary by-ref arguments to Pawn functions. For stack, it discards all local variables, parameters, and all information that make executing functions possible. The only way to exit the function is to all `amx_yield` or raise an error afterwards.
+
+`task_restore_frame` refers to the memory allocated by the current stack frame (it behaves like `task_restore_context` when used for the heap). It saves all variables and by-value parameters used in the current function, but nothing else. Since the function can no longer return to the previously executed code, the stack will be modified to exit the execution when the function returns.
+
+`task_restore_context` stores the memory used by the current context (created by an external call to a public function). All stack frames are preserved, as well as all parameters, with the single exception of by-ref parameters to the public function (since they are allocated before the context is created).
+
+`task_restore_full` is the default behaviour which saves the complete stack and heap sections of the AMX instance.
 
 ### [Examples](Examples#tasks)
