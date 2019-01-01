@@ -2,6 +2,11 @@ Several objects introduced in PawnPlus take advantage of garbage collection to a
 
 Handles are the `shared_ptr` of PawnPlus. Any object may be wrapped in a handle which then takes care of managing the object's lifetime. Once the garbage collector deems the handle collectible, it automatically deletes the object stored inside as well.
 
+* [Usage](#usage)
+* [Lifetime control](#lifetime-control)
+* [Generic handles](#generic-handles)
+* [Examples](#examples)
+
 ### Usage
 
 Handles are manipulated in a way similar to [variants](Dynamic-containers#variants):
