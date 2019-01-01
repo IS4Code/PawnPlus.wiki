@@ -53,6 +53,43 @@ Assuming other code doesn't explicitly delete the handle or the actual list, the
 
 The contents of a handle cannot be modified, and the object it contains should not be deleted explicitly.
 
+### Lifetime control
+
+Handles can monitor the lifetime of several types of objects, and can be used to check if an object is alive or not. Lists, linked lists, maps, and tasks cooperate with handles in a special way – they offer a "lifetime monitor object" to the handle object that can be used to check the state of the object. Once it is deleted, it will be reported as dead. Handles (and guards) use this information and do not attempt to delete these objects if they are reported as dead. `handle_linked` can be used to query this information.
+
+This code illustrate the necessity of this behaviour:
+```pawn
+new List:l = list_new();
+assert(list_valid(l));
+list_delete(l);
+assert(!list_valid(l));
+list_new();
+assert(!list_valid(l));
+```
+The last line may succeed or not, because the list created at the line before it could be assigned the same identifier. Handles don't depend on the identifier alone, and so if the object is already dead, there is no risk that a wrong list is deleted.
+
+This is considerably useful when "binding" a task to a player. Imagine the following code:
+```pawn
+new Task:t = task_ms(1000);
+amx_forked()
+{
+    wait_ms(500 + random(1000)); // simulating player disconnect
+    print("Cancelling");
+    task_delete(t);
+}
+print("Awaiting");
+task_await(t);
+print("Done");
+```
+If the random wait finishes before `t`, "Done" is never printed. However, if `task_delete` is called after the wait, the task will not exist anymore (or the identifier might be assigned to an unrelated task). Using a handle solves this:
+```pawn
+new Handle:h = handle_new(t);
+handle_acquire(h);
+wait_ms(500 + random(1000));
+print("Cancelling");
+handle_release(h);
+```
+
 ### Generic handles
 
 Handles can be generic, behaving similarly to iterators. The example above can be rewritten like this:
