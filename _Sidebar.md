@@ -9,6 +9,7 @@
     * [Lists](Dynamic-containers#lists)
     * [Maps](Dynamic-containers#maps)
     * [Iterators](Dynamic-containers#iterators)
+  * [Handles](Handles)
   * [Tag system](Tag-system)
 * Reference
   * [Natives](Natives)
