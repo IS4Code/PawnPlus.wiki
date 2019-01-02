@@ -11,6 +11,7 @@ Here you can find the help for this plugin. The tutorials assume that `PP_SYNTAX
     * [Lists](Dynamic-containers#lists)
     * [Maps](Dynamic-containers#maps)
     * [Iterators](Dynamic-containers#iterators)
+  * [Handles](Handles)
   * [Tag system](Tag-system)
 * Reference
   * [Natives](Natives)
