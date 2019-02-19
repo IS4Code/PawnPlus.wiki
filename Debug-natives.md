@@ -1,0 +1,143 @@
+#### `debug_loaded`
+```pawn
+native bool:debug_loaded();
+```
+Returns true if the debug information is loaded for this script, false otherwise.
+
+#### `debug_get_ptr`
+```pawn
+native AmxDebug:debug_get_ptr();
+```
+Returns the debug information pointer that can be passed to other plugins that inspect debug symbols, or `AmxDebug:0` if no debug information is loaded.
+
+#### `debug_code`
+```pawn
+native debug_code(level=0);
+```
+Returns the value of the CIP register at the call site specified by `level`. 0 corresponds to the current function, 1 to the function that called the current function etc.
+
+#### `debug_line`
+```pawn
+native debug_line(code=cellmin);
+```
+Returns the line number in the script where the instruction pointed to by `code` is located (returned from `debug_code`). If no value is specified, returns the current line.
+
+#### `debug_file_s`
+```pawn
+native String:debug_file_s(code=cellmin);
+```
+Returns the name of the file where the instruction pointed to by `code` is located (returned from `debug_code`). If no value is specified, returns the current file.
+
+#### `debug_symbol`
+```pawn
+native Symbol:debug_symbol(const name[], code=cellmin, symbol_kind:kind=symbol_kind:-1, symbol_class:class=symbol_class:-1);
+```
+Finds a symbol by its name, visible in scope of the code located at `code`, or `INVALID_SYMBOL_ID` if no symbol was found. The other parameters can be used to limit the number of possible symbols to certain types.
+
+#### `debug_func`
+```pawn
+native Symbol:debug_func(code=cellmin);
+```
+Returns the symbol representing the function located at `code`.
+
+#### `debug_var`
+```pawn
+native Symbol:debug_var(&AnyTag:var);
+```
+Returns the symbol representing the variable pointed to by `var`. Only variables in the data section, or on the stack of the AMX can be used.
+
+#### `debug_var_arr`
+```pawn
+native Symbol:debug_var_arr(AnyTag:var[]) = debug_var;
+```
+Returns the symbol representing the array variable pointed to by `var`. Only variables in the data section, or on the stack of the AMX can be used.
+
+#### `debug_symbol_kind`
+```pawn
+native symbol_kind:debug_symbol_kind(Symbol:symbol);
+```
+Returns the kind of a symbol, i.e. a variable, a variable reference, an array, an array reference, or a function.
+
+#### `debug_symbol_class`
+```pawn
+native symbol_class:debug_symbol_class(Symbol:symbol);
+```
+Returns the visibility class of a symbol, i.e. whether it is global, local, or static.
+
+#### `debug_symbol_tag`
+```pawn
+native debug_symbol_tag(Symbol:symbol);
+```
+Returns the tag id of a symbol.
+
+#### `debug_symbol_func`
+```pawn
+native Symbol:debug_symbol_func(Symbol:symbol);
+```
+Returns the function that defines a symbol.
+
+#### `debug_symbol_name_s`
+```pawn
+native String:debug_symbol_name_s(Symbol:symbol);
+```
+Returns the name of a symbol.
+
+#### `debug_symbol_addr`
+```pawn
+native debug_symbol_addr(Symbol:symbol);
+```
+Returns the address where a symbol is defined (code for functions, data or stack local for variables).
+
+#### `debug_symbol_range`
+```pawn
+native debug_symbol_range(Symbol:symbol, &codestart, &codeend);
+```
+Returns the code range where a symbol is in scope.
+
+#### `debug_symbol_line`
+```pawn
+native debug_symbol_line(Symbol:symbol);
+```
+Returns the line where a symbol was defined.
+
+#### `debug_symbol_file_s`
+```pawn
+native String:debug_symbol_file_s(Symbol:symbol);
+```
+Returns the file where a symbol was defined.
+
+#### `debug_symbol_in_scope`
+```pawn
+native bool:debug_symbol_in_scope(Symbol:symbol, level=0);
+```
+Returns true if a symbol is visible at `level`, i.e. if it is in scope.
+
+#### `debug_symbol_set`
+```pawn
+native debug_symbol_set(Symbol:symbol, AnyTag:value, level=0);
+```
+Sets the value of a symbol at stack frame level `level`.
+
+#### `debug_symbol_get`
+```pawn
+native debug_symbol_get(Symbol:symbol, level=0);
+```
+Returns the value of a symbol at stack frame level `level`.
+
+#### `debug_symbol_set_safe`
+```pawn
+native bool:debug_symbol_set_safe(Symbol:symbol, AnyTag:value, level=0, tag_id=tagof(value));
+```
+Like `debug_symbol_set`, but checks if the tag of the symbol matches the tag of `value`.
+
+#### `debug_symbol_get_safe`
+```pawn
+native bool:debug_symbol_get_safe(Symbol:symbol, &AnyTag:value, level=0, tag_id=tagof(value));
+```
+Like `debug_symbol_get`, but checks if the tag of the symbol matches the tag of `value`.
+
+#### `debug_symbol_call`
+```pawn
+native debug_symbol_call(Symbol:symbol, AnyTag:...);
+```
+Calls a function symbol directly (i.e. without creating a new context).
