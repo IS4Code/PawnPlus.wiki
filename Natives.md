@@ -9,3 +9,4 @@
 * [Maps](Map-natives)
 * [Tasks](Task-natives)
 * [Threads](Thread-natives)
+* [Debug](Debug-natives)
