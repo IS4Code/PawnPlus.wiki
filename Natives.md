@@ -10,3 +10,4 @@
 * [Tasks](Task-natives)
 * [Threads](Thread-natives)
 * [Debug](Debug-natives)
+* [Math](Math-natives)
