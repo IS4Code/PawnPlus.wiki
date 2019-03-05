@@ -24,7 +24,7 @@ GC-objects in _PawnPlus_ can live in one of the two pools – the local pool and
 
 To offer controlling the movement of objects between the two pools, _PawnPlus_ employs reference counting. This is another technique used for automatically freeing unused memory, where every object tracks the number of times a reference to it is acquire or released, and destroys the object when the count drops to 0.
 
-In _PawnPlus_ all newly created objects appear in the local pool, with the reference count initially set to 0. This makes them collectible, but they won't be collected immediately, so it is still possible to work with them. Once the programmer intends to store the object in a permanent location, they should call `acquire` on the object, increasing the reference count. Once the object is removed from the location, `release` should be called.
+In _PawnPlus_, all newly created objects appear in the local pool, with the reference count initially set to 0. This makes them collectible, but they won't be collected immediately, so it is still possible to work with them. Once the programmer intends to store the object in a permanent location, they should call `acquire` on the object, increasing the reference count. Once the object is removed from the location, `release` should be called.
 
 When the reference count is increased from 0 to 1, the object is moved to the global pool, and back to the local pool when it drops from 1 to 0. Equivalently, the garbage collector only deletes the objects which have their reference count set to 0.
 
