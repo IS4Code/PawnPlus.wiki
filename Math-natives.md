@@ -53,4 +53,4 @@ native bool:math_ulte({_,unsigned}:a, {_,unsigned}:b);
 native bool:math_ugt({_,unsigned}:a, {_,unsigned}:b);
 native bool:math_ugte({_,unsigned}:a, {_,unsigned}:b);
 ```
-Compares two signed or unsigned values.
+Compares two signed or two unsigned values.
