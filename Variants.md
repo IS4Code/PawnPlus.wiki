@@ -1,3 +1,8 @@
+  * [Introduction](#introduction)
+  * [Operations](#operations)
+  * [Lifetime and garbage collection](#lifetime-and-garbage-collection)
+  * [Types of variants](#types-of-variants)
+
 ### Introduction
 
 A variant is an object able to store values of multiple "types". When such an object is constructed from a value, not only is the numerical value stored in the object, but also the tag of the value as specified using Pawn:
