@@ -1,3 +1,8 @@
+  * [Introduction](#introduction)
+  * [Operations](#operations)
+  * [Lifetime and garbage collection](#lifetime-and-garbage-collection)
+  * [Generic iterators](#generic-iterators)
+
 ### Introduction
 Since 0.8, iterators are normal objects like variants, lists, and maps with their own data and lifetime, resulting in much safer behavior. All iterators share the same set of basic operations which don't depend on the source object, i.e. list iterators and map iterators use the same functions for manipulation.
 
