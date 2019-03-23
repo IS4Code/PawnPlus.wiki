@@ -1,3 +1,9 @@
+  * [Introduction](#introduction)
+  * [Operations](#operations)
+  * [Iterating](#iterating)
+  * [Lifetime](#lifetime)
+  * [Generic lists](#generic-lists)
+
 ### Introduction
 Lists in PawnPlus use C++'s `std::vector` type to represent a linear mutable container with variable size. Lists are heterogenous, meaning they can store values of any kind (internally stored using by-value variants). Their size can be increased by inserting new elements, or decreased by removing existing elements. Lists are not stored in any pool and _must_ be deleted explicitly with `list_delete` when no longer needed.
 
