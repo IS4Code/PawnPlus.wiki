@@ -7,7 +7,7 @@
   * [Dynamic containers](Dynamic-containers)
     * [Variants](Variants)
     * [Lists](Lists)
-    * [Linked lists](Lists-lists)
+    * [Linked lists](Linked-lists)
     * [Maps](Maps)
     * [Iterators](Iterators)
   * [Handles](Handles)
