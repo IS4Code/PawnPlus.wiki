@@ -5,7 +5,7 @@
   * [Generic lists](#generic-lists)
 
 ### Introduction
-Lists in PawnPlus use C++'s `std::vector` type to represent a linear mutable container with variable size. Lists are heterogenous, meaning they can store values of any kind (internally stored using by-value variants). Their size can be increased by inserting new elements, or decreased by removing existing elements. Lists are not stored in any pool and _must_ be deleted explicitly with `list_delete` when no longer needed.
+Lists in PawnPlus use C++'s `std::vector` type to represent a linear mutable container with variable size. Lists are heterogenous, meaning they can store values of any kind (internally stored using by-value variants). Their size can be increased by inserting new elements, or decreased by removing existing elements. Lists are not garbage collected and _must_ be deleted explicitly with `list_delete` or `list_delete_deep` when no longer needed.
 
 ### Operations
 New values can be inserted into a list using the `list_add` family of functions, one for each type of a variant:
@@ -52,23 +52,26 @@ for_list(i : l)
 Here, a new iterator is created via `list_iter`, initially pointing to the first element in the list. An iterator can point to any element in the list, or to none, which can be checked using `iter_inside`.
 
 ### Lifetime
-Lists are not garbage collected, and will reside forever in memory if not deleted. Values stored inside lists are, even though variants, bound to the existence of the list and will not be deleted in the manner standard variants are. However, a list, variant, or string _reference_ inside a list is not bound to the list instance and has its own lifetime.
+Lists are not garbage collected, and will reside forever in memory if not deleted. All directly stored variants (i.e. cells, arrays, or nulls) inside will be deleted with the list. However, references to other PawnPlus objects (stored in these cells or arrays) will not be deleted, since they have their own lifetime:
 ```pawn
 new List:l = list_new();
-new GlobalString:s = @("str");
-list_add(l, s); //string is passed by reference
+new List:l2 = list_new();
+list_add(l, l2); //the second list is stored by reference
 list_delete(l);
-assert str_valid(s); //s still exists and must be deleted
+assert list_valid(l2); //l2 still exists and must be deleted
 ```
+For this reason, there exists a function to delete a list recursively, called `list_delete_deep`:
+```pawn
+new List:l = list_new();
+new List:l2 = list_new();
+list_add(l, l2);
+list_delete_deep(l);
+assert !list_valid(l2);
+```
+`list_delete_deep` assumes that the list owns all objects stored inside, and releases them.
 
 ### Generic lists
-In general, any value may be stored inside a list. However, it is possible to limit the usage of lists at compilation time and restrict it to a certain tag. First, a constructed List type must be defined, specifying its inner tag:
-```pawn
-#if !defined List@Float
-@define_List<Float>;
-#endif
-```
-This defines all necessary natives and operators for this tag, it also defines a special symbol `List@Float` which can be used to check if the type is not already defined. After this, `List<Float>` can be used to refer to a list of `Float` values:
+In general, any value may be stored inside a list. However, it is possible to limit the usage of lists at compilation time and restrict it to a certain tag.
 ```pawn
 new List<Float>:l = list_new<Float>();
 list_add<Float>(l, 1.0);
