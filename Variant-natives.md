@@ -99,11 +99,6 @@ Returns the tag uid of the value stored in the variant.
 #### `var_sizeof`
 ```pawn
 native var_sizeof(ConstVariantTag:var);
-```
-Returns the size of the variant in cells (1 for a cell variant).
-
-#### `var_sizeof_md`
-```pawn
 native var_sizeof_md(ConstVariantTag:var, const offsets[], offsets_size=sizeof(offsets));
 ```
 Returns the size of the variant in cells (1 for a cell variant).
@@ -134,7 +129,7 @@ native bool:var_not(ConstVariantTag:var);
 ```
 Performs a binary or unary operation on the variant values based on their tags. Overloaded operators are usable as well.
 
-#### `var_call_op(`
+#### `var_call_op`
 ```pawn
 native Variant:var_call_op(VariantTag:var, tag_op:tag_op, AnyTag:...);
 ```
