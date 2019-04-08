@@ -13,7 +13,7 @@ str_format("{FFFFFF} %{{0:d}%} %{{1:f}%} %{{2:x}%}", 152, 8.63, 0xABCD); //{FFFF
 ### Percent syntax
 To support backwards compatibility with most older format strings, the `%` character can be used as well to denote a format item, but with some syntax extensions. The `%` character shall be followed by any number of non-letter characters, and the first letter that follows is the format selector, ending the placeholder.
 
-The initial `%` character may also be followed by a non-negative integer and a dollar sign (`$`) to indicate a positional argument, similarly to the brace syntax.
+The initial `%` character may also be followed by a non-negative integer and a dollar sign (`$`) to indicate a positional argument, similarly to the brace syntax. A sequence of `%%` outside a format item denotes a literal `%` character.
 
 ### Integer extensions
 All places where an integer is expected can also contain these special values:
