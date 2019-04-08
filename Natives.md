@@ -1,5 +1,5 @@
-* [Configuration and debug](Configuration-and-debug-natives)
-* [Miscellaneous](Miscellaneous-natives)
+* [Configuration](Configuration-natives)
+* [Pawn](Pawn-natives)
 * [AMX](AMX-natives)
 * [Strings](String-natives)
 * [Tags](Tag-natives)
