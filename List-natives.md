@@ -1,88 +1,177 @@
 ### Construction and destruction
 
-#### `native List:list_new_*(...);`
+#### `list_new`
 ```pawn
 native List:list_new();
 native List:list_new_arr(AnyTag:values[], size=sizeof(values), TagTag:tag_id=tagof(values));
-native List:list_new_args(AnyTag:...);
-native List:list_new_args_str(...);
-native List:list_new_args_var(ConstVariantTag:...);
+#define list_new_args(%0) list_new_args_packed(_PP@TAGGED_PACK(%0))
+native List:list_new_args_str(arg0[], ...);
+native List:list_new_args_var(ConstVariantTag:arg0, ConstVariantTag:...);
 ```
-Creates a new list, optionally from an array of values (must be properly tagged), or an argument list. Only the tag of the first element can be correctly obtained.
+Creates a new list, optionally from an array of values (must be properly tagged), or an argument list. 
 
-#### `native bool:list_delete(List:list);`
+#### `list_delete`
+```pawn
+native list_delete(List:list);
+```
 Deletes a list and frees its memory. Required after you're done with the object.
 
-#### `native bool:list_delete_deep(List:list);`
+#### `list_delete_deep`
+```pawn
+native list_delete_deep(List:list);
+```
 Deletes a list and frees its memory together with all resources it may contain.
 
-#### `native bool:list_valid(List:list);`
+#### `list_valid`
+```pawn
+native bool:list_valid(List:list);
+```
 Returns true if the list pointer is valid.
 
-#### `native bool:list_clear(List:list);`
+#### `list_clear`
+```pawn
+native list_clear(List:list);
+```
 Removes all elements in the list.
 
-#### `native List:list_clone(List:list);`
+#### `list_clear_deep`
+```pawn
+native list_clear_deep(List:list);
+```
+Removes all elements in the list and frees all memory owned by them.
+
+#### `list_clone`
+```pawn
+native List:list_clone(List:list);
+```
 Clones a list and all the data it contains (deep copy). You can use `list_add_list` to copy only the values.
 
 ### Properties
 
-#### `native list_size(List:list);`
+#### `list_size`
+```pawn
+native list_size(List:list);
+```
 Returns the number of elements in the list.
 
-#### `native list_add_*(List:list, ...);`
+#### `list_add`
 ```pawn
-native list_add(List:list, AnyTag:value, index=-1, tag_id=tagof(value));
-native list_add_arr(List:list, const AnyTag:value[], index=-1, size=sizeof(value), tag_id=tagof(value));
+native list_add(List:list, AnyTag:value, index=-1, TagTag:tag_id=tagof(value));
+native list_add_arr(List:list, const AnyTag:value[], index=-1, size=sizeof(value), TagTag:tag_id=tagof(value));
 native list_add_str(List:list, const value[], index=-1);
-native list_add_var(List:list, VariantTag:value, index=-1);
+native list_add_var(List:list, ConstVariantTag:value, index=-1);
 ```
-Adds a new element from a list, constructed either from a single value, an array, a string, or a variant. Optionally, `index` can be used to specify the position of the new element in the list. Returns the index of the element.
+Adds new elements to a list, constructed either from a single value, an array, a string, or a variant, or a list thereof. Optionally, `index` can be used to specify the position of the new element in the list. Returns the index of the element.
 
-#### `native list_add_args_*(List:list, ...);`
+#### `ist_add_args`
 ```pawn
-native list_add_args(List:list, AnyTag:...);
-native list_add_args_str(List:list, ...);
-native list_add_args_var(List:list, ConstVariantTag:...);
+#define list_add_args(%0,%1) list_add_args_packed(%0,_PP@TAGGED_PACK(%1))
+native list_add_args_str(List:list, arg0[], ...);
+native list_add_args_var(List:list, ConstVariantTag:arg0, ConstVariantTag:...);
 ```
-Adds the passed arguments to the list as its elements.
+Adds the passed arguments to the list as its elements. Returns the number of added elements.
 
-#### `native list_add_list(List:list, List:range, index=-1);`
-Copies values from one list into another one. Returns the index where the values from `range` start in `list`.
+#### `list_add_list`
+```pawn
+native list_add_list(List:list, List:range, index=-1);
+```
+Copies values from one list into another. Returns the index where the values from `range` start in `list`.
 
-#### `native bool:list_remove(List:list, index);`
+#### `list_add_iter`
+```pawn
+native list_add_iter(List:list, Iter:iter, index=-1);
+```
+Copies all remaining values from the iterator to the list. Returns the index where the values start.
+
+#### `list_remove`
+```pawn
+native list_remove(List:list, index);
+```
 Removes an element from the list at a specific index. The following values are moved to fill the gap.
 
-#### `native list_get_*(List:list, index, ...);`
+#### `list_remove_deep`
+```pawn
+native list_remove_deep(List:list, index);
+```
+Removes an element from the list at a specific index, and frees all resources held by the element. The following values are moved to fill the gap.
+
+#### `list_get`
 ```pawn
 native list_get(List:list, index, offset=0);
 native list_get_arr(List:list, index, AnyTag:value[], size=sizeof(value));
+native list_get_str(List:list, index, value[], size=sizeof(value)) = list_get_arr;
+native String:list_get_str_s(List:list, index);
 native Variant:list_get_var(List:list, index);
-native bool:list_get_safe(List:list, index, &AnyTag:value, offset=0, tag_id=tagof(value));
-native list_get_arr_safe(List:list, index, AnyTag:value[], size=sizeof(value), tag_id=tagof(value));
+native bool:list_get_safe(List:list, index, &AnyTag:value, offset=0, TagTag:tag_id=tagof(value));
+native list_get_arr_safe(List:list, index, AnyTag:value[], size=sizeof(value), TagTag:tag_id=tagof(value));
+native list_get_str_safe(List:list, index, value[], size=sizeof(value));
+native String:list_get_str_safe_s(List:list, index);
 ```
 Returns the value of an element in a list, at a specific index. The `_safe` versions check the tag of the output. Other semantics same as for variants.
 
-#### `native bool:list_set_*(List:list, index, ...);`
+#### `list_set`
 ```pawn
-native bool:list_set(List:list, index, AnyTag:value, tag_id=tagof(value));
-native bool:list_set_arr(List:list, index, const AnyTag:value[], size=sizeof(value), tag_id=tagof(value));
-native bool:list_set_str(List:list, index, const value[]);
-native bool:list_set_var(List:list, index, VariantTag:value);
+native list_set(List:list, index, AnyTag:value, TagTag:tag_id=tagof(value));
+native list_set_arr(List:list, index, const AnyTag:value[], size=sizeof(value), TagTag:tag_id=tagof(value));
+native list_set_str(List:list, index, const value[]);
+native list_set_var(List:list, index, ConstVariantTag:value);
 ```
 Replaces a value at a specific position in a list with a new one.
 
-#### `native bool:list_set_cell(List:list, index, offset, AnyTag:value);`
-Sets the value of a single cell in an array stored in the list.
+#### `list_set_cell`
+```pawn
+native list_set_cell(List:list, index, offset, AnyTag:value);
+native bool:list_set_cell_safe(List:list, index, offset, AnyTag:value, TagTag:tag_id=tagof(value));
+```
+Sets the value of a single cell in an array stored in the list. The `safe` version checks if the tags are compatible.
 
-#### `native bool:list_set_cell_safe(List:list, index, offset, AnyTag:value, tag_id=tagof(value));`
-Sets the value of a single cell in an array stored in the list. Checks if the tags are compatible.
+#### `list_resize`
+```pawn
+native list_resize(List:list, newsize, AnyTag:padding, TagTag:tag_id=tagof(padding));
+native list_resize_arr(List:list, newsize, const AnyTag:padding[], size=sizeof(padding), TagTag:tag_id=tagof(padding));
+native list_resize_str(List:list, newsize, const padding[]);
+native list_resize_var(List:list, newsize, ConstVariantTag:padding);
+```
+Changes the number of elements in a list to `newsize`, initilizing the empty slots with `padding`.
 
-#### `native list_tagof(List:list, index);`
+#### `list_find`
+```pawn
+native list_find(List:list, AnyTag:value, index=0, TagTag:tag_id=tagof(value));
+native list_find_arr(List:list, const AnyTag:value[], index=0, size=sizeof(value), TagTag:tag_id=tagof(value));
+native list_find_str(List:list, const value[], index=0);
+native list_find_var(List:list, ConstVariantTag:value, index=0);
+```
+Finds the first element equal to `value` in the list and returns its index. The searching starts at `index`, which can also be negative, denoting a position from the end. Returns -1 if the element was not found.
+
+### `list_find_last`
+```pawn
+native list_find_last(List:list, AnyTag:value, index=-1, TagTag:tag_id=tagof(value));
+native list_find_last_arr(List:list, const AnyTag:value[], index=-1, size=sizeof(value), TagTag:tag_id=tagof(value));
+native list_find_last_str(List:list, const value[], index=-1);
+native list_find_last_var(List:list, ConstVariantTag:value, index=-1);
+```
+Finds the last element equal to `value` in the list and returns its index. The searching starts at `index`, which can also be negative, denoting a position from the end. Returns -1 if the element was not found.
+
+#### `list_sort`
+```pawn
+native list_sort(List:list, offset=0, size=-1, bool:reverse=false, bool:stable=true);
+```
+Sorts the elements in a list in an ascending order (descending if `reverse` is false). If `stable` is false, equal elements are permitted to be reordered.
+
+#### `list_tagof`
+```pawn
+native list_tagof(List:list, index);
+```
 Returns the tag of an element in the list.
 
-#### `native list_sizeof(List:list, index);`
+#### `list_sizeof`
+```pawn
+native list_sizeof(List:list, index);
+```
 Returns the size of an element in the list.
 
-#### `native Iter:list_iter(List:list);`
-Creates a new iterator pointing to the beginning of the list.
+#### `list_iter`
+```pawn
+native Iter:list_iter(List:list, index=0);
+```
+Creates a new iterator pointing to an element in the list.
