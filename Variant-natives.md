@@ -60,19 +60,6 @@ native bool:var_get_safe(ConstVariantTag:var, &AnyTag:value, offset=0, TagTag:ta
 native var_get_arr_safe(ConstVariantTag:var, AnyTag:value[], size=sizeof(value), TagTag:tag_id=tagof(value));
 native var_get_str_safe(ConstVariantTag:var, value[], size=sizeof(value));
 native String:var_get_str_safe_s(ConstVariantTag:var);
-```
-Obtains the value stored in the variant, either as a single cell (specifying the array offset, if the variant contains an array), or an array. The `_safe` versions check the tag of the output variable, failing if it is not compatible. `var_get_arr`(`_safe`) returns the number of elements.
-
-#### `var_set_cell`
-```pawn
-native var_set_cell(VariantTag:var, offset, AnyTag:value);
-native bool:var_set_cell_safe(VariantTag:var, offset, AnyTag:value, TagTag:tag_id=tagof(value));
-native var_set_cells(VariantTag:var, offset, AnyTag:values[], size=sizeof(values));
-native var_set_cells_safe(VariantTag:var, offset, AnyTag:values[], size=sizeof(values), TagTag:tag_id=tagof(values));
-```
-Sets a cell or a range of cells in an array variant.
-
-```pawn
 native var_get_md(ConstVariantTag:var, const offsets[], offsets_size=sizeof(offsets));
 native var_get_md_arr(ConstVariantTag:var, const offsets[], AnyTag:value[], size=sizeof(value), offsets_size=sizeof(offsets));
 native var_get_md_str(ConstVariantTag:var, const offsets[], value[], size=sizeof(value), offsets_size=sizeof(offsets)) = var_get_md_arr;
@@ -82,10 +69,14 @@ native var_get_md_arr_safe(ConstVariantTag:var, const offsets[], AnyTag:value[],
 native var_get_md_str_safe(ConstVariantTag:var, const offsets[], value[], size=sizeof(value), offsets_size=sizeof(offsets));
 native String:var_get_md_str_safe_s(ConstVariantTag:var, const offsets[], offsets_size=sizeof(offsets));
 ```
-Obtains the value stored in the variant, either as a single cell (specifying the array offsets, if the variant contains an array), or an array. The `_safe` versions check the tag of the output variable, failing if it is not compatible. `var_get_arr`(`_safe`) returns the number of elements.
+Obtains the value stored in the variant, either as a single cell (specifying the array offset, if the variant contains an array), or an array. The `_safe` versions check the tag of the output variable, failing if it is not compatible. `var_get_arr`(`_safe`) returns the number of elements.
 
 #### `var_set_cell`
 ```pawn
+native var_set_cell(VariantTag:var, offset, AnyTag:value);
+native bool:var_set_cell_safe(VariantTag:var, offset, AnyTag:value, TagTag:tag_id=tagof(value));
+native var_set_cells(VariantTag:var, offset, AnyTag:values[], size=sizeof(values));
+native var_set_cells_safe(VariantTag:var, offset, AnyTag:values[], size=sizeof(values), TagTag:tag_id=tagof(values));
 native var_set_cell_md(VariantTag:var, const offsets[], AnyTag:value, offsets_size=sizeof(offsets));
 native bool:var_set_cell_md_safe(VariantTag:var, const offsets[], AnyTag:value, offsets_size=sizeof(offsets), TagTag:tag_id=tagof(value));
 native var_set_cells_md(VariantTag:var, const offsets[], AnyTag:values[], offsets_size=sizeof(offsets), size=sizeof(values));
