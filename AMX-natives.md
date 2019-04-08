@@ -1,8 +1,125 @@
 #### `amx_this`
 ```pawn
-native AMX:amx_this();
+native Amx:amx_this();
 ```
-Returns the pointer to the current AMX machine that executes the script. This can be used to compare known AMX instances, but note that there is no guarantee that the pointer will remain valid for the duration of the server. If an AMX instance is destroyed and another one is created, there is a chance it will acquire the pointer of the old one.
+Returns the pointer to the current AMX machine that executes the script. This can be used to compare known AMX instances or call remote functions, but note that there is no guarantee that the pointer will remain valid for the duration of the server. If an AMX instance is destroyed and another one is created, there is a chance it will acquire the pointer of the old one. Use `amx_handle` if you want to ensure the instance is valid.
+
+#### `amx_handle`
+```pawn
+native Handle:amx_handle();
+```
+Creates a handle object that contains the value of `amx_this()` that becomes dead when the AMX instance is unloaded.
+
+#### `amx_source()`
+```pawn
+native Amx:amx_source();
+```
+When called in a native hook, returns the pointer to the AMX instance that called the hooked native. Returns `Amx:0` if no hooks are active.
+
+#### `amx_source_handle`
+```pawn
+native Handle:amx_source_handle();
+```
+Creates a handle object with the value of `amx_source()` that becomes dead when the AMX instance is unloaded. Returns `HANDLE_NULL` if no hooks are active.
+
+#### `amx_name`
+```pawn
+native amx_name(name[], size=sizeof(name));
+native String:amx_name_s();
+```
+Returns the name of the script, is available.
+
+#### `amx_call_native`
+```pawn
+native amx_call_native(Amx:amx, const function[], const format[], AnyTag:...);
+```
+Calls a native function from the scope of a specific AMX instance. See [`pawn_call_native`](Pawn-natives#pawn_call_native) for more information. `amx` can be a value returned from `amx_this()`, `amx_source()`, `AMX_ALL` (meaning the function should be called in all loaded AMX instance), or `AMX_OTHERS` (all but not the current one).
+
+#### `amx_call_public`
+```pawn
+native amx_call_public(Amx:amx, const function[], const format[], AnyTag:...);
+```
+Calls a public function from the scope of a specific AMX instance. See [`amx_call_native`](#amx_call_native) or [`pawn_call_public`](Pawn-natives#pawn_call_public) for more information.
+
+#### `amx_try_call_native`
+```pawn
+native amx_err:amx_try_call_native(Amx:amx, const function[], &result, const format[], AnyTag:...);
+```
+Calls a native function from the scope of a specific AMX instance but suppresses all errors. See [`amx_call_native`](#amx_call_native) or [`pawn_try_call_native`](Pawn-natives#pawn_try_call_native) for more information.
+
+#### `amx_try_call_public`
+```pawn
+native amx_err:amx_try_call_public(Amx:amx, const function[], &result, const format[], AnyTag:...);
+```
+Calls a native function from the scope of a specific AMX instance but suppresses all errors. See [`amx_call_native`](#amx_call_native) or [`pawn_try_call_public`](Pawn-natives#pawn_try_call_public) for more information.
+
+#### `amx_name_length`
+```pawn
+native amx_name_length();
+```
+Returns the maximum length of any name defined in the current script.
+
+#### `amx_num_publics`
+```pawn
+native amx_num_publics();
+```
+Returns the number of public functions in the current script.
+
+#### `amx_public_index`
+```pawn
+native amx_public_index(const function[]);
+```
+Finds a public function by its name. Returns an index ranging from 0 to `amx_num_publics() - 1`, or -1 if no function was found.
+
+#### `amx_public_name`
+```pawn
+native amx_public_name(index, name[], size=sizeof(name));
+native String:amx_public_name_s(index);
+```
+Returns the name of a public function specified by its index.
+
+#### `amx_encode_public`
+```pawn
+native [2]amx_encode_public(index);
+```
+Returns a packed string that stores a public function index. This string can be used as an argument to call functions that accept a function name, bypassing name lookup.
+
+#### `amx_encode_public_name`
+```pawn
+native [2]amx_encode_public_name(const function[]);
+```
+Finds a public function by its name and returns a packed string that encodes its index. See [`amx_encode_public`](#amx_encode_public).
+
+#### `amx_num_natives`
+```pawn
+native amx_num_natives();
+```
+Returns the number of native functions imported (i.e. used) by the current script.
+
+#### `amx_native_index`
+```pawn
+native amx_native_index(const function[]);
+```
+Returns the index of a native function imported in the current script, or -1 if no function was found.
+
+#### `amx_native_name`
+```pawn
+native amx_native_name(index, name[], size=sizeof(name));
+native String:amx_native_name_s(index);
+```
+Returns the name of a native function specified by its index.
+
+#### `amx_encode_native`
+```pawn
+native [2]amx_encode_native(index);
+```
+Encodes a native function specified by its index so that it is usable in all cases where a native function name is expected. See [`amx_encode_public`](#amx_encode_public).
+
+#### `amx_encode_native_name`
+```pawn
+native [2]amx_encode_native_name(const function[]);
+```
+Encodes a native function specified by its name so that it is usable in all cases where a native function name is expected. See [`amx_encode_public_name`](#amx_encode_public_name).
 
 #### `amx_yield`
 ```pawn
@@ -17,6 +134,16 @@ This function must be in Pawn, because it uses `#emit halt 0` which cannot be re
 native amx_error(amx_err:code, result=0);
 ```
 Causes the AMX machine to exit in an error state.
+
+#### `amx_tailcall`
+```pawn
+native bool:amx_tailcall();
+```
+When called in a nested call, replaces the parent stack frame with the current stack frame. This means that returning from the current function will skip the caller function and return to the one that called the caller function instead.
+
+This function can help with recursive calls. When you ensure that `return func(...);` is the only way `func` is called, no by-ref arguments point to local variables in the to-be-removed stack frame, and no heap manipulation was done (i.e. no temporary by-ref variables), you can call `amx_tailcall` at the top of `func` to remove the parent stack frame.
+
+This function returns true if the stack frame was successfully removed (i.e. this is not a top-level public function). Executing `while(amx_tailcall()){}` and then returning is functionally equivalent to calling `amx_yield`.
 
 #### `amx_parallel_begin`
 ```pawn
