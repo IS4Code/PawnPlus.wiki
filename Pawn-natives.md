@@ -1,3 +1,21 @@
+#### `pawn_native_exists`
+```pawn
+native bool:pawn_native_exists(const function[]);
+```
+Returns true if the specified native function exists (i.e. provided by a module), false otherwise.
+
+#### `pawn_native_imported`
+```pawn
+native bool:pawn_native_imported(const function[]);
+```
+Returns true if the specified native function is used by the current script, false otherwise.
+
+#### `pawn_public_exists`
+```pawn
+native bool:pawn_public_exists(const function[]);
+```
+Returns true if the specified public function is defined in the current script, false otherwise.
+
 #### `pawn_call_native`
 ```pawn
 native pawn_call_native(const function[], const format[], AnyTag:...);
@@ -77,6 +95,24 @@ Returns the arguments provided to the function at the given level (current if `l
 #define pawn_nameof(%0) ((tagof(%0)),_:_PP@REMOVE_COLON:(#%0))
 ```
 A macro that obtains the name of a symbol and checks its existence, e.g. `pawn_nameof(OnPlayerConnect)` resolves to `"OnPlayerConnect"`, if the function exists. A tag name followed by a colon (`:`) is also allowed, in which case the colon is removed from the result.
+
+#### `pawn_cast`
+```pawn
+#define pawn_cast<%0>(%1) (%0:_PP@TMP2=(%1))
+```
+A generic macro that uses the implicit tag conversion operator on a value. `pawn_cast<Float>(1)` produces a value that is equal to the result of assignin 1 to a `Float:` variable.
+
+#### `pawn_ref`
+```pawn
+#define pawn_ref<%0>(%1) (Ref<%0>:_pp_fake_cast(_:_PP@CAST[%0](%1)))
+```
+A helper macro to create a <code>Ref&lt;*T*&gt;:</code> value from a <code>*T*:</code> value. These references are ignored by functions that invoke the `aquire` or `release` operations on them.
+
+#### `pawn_unref`
+```pawn
+#define pawn_unref<%0>(%1) (%0:_pp_fake_cast(_:_PP@CAST[Ref<%0>](%1)))
+```
+A helper macro to create a <code>*T*:</code> value from a <code>Ref&lt;*T*&gt;:</code> value.
 
 #### `pawn_arg_pack`
 ```pawn
