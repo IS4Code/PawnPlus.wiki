@@ -1,6 +1,6 @@
 ### Construction and destruction
 
-#### `native Variant:var_new_*(...);`
+#### `var_new`
 ```pawn
 native Variant:var_new(AnyTag:value, TagTag:tag_id=tagof(value));
 native Variant:var_new_arr(const AnyTag:value[], size=sizeof(value), TagTag:tag_id=tagof(value));
@@ -12,56 +12,116 @@ native Variant:var_new_var(ConstVariantTag:value);
 ```
 Creates a new variant from a value. Options are: a single value, an array, a string, or another variant to clone.
 
-#### `native Variant:var_new_buf(size, TagTag:tag_id=0);`
+#### `var_new_buf`
+```pawn
+native Variant:var_new_buf(size, TagTag:tag_id=0);
+```
 Creates a new array variant.
 
-#### `native GlobalVariant:var_to_global(VariantTag:var);`
-Moves a variant to the global pool, where it will stay unless removed.
+#### `var_acquire`
+```pawn
+native Variant:var_acquire(VariantTag:var);
+```
+Increases the reference count stored in the variant object. A variant is eligible for automatic collection only if its reference count is 0. See [garbage collection and resource management](Garbage-collection-and-resource-management).
 
-#### `native Variant:var_to_local(VariantTag:var);`
-Moves a variant back to the local pool.
+#### `var_release`
+```pawn
+native Variant:var_release(VariantTag:var);
+```
+Decreases the reference count stored in the variant object. See [garbage collection and resource management](Garbage-collection-and-resource-management).
 
-#### `native bool:var_delete(VariantTag:var);`
-Deletes a variant, freeing its memory. Not needed for a local variant.
+#### `var_delete`
+```pawn
+native var_delete(VariantTag:var);
+```
+Deletes a variant, freeing its memory. Not needed if you use `var_acquire` and `var_release` correctly.
 
-#### `native bool:var_delete_deep(VariantTag:var);`
-Deletes a variant, freeing its memory and all resources it may hold.
-
-#### `native bool:var_valid(ConstVariantTag:var);`
+#### `var_valid`
+```pawn
+native bool:var_valid(ConstVariantTag:var);
+```
 Checks if the variant hasn't been deleted.
 
-#### `native Variant:var_clone(ConstVariantTag:var);`
+#### `var_clone`
+```pawn
+native Variant:var_clone(ConstVariantTag:var);
+```
 Clones a variant and all the data it contains (deep copy). To create a shallow copy, use `var_new_var`.
 
 ### Properties
 
-#### `native var_get_*(ConstVariantTag:var, ...);`
+#### `var_get`
 ```pawn
-native var_get(ConstVariantTag:var, const offsets[]={cellmin}, offsets_size=sizeof(offsets));
-native var_get_arr(ConstVariantTag:var, AnyTag:value[], const offsets[]={cellmin}, size=sizeof(value), offsets_size=sizeof(offsets));
-native var_get_str(ConstVariantTag:var, value[], const offsets[]={cellmin}, size=sizeof(value), offsets_size=sizeof(offsets)) = var_get_arr;
-native String:var_get_str_s(ConstVariantTag:var, const offsets[]={cellmin}, offsets_size=sizeof(offsets));
-native bool:var_get_safe(ConstVariantTag:var, &AnyTag:value, const offsets[]={cellmin}, offsets_size=sizeof(offsets), TagTag:tag_id=tagof(value));
-native var_get_arr_safe(ConstVariantTag:var, AnyTag:value[], const offsets[]={cellmin}, size=sizeof(value), offsets_size=sizeof(offsets), TagTag:tag_id=tagof(value));
-native var_get_str_safe(ConstVariantTag:var, value[], const offsets[]={cellmin}, size=sizeof(value), offsets_size=sizeof(offsets));
-native String:var_get_str_safe_s(ConstVariantTag:var, const offsets[]={cellmin}, offsets_size=sizeof(offsets));
+native var_get(ConstVariantTag:var, offset=0);
+native var_get_arr(ConstVariantTag:var, AnyTag:value[], size=sizeof(value));
+native var_get_str(ConstVariantTag:var, value[], size=sizeof(value)) = var_get_arr;
+native String:var_get_str_s(ConstVariantTag:var);
+native bool:var_get_safe(ConstVariantTag:var, &AnyTag:value, offset=0, TagTag:tag_id=tagof(value));
+native var_get_arr_safe(ConstVariantTag:var, AnyTag:value[], size=sizeof(value), TagTag:tag_id=tagof(value));
+native var_get_str_safe(ConstVariantTag:var, value[], size=sizeof(value));
+native String:var_get_str_safe_s(ConstVariantTag:var);
+```
+Obtains the value stored in the variant, either as a single cell (specifying the array offset, if the variant contains an array), or an array. The `_safe` versions check the tag of the output variable, failing if it is not compatible. `var_get_arr`(`_safe`) returns the number of elements.
+
+#### `var_set_cell`
+```pawn
+native var_set_cell(VariantTag:var, offset, AnyTag:value);
+native bool:var_set_cell_safe(VariantTag:var, offset, AnyTag:value, TagTag:tag_id=tagof(value));
+native var_set_cells(VariantTag:var, offset, AnyTag:values[], size=sizeof(values));
+native var_set_cells_safe(VariantTag:var, offset, AnyTag:values[], size=sizeof(values), TagTag:tag_id=tagof(values));
+```
+Sets a cell or a range of cells in an array variant.
+
+```pawn
+native var_get_md(ConstVariantTag:var, const offsets[], offsets_size=sizeof(offsets));
+native var_get_md_arr(ConstVariantTag:var, const offsets[], AnyTag:value[], size=sizeof(value), offsets_size=sizeof(offsets));
+native var_get_md_str(ConstVariantTag:var, const offsets[], value[], size=sizeof(value), offsets_size=sizeof(offsets)) = var_get_md_arr;
+native String:var_get_md_str_s(ConstVariantTag:var, const offsets[], offsets_size=sizeof(offsets));
+native bool:var_get_md_safe(ConstVariantTag:var, const offsets[], &AnyTag:value, offsets_size=sizeof(offsets), TagTag:tag_id=tagof(value));
+native var_get_md_arr_safe(ConstVariantTag:var, const offsets[], AnyTag:value[], size=sizeof(value), offsets_size=sizeof(offsets), TagTag:tag_id=tagof(value));
+native var_get_md_str_safe(ConstVariantTag:var, const offsets[], value[], size=sizeof(value), offsets_size=sizeof(offsets));
+native String:var_get_md_str_safe_s(ConstVariantTag:var, const offsets[], offsets_size=sizeof(offsets));
 ```
 Obtains the value stored in the variant, either as a single cell (specifying the array offsets, if the variant contains an array), or an array. The `_safe` versions check the tag of the output variable, failing if it is not compatible. `var_get_arr`(`_safe`) returns the number of elements.
 
-#### `native bool:var_set_cell(VariantTag:var, AnyTag:value, const offsets[]={cellmin}, offsets_size=sizeof(offsets));`
-Sets a cell value in an array variant. Doesn't work on cell variants, since they are immutable.
+#### `var_set_cell`
+```pawn
+native var_set_cell_md(VariantTag:var, const offsets[], AnyTag:value, offsets_size=sizeof(offsets));
+native bool:var_set_cell_md_safe(VariantTag:var, const offsets[], AnyTag:value, offsets_size=sizeof(offsets), TagTag:tag_id=tagof(value));
+native var_set_cells_md(VariantTag:var, const offsets[], AnyTag:values[], offsets_size=sizeof(offsets), size=sizeof(values));
+native var_set_cells_md_safe(VariantTag:var, const offsets[], AnyTag:values[], offsets_size=sizeof(offsets), size=sizeof(values), TagTag:tag_id=tagof(values));
+```
+Sets a cell or a range of cells in an array variant.
 
-#### `native bool:var_set_cell_safe(VariantTag:var, AnyTag:value, const offsets[]={cellmin}, offsets_size=sizeof(offsets), TagTag:tag_id=tagof(value));`
-Sets a cell value in an array variant, but checks if the tags are compatible.
-
-#### `native var_tagof(ConstVariantTag:var);`
+#### `var_tagof`
+```pawn
+native var_tagof(ConstVariantTag:var);
+```
 Returns the tag id of the value stored in the variant.
 
-#### `native tag_uid:var_tag_uid(ConstVariantTag:var);`
+#### `var_tag_uid`
+```pawn
+native tag_uid:var_tag_uid(ConstVariantTag:var);
+```
 Returns the tag uid of the value stored in the variant.
 
-#### `native var_sizeof(ConstVariantTag:var, const offsets[]={cellmin}, offsets_size=sizeof(offsets));`
+#### `var_sizeof`
+```pawn
+native var_sizeof(ConstVariantTag:var);
+```
 Returns the size of the variant in cells (1 for a cell variant).
+
+#### `var_sizeof_md`
+```pawn
+native var_sizeof_md(ConstVariantTag:var, const offsets[], offsets_size=sizeof(offsets));
+```
+Returns the size of the variant in cells (1 for a cell variant).
+
+#### `var_rank`
+```pawn
+native var_rank(ConstVariantTag:var);
+```
+Returns the rank of a variable, i.e. its dimension. Returns 0 for a cell variant, 1 for a single-dimensional array, 2 for a 2D array, 3 for a 3D array etc. Returns -1 for `VAR_NULL`.
 
 ### Operations
 ```pawn
@@ -83,8 +143,20 @@ native bool:var_not(ConstVariantTag:var);
 ```
 Performs a binary or unary operation on the variant values based on their tags. Overloaded operators are usable as well.
 
-#### `native Variant:var_call_op(VariantTag:var, tag_op:tag_op, AnyTag:...);`
+#### `var_call_op(`
+```pawn
+native Variant:var_call_op(VariantTag:var, tag_op:tag_op, AnyTag:...);
+```
 Calls an operation on a variant according to its tag. Returns a new variant with the same tag.
 
-#### `native Variant:var_call_op_raw(VariantTag:var, tag_op:tag_op, AnyTag:...);`
+#### `var_call_op_raw`
+```pawn
+native Variant:var_call_op_raw(VariantTag:var, tag_op:tag_op, AnyTag:...);
+```
 Like `var_call_op`, but the tag of the variant is removed after the operation.
+
+#### `var_iter`
+```pawn
+native Iter:var_iter(VariantTag:value);
+```
+Creates an iterator that points to a variant. The iterator can be used to modify the cells in the variant.
