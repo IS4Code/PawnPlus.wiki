@@ -63,7 +63,7 @@ native list_add_var(List:list, ConstVariantTag:value, index=-1);
 ```
 Adds new elements to a list, constructed either from a single value, an array, a string, or a variant, or a list thereof. Optionally, `index` can be used to specify the position of the new element in the list. Returns the index of the element.
 
-#### `ist_add_args`
+#### `list_add_args`
 ```pawn
 #define list_add_args(%0,%1) list_add_args_packed(%0,_PP@TAGGED_PACK(%1))
 native list_add_args_str(List:list, arg0[], ...);
