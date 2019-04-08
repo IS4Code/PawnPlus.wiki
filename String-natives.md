@@ -170,13 +170,13 @@ Joins a list of values with a delimiter. The values may be any type, in which ca
 ```pawn
 native String:str_to_lower(ConstStringTag:str);
 ```
-Creates a copy of the string with all characters converted to lowercase. For ANSI characters, this function takes into account the current locale (if [`pp_locale`](Configuration-and-debug-natives#pp_locale) was used).
+Creates a copy of the string with all characters converted to lowercase. For ANSI characters, this function takes into account the current locale (if [`pp_locale`](Configuration-natives#pp_locale) was used).
 
 #### `str_to_upper`
 ```pawn
 native String:str_to_upper(ConstStringTag:str);
 ```
-Creates a copy of the string with all characters converted to upperase. For ANSI characters, this function takes into account the current locale (if [`pp_locale`](Configuration-and-debug-natives#pp_locale) was used).
+Creates a copy of the string with all characters converted to upperase. For ANSI characters, this function takes into account the current locale (if [`pp_locale`](Configuration-natives#pp_locale) was used).
 
 ### Mutable operations
 
@@ -222,13 +222,13 @@ Sets the length of the string. If the string will be longer, `padding` will fill
 ```pawn
 native String:str_set_to_lower(StringTag:str);
 ```
-Converts all characters in the string to lowercase. For ANSI characters, this function takes into account the current locale (if [`pp_locale`](Configuration-and-debug-natives#pp_locale) was used).
+Converts all characters in the string to lowercase. For ANSI characters, this function takes into account the current locale (if [`pp_locale`](Configuration-natives#pp_locale) was used).
 
 #### `str_set_to_upper`
 ```pawn
 native String:str_set_to_upper(StringTag:str);
 ```
-Converts all characters in the string to uppercase. For ANSI characters, this function takes into account the current locale (if [`pp_locale`](Configuration-and-debug-natives#pp_locale) was used).
+Converts all characters in the string to uppercase. For ANSI characters, this function takes into account the current locale (if [`pp_locale`](Configuration-natives#pp_locale) was used).
 
 ### Other
 
