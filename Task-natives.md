@@ -183,11 +183,13 @@ Configures how the state of the AMX machine is stored when the code is paused to
 ```pawn
 native task_continue_with(Task:task, const handler[], const additional_format[]="", AnyTag:...);
 ```
+Registers a public function identified by `handler` to be called when the task is completed.
 
 #### `task_continue_with_bound`
 ```pawn
 native Task:task_continue_with_bound(Task:task, Task:bound, const handler[], const additional_format[]="", AnyTag:...);
 ```
+Registers a public function identified by `handler` to be called when the task is completed. The public function can be executed asynchronously, its completion being bound to `bound`.
 
 #### `task_detach`
 ```pawn
