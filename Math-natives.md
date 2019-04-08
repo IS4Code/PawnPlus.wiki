@@ -1,3 +1,30 @@
+#### `math_random`
+```pawn
+native math_random(min=0, max=cellmax);
+```
+Returns a random signed integer between `min` and `max` (inclusive). The distribution is uniform.
+
+#### `math_random_unsigned`
+```pawn
+native math_random_unsigned(min=0, max=-1);
+```
+Returns a random unsigned integer between `min` and `max` (inclusive). The distribution is uniform.
+
+#### `math_random_float`
+```pawn
+native Float:math_random_float(Float:min=0.0, Float:max=1.0);
+```
+Returns a random floating point number between `min` and `max` (inclusive). The distribution is uniform.
+
+#### Rounding functions
+```pawn
+native math_round(Float:val);
+native math_floor(Float:val);
+native math_ceiling(Float:val);
+native math_truncate(Float:val);
+```
+Rounds a floating point number to the nearest integer. Raises a domain error if the number doesn't fit in a cell.
+
 #### Signed arithmetic functions
 ```pawn
 native math_iadd({_,signed}:a, {_,signed}:b);
