@@ -42,13 +42,13 @@ Like `str_addr`, but returns the address of the character data of the string ins
 ```pawn
 native String:str_acquire(StringTag:str);
 ```
-Increases the reference count stored in the string instance. If the reference count was 0 previously (which it is for newly created strings), the string instance is moved to the global pool and will not be collected automatically.
+Increases the reference count stored in the string instance. If the reference count was 0 previously (which it is for newly created strings), the string instance is moved to the global pool and will not be collected automatically. See [garbage collection and resource management](Garbage-collection-and-resource-management).
 
 #### `str_release`
 ```pawn
 native String:str_release(StringTag:str);
 ```
-Decreases the reference count stored in the string instance. If the reference count was 1 previously, the string is moved to the local pool, making it eligible for automatic collection. If the reference count was 0, an error is raised.
+Decreases the reference count stored in the string instance. If the reference count was 1 previously, the string is moved to the local pool, making it eligible for automatic collection. If the reference count was 0, an error is raised. See [garbage collection and resource management](Garbage-collection-and-resource-management).
 
 #### `str_delete`
 ```pawn
