@@ -1,0 +1,43 @@
+Functions like `str_format` can be used in a similar way to `format`, but the new functions support additional syntax and more specifiers and options.
+
+### Brace syntax
+A new way of specifying format items is to use the `{` and `}` characters. The text between these braces specifies the string that shall replace the placeholder in the output. The initial `{` should be followed by an unsigned integer specifying the position of the argument (0-based). Next comes a colon (`:`), followed by the format string up to the first `}` character. The last character in the format string is a format selector which is used to select the proper type of the value and the allowed formatting options.
+
+Braces that are not a part of a format item can be escaped with `%{` and `%}`. Braces in a format string cannot be escaped in any way. An exception to this syntax is a valid color code (like `{FF8000}`), which is taken literally. All other occurences of braces that don't match the rules specified above will raise an error.
+
+Example:
+```pawn
+str_format("{FFFFFF} %{{0:d}%} %{{1:f}%} %{{2:x}%}", 152, 8.63, 0xABCD); //{FFFFFF} {152} {8.63} {ABCD}
+```
+
+### Percent syntax
+To support backwards compatibility with most older format strings, the `%` character can be used as well to denote a format item, but with some syntax extensions. The `%` character shall be followed by any number of non-letter characters, and the first letter that follows is the format selector, ending the placeholder.
+
+The initial `%` character may also be followed by a non-negative integer and a dollar sign (`$`) to indicate a positional argument, similarly to the brace syntax.
+
+### Integer extensions
+All places where an integer is expected can also contain these special values:
+
+|Pattern|Meaning|Example|
+|-|-|-|
+|**`^`**|Incremented positional argument index.|`{^:d} {^:f} {^:s}` is equivalent to `%d %f %s`.|
+|**<code>@*index*</code>**|Positional argument at integer *index*.|`%0@1d` formats a number with the number of leading zeroes in argument at index 1.|
+|**<code>-*number*</code>**|The opposite value of *number*.||
+
+### Format selectors
+
+|Letter|Format|Meaning|Example|
+|-|-|-|-|
+|`d` or `i`|<code>[<i>C</i><i>width</i>]<code>|A signed integer in the decimal base, optionally with a specific *width* padded with *C*.|`{0: 8d}` pads the integer to the total with of 8 characters with spaces.|
+|`u`|<code>[<i>C</i><i>width</i>]<code>|An unsigned integer in the decimal base, the rest is like for `i`.||
+|`h` or `x`|<code>[<i>C</i><i>width</i>]<code>|An unsigned integer in the hexadecimal base, the rest is like for `i`.||
+|`o`|<code>[<i>C</i><i>width</i>]<code>|An unsigned integer in the octal base, the rest is like for `i`.||
+|`f`|<code>[.<i>precision</i>]<code>|A floating point number, optionally with a fixed *precision*.|`{0:.3f}` turns `1.0` into `1.000`.|
+|`c`|<code>[<i>count</i>]<code>|A single character, optionally repeated *count* times.|`{0:3c}` produces `AAA` from `'A'`.|
+|`b`|<code>[<i>0</i><i>1</i>[.<i>width</i>]]<code>|A bitset, using the specified *0* character for zeroes and the *1* character for ones. The total width is 32 or *width*, if specified.|`{0:AB.8b}` produces `AAAABBBB` from `7`.|
+|`s`|<code>[<i>C</i><i>width</i>][.<i>size</i>]<code>|An unpacked or packed string, optionally padded with *C* to a specified *width*, but not longer than *size*.|`{0:.144s}`.|
+|`S`|<code>[<i>C</i><i>width</i>][.<i>size</i>]<code>|A valid *PawnPlus* dynamic string; the options are the same as for `s`.||
+|`q` or `e`|<code>[<i>C</i>[<i>chars</i>]]</code>|An escaped unpacked or packed string, with *C* as the escape character (`\` is default), escaping all occurences of characters in *chars* (`\` and `'` by default).|`%0$%%{}e` escapes all occurences of `%`, `{`, or `}`.|
+|`Q` or `E`|<code>[<i>C</i>[<i>chars</i>]]</code>|An escaped *PawnPlus* dynamic string; the options are the same as for `q` or `e`.||
+|`V`|<code>*options*</code>|A valid *PawnPlus* variant. If the variant denotes a value that can be represented by a format selector, the selector is used instead of `V` together with *options*.|`{0:.3V}` for `var_new(1.00)` acts like `{0:.3f}` for `1.00`.|
+|`P`|<code>*options*</code>|The result of `pawn_arg_pack`. Works like `V`.||
