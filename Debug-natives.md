@@ -22,11 +22,18 @@ native debug_line(code=cellmin);
 ```
 Returns the line number in the script where the instruction pointed to by `code` is located (returned from `debug_code`). If no value is specified, returns the current line.
 
-#### `debug_file_s`
+#### `debug_file`
 ```pawn
+native debug_file(file[], code=cellmin, size=sizeof(file));
 native String:debug_file_s(code=cellmin);
 ```
 Returns the name of the file where the instruction pointed to by `code` is located (returned from `debug_code`). If no value is specified, returns the current file.
+
+#### `debug_num_symbols`
+```pawn
+native debug_num_symbols();
+```
+Returns the number of debug symbols defined in the script.
 
 #### `debug_symbol`
 ```pawn
@@ -76,8 +83,9 @@ native Symbol:debug_symbol_func(Symbol:symbol);
 ```
 Returns the function that defines a symbol.
 
-#### `debug_symbol_name_s`
+#### `debug_symbol_name`
 ```pawn
+native debug_symbol_name(Symbol:symbol, name[], size=sizeof(name));
 native String:debug_symbol_name_s(Symbol:symbol);
 ```
 Returns the name of a symbol.
@@ -100,8 +108,9 @@ native debug_symbol_line(Symbol:symbol);
 ```
 Returns the line where a symbol was defined.
 
-#### `debug_symbol_file_s`
+#### `debug_symbol_file`
 ```pawn
+native debug_symbol_file(Symbol:symbol, file[], size=sizeof(file));
 native String:debug_symbol_file_s(Symbol:symbol);
 ```
 Returns the file where a symbol was defined.
@@ -139,5 +148,31 @@ Like `debug_symbol_get`, but checks if the tag of the symbol matches the tag of 
 #### `debug_symbol_call`
 ```pawn
 native debug_symbol_call(Symbol:symbol, AnyTag:...);
+native debug_symbol_indirect_call(Symbol:symbol, AnyTag:...);
 ```
-Calls a function symbol directly (i.e. without creating a new context).
+Calls a function symbol. The first native performed a direct call (i.e. without creating a new context), the second an indirect call.
+
+#### `debug_symbol_call_list`
+```pawn
+native debug_symbol_call_list(Symbol:symbol, List:args);
+native debug_symbol_indirect_call_list(Symbol:symbol, List:args);
+```
+Calls a function symbol, passing the arguments in a list.
+
+#### `debug_symbol_try_call`
+```pawn
+native amx_err:debug_symbol_try_call(Symbol:symbol, &result, AnyTag:...);
+```
+Calls a function symbol, suppressing errors and returning an error code.
+
+#### `debug_symbol_try_call_list`
+```pawn
+native amx_err:debug_symbol_try_call_list(Symbol:symbol, &result, List:args);
+```
+Calls a function symbol, passing the arguments in a list, suppressing errors and returning an error code.
+
+#### `debug_symbol_variables`
+```pawn
+native Iter:debug_symbol_variables(Symbol:symbol);
+```
+Creates an iterator that contains all variables defined by a function symbol.
