@@ -14,5 +14,5 @@
   * [Tag system](Tag-system)
 * Reference
   * [Natives](Natives)
-  * [Definitions](Definitions)
+  * [Definitions and constants](Definitions-and-constants)
 * [Examples](Examples)
