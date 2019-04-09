@@ -90,6 +90,20 @@ native [2]amx_encode_public_name(const function[]);
 ```
 Finds a public function by its name and returns a packed string that encodes its index. See [`amx_encode_public`](#amx_encode_public).
 
+#### `amx_public_addr`
+```pawn
+native amx_public_addr(index);
+```
+Returns the code address of a public function represented by its index.
+
+#### `amx_public_at`
+```pawn
+native amx_public_at(code=cellmin);
+```
+Attempts to find a public function that contains the code represented by address `code` (the current position in the code by default). Returns the index of the function or -1 if not found.
+
+If the code isn't currently executing a public function, this function may return incorrect results.
+
 #### `amx_num_natives`
 ```pawn
 native amx_num_natives();
