@@ -248,56 +248,56 @@ Sets the contents of `target` to be in the specified format with its components 
 
 #### `str_match`
 ```pawn
-native bool:str_match(ConstStringTag:str, const pattern[], regex_options:options=regex_default);
-native bool:str_match_s(ConstStringTag:str, ConstStringTag:pattern, regex_options:options=regex_default);
+native bool:str_match(ConstStringTag:str, const pattern[], &pos=0, regex_options:options=regex_default);
+native bool:str_match_s(ConstStringTag:str, ConstStringTag:pattern, &pos=0, regex_options:options=regex_default);
 ```
 Performs a regular expression match on `str` with the specified pattern. More in [regular expressions](Regular-expressions).
 
 #### `str_extract`
 ```pawn
-native List:str_extract(ConstStringTag:str, const pattern[], regex_options:options=regex_default);
-native List:str_extract_s(ConstStringTag:str, ConstStringTag:pattern, regex_options:options=regex_default);
+native List:str_extract(ConstStringTag:str, const pattern[], &pos=0, regex_options:options=regex_default);
+native List:str_extract_s(ConstStringTag:str, ConstStringTag:pattern, &pos=0, regex_options:options=regex_default);
 ```
 Performs a regular expression match on `str` with the specified pattern, and returns a list of all captured groups in the string (or `List:0` if the pattern was not found). More in [regular expressions](Regular-expressions).
 
 #### `str_replace`
 ```pawn
-native String:str_replace(ConstStringTag:str, const pattern[], const replacement[], regex_options:options=regex_default);
-native String:str_replace_s(ConstStringTag:str, ConstStringTag:pattern, ConstStringTag:replacement, regex_options:options=regex_default);
+native String:str_replace(ConstStringTag:str, const pattern[], const replacement[], &pos=0, regex_options:options=regex_default);
+native String:str_replace_s(ConstStringTag:str, ConstStringTag:pattern, ConstStringTag:replacement, &pos=0, regex_options:options=regex_default);
 ```
 Replaces a portion of the string that matches `pattern` with `replacement`. Variables like `$1`, `$2` etc. in the replacement can be used to refer to captured groups. More in [regular expressions](Regular-expressions).
 
 #### `str_replace_list`
 ```pawn
-native String:str_replace_list(ConstStringTag:str, const pattern[], List:replacement, regex_options:options=regex_default);
-native String:str_replace_list_s(ConstStringTag:str, ConstStringTag:pattern, List:replacement, regex_options:options=regex_default);
+native String:str_replace_list(ConstStringTag:str, const pattern[], List:replacement, &pos=0, regex_options:options=regex_default);
+native String:str_replace_list_s(ConstStringTag:str, ConstStringTag:pattern, List:replacement, &pos=0, regex_options:options=regex_default);
 ```
 Replaces a portion of the string that matches `pattern` with a string in `replacement`. The replacement is selected based on the index of the first successfully matched group, i.e. a pattern `(a)|(b)` will select `replacement[0]` if `a` was matched, or `replacement[1]` if `b` was matched. Variables like `$1`, `$2` etc. in the replacement can be used to refer to captured groups that begin at the first matched one. More in [regular expressions](Regular-expressions).
 
 #### `str_replace_func`
 ```pawn
-native String:str_replace_func(ConstStringTag:str, const pattern[], const function[], regex_options:options=regex_default, const additional_format[]="", AnyTag:...);
-native String:str_replace_func_s(ConstStringTag:str, ConstStringTag:pattern, const function[], regex_options:options=regex_default, const additional_format[]="", AnyTag:...);
+native String:str_replace_func(ConstStringTag:str, const pattern[], const function[], &pos=0, regex_options:options=regex_default, const additional_format[]="", AnyTag:...);
+native String:str_replace_func_s(ConstStringTag:str, ConstStringTag:pattern, const function[], &pos=0, regex_options:options=regex_default, const additional_format[]="", AnyTag:...);
 ```
 Calls `function` for each matched occurence of `pattern` in the string. The public function shall receive the contents of all groups in the match as sequential arguments in the form of `group[], group_length` for all groups, matched or unmatched (`group_length` will be 0 then). Moreover, the function is expected to return a `String`-tagged value containing the replacement. More in [regular expressions](Regular-expressions).
 
 #### `str_set_replace`
 ```pawn
-native String:str_set_replace(StringTag:target, ConstStringTag:str, const pattern[], const replacement[], regex_options:options=regex_default);
-native String:str_set_replace_s(StringTag:target, ConstStringTag:str, ConstStringTag:pattern, ConstStringTag:replacement, regex_options:options=regex_default);
+native String:str_set_replace(StringTag:target, ConstStringTag:str, const pattern[], const replacement[], &pos=0, regex_options:options=regex_default);
+native String:str_set_replace_s(StringTag:target, ConstStringTag:str, ConstStringTag:pattern, ConstStringTag:replacement, &pos=0, regex_options:options=regex_default);
 ```
 Like [`str_replace`](#str_replace), but modifies the contents of `target` instead of creating a new string.
 
 #### `str_set_replace_list`
 ```pawn
-native String:str_set_replace_list(StringTag:target, ConstStringTag:str, const pattern[], List:replacement, regex_options:options=regex_default);
-native String:str_set_replace_list_s(StringTag:target, ConstStringTag:str, ConstStringTag:pattern, List:replacement, regex_options:options=regex_default);
+native String:str_set_replace_list(StringTag:target, ConstStringTag:str, const pattern[], List:replacement, &pos=0, regex_options:options=regex_default);
+native String:str_set_replace_list_s(StringTag:target, ConstStringTag:str, ConstStringTag:pattern, List:replacement, &pos=0, regex_options:options=regex_default);
 ```
 Like [`str_replace_list`](#str_replace_list), but modifies the contents of `target` instead of creating a new string.
 
 #### `str_set_replace_func`
 ```pawn
-native String:str_set_replace_func(StringTag:target, ConstStringTag:str, const pattern[], const function[], regex_options:options=regex_default, const additional_format[]="", AnyTag:...);
-native String:str_set_replace_func_s(StringTag:target, ConstStringTag:str, ConstStringTag:pattern, const function[], regex_options:options=regex_default, const additional_format[]="", AnyTag:...);
+native String:str_set_replace_func(StringTag:target, ConstStringTag:str, const pattern[], const function[], &pos=0, regex_options:options=regex_default, const additional_format[]="", AnyTag:...);
+native String:str_set_replace_func_s(StringTag:target, ConstStringTag:str, ConstStringTag:pattern, const function[], &pos=0, regex_options:options=regex_default, const additional_format[]="", AnyTag:...);
 ```
 Like [`str_replace_func`](#str_replace_func), but modifies the contents of `target` instead of creating a new string.
