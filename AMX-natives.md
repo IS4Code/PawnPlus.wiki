@@ -82,13 +82,25 @@ Returns the name of a public function specified by its index.
 ```pawn
 native [2]amx_encode_public(index);
 ```
-Returns a packed string that stores a public function index. This string can be used as an argument to call functions that accept a function name, bypassing name lookup.
+Returns a packed string that stores a public function index. This string can be used as an argument to call functions that accept a function name, bypassing name lookup. Any characters may be appended to the string without affecting its recognition.
 
 #### `amx_encode_public_name`
 ```pawn
 native [2]amx_encode_public_name(const function[]);
 ```
 Finds a public function by its name and returns a packed string that encodes its index. See [`amx_encode_public`](#amx_encode_public).
+
+#### `amx_encode_value_public`
+```pawn
+native [3]amx_encode_value_public(index, AnyTag:value);
+```
+Like [`amx_encode_public`](#amx_encode_public), but appends an integer value to the encoded string. Use [`amx_try_decode_value`](#amx_try_decode_value) to decode it.
+
+#### `amx_encode_value_public_name`
+```pawn
+native [3]amx_encode_value_public_name(const function[], AnyTag:value);
+```
+Like [`amx_encode_public_name`](#amx_encode_public_name), but appends an integer value to the encoded string. Use [`amx_try_decode_value`](#amx_try_decode_value) to decode it.
 
 #### `amx_public_addr`
 ```pawn
@@ -127,13 +139,39 @@ Returns the name of a native function specified by its index.
 ```pawn
 native [2]amx_encode_native(index);
 ```
-Encodes a native function specified by its index so that it is usable in all cases where a native function name is expected. See [`amx_encode_public`](#amx_encode_public).
+Encodes a native function specified by its index so that it is usable in all cases where a native function name is expected. See [`amx_encode_public`](#amx_encode_public). Any characters may be appended to the string without affecting its recognition.
 
 #### `amx_encode_native_name`
 ```pawn
 native [2]amx_encode_native_name(const function[]);
 ```
 Encodes a native function specified by its name so that it is usable in all cases where a native function name is expected. See [`amx_encode_public_name`](#amx_encode_public_name).
+
+#### `amx_encode_value_native`
+```pawn
+native [3]amx_encode_value_native(index, AnyTag:value);
+```
+Like [`amx_encode_native`](#amx_encode_native), but appends an integer value to the encoded string. Use [`amx_try_decode_value`](#amx_try_decode_value) to decode it.
+
+#### `amx_encode_value_native_name`
+```pawn
+native [3]amx_encode_value_native_name(const function[], AnyTag:value);
+```
+Like [`amx_encode_native_name`](#amx_encode_native_name), but appends an integer value to the encoded string. Use [`amx_try_decode_value`](#amx_try_decode_value) to decode it.
+
+#### `amx_encoded_length`
+```pawn
+native amx_encoded_length();
+```
+Returns the length of the string produced by [`amx_encode_public`](#amx_encode_public) and [`amx_encode_native`](#amx_encode_native). This is 6 currently (a signature character and 5 bytes to store the integer).
+
+#### `amx_try_decode_value`
+```pawn
+native bool:amx_try_decode_value(const encoded[], &AnyTag:value);
+```
+Attempts to decode the value stored in a string produced by [`amx_encode_value_public`](#amx_encode_value_public) or [`amx_encode_value_native`](#amx_encode_value_native). The tag of the value is not preserved. Returns true on success.
+
+The value itself is stored in a 5-character string in "base" 255 (not 256 because the null character cannot be used). The first character is the most significant one, and also stores the original value modulo 127.
 
 #### `amx_yield`
 ```pawn
