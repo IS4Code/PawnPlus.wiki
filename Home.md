@@ -14,7 +14,10 @@ Here you can find the help for this plugin. The tutorials assume that `PP_SYNTAX
     * [Iterators](Iterators)
   * [Handles](Handles)
   * [Tag system](Tag-system)
-* [Tutorials](Tutorials)
+* Tutorials
+  * [Garbage collection and resource management](Garbage-collection-and-resource-management)
+  * [String formatting](String-formatting)
+  * [Regular expressions](Regular-expressions)
 * Reference
   * [Natives](Natives)
   * [Definitions and constants](Definitions-and-constants)
