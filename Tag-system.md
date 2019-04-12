@@ -92,14 +92,16 @@ The public functions will be called for every operation defined on `MyTag`, rega
 |`gte`|Greater than or equal|2|`bool`|`a >= b`|
 |`not`|Logical negation|1|`bool`|`!a`|
 |`string`|String value|1|`String`|`str_val(a)`|
-|`delete`|Deletion|1|`bool`|`var_delete_deep(a)`|
-|`delete_deep`|Deep deletion|1|`bool`|`var_delete_deep(a)`|
-|`collect`|GC collection|1|`bool`|`pp_collect()`|
+|`delete`|Deletion|1||`var_delete(a)`|
+|`release`|Recursive deletion for containers, reference count decrement for GC-objects|1||`var_release(a)`|
+|`collect`|GC collection|1||`pp_collect()`|
 |`copy`|Copy|1|_tag_|`var_clone(a)`|
 |`clone`|Deep copy|1|_tag_|`var_clone(a)`|
 |`assign`|Copy assignment|1|_tag_|`var_get(a)`|
 |`init`|Copy construction|1|_tag_|`var_new(a)`|
-|`hash`|Hash value|1|int|`map_var_add(m, a, 0)`|
+|`hash`|Hash value|1|*int*|`map_var_add(m, a, 0)`|
+|`acquire`|Reference count increment for GC-objects|1||`var_acquire(a)`|
+|`handle`|Obtain a lifetime handle|1|`Handle`|`handle_new(a)`|
 
 ### Creating new tags
 
