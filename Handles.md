@@ -4,6 +4,7 @@ Handles are the `shared_ptr` of PawnPlus. Any object may be wrapped in a handle 
 
 * [Usage](#usage)
 * [Lifetime control](#lifetime-control)
+* [Weak handles](#weak-handles)
 * [Generic handles](#generic-handles)
 * [Examples](#examples)
 
