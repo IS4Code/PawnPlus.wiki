@@ -8,6 +8,8 @@
   * [Waiting for a user-defined event](#waiting-for-a-user-defined-event)
   * [Combining strings and tasks](#combining-strings-and-tasks)
   * [Waiting for a player return (by IP address)](#waiting-for-a-player-return-by-ip-address)
+* [Handles](#handles)
+  * [Binding an object to a player](#binding-an-object-to-a-player)
 
 ## Strings
 ### Creating, concatenating, and passing dynamic strings
@@ -242,3 +244,27 @@ public SingleFireIdTaskHandler(CallbackHandler:id, Task:task, stored_id, test_id
     }
 }
 ```
+
+## Handles
+### Binding an object to a player
+```pawn
+forward HandleOnPlayerDisonnect(CallbackHandler:handler, Handle:h, testplayerid, playerid);
+public HandleOnPlayerDisonnect(CallbackHandler:handler, Handle:h, testplayerid, playerid)
+{
+    if(testplayerid == playerid)
+    {
+        pawn_unregister_callback(handler);
+        handle_delete(h);
+        // A released handle may live longer than required, you can delete it immediately.
+    }
+}
+
+stock BindToPlayer(playerid, AnyTag:value, tag_id=tagof(value))
+{
+    new Handle:h = handle_new(value, .tag_id=tag_id);
+    // A non-weak handle always destroys the object when it is deleted (if the object is still alive).
+    handle_acquire(h); // Without this, the handle would be collected by the garbage collector.
+    pawn_register_callback(#OnPlayerDisconnect, pawn_nameof(HandleOnPlayerDisonnect), _, "edd", _:h, playerid);
+}
+```
+`BindToPlayer` can be used for any object with a lifetime. It is especially useful for tasks, if you want the `playerid` to remain valid when a task is completed.
