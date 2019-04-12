@@ -1,4 +1,4 @@
-Several objects introduced in PawnPlus take advantage of garbage collection to automatically manage their lifetime, removing the need of explicit destruction. However, other objects do not share this behaviour, and instead must be explicitly destroyed when they are no longer needed.
+Several objects introduced in *PawnPlus* take advantage of garbage collection to automatically manage their lifetime, removing the need of explicit destruction. However, other objects do not share this behaviour, and instead must be explicitly destroyed when they are no longer needed.
 
 Handles are the `shared_ptr` of PawnPlus. Any object may be wrapped in a handle which then takes care of managing the object's lifetime. Once the garbage collector deems the handle collectible, it automatically deletes the object stored inside as well.
 
@@ -16,7 +16,7 @@ new List:l = list_new();
 new Handle:h = handle_new(l);
 ```
 
-When a handle is constructed, it calls `acquire` on the object (if present). When a handle is destroyed in any way, it calls `release` or `delete_deep` on the object.
+When a handle is constructed, it calls `acquire` on the object (if present). When a handle is destroyed in any way, it calls `release` or `delete_deep` (different effects of the same operation) on the object.
 
 ```pawn
 new List:l = list_new();
@@ -93,6 +93,22 @@ handle_acquire(h);
 wait_ms(500 + random(1000));
 print("Cancelling");
 handle_release(h);
+```
+
+#### Weak handles
+When an object needs to outlive its handle, a weak handle can be used. This kind of a handle doesn't automatially destroy its object when deleted, but can be still used to track its lifetime.
+```pawn
+new List:l = list_new();
+new Handle:h = handle_new(l, .weak=true);
+handle_delete(h);
+assert(list_valid(l));
+```
+```pawn
+new List:l = list_new();
+new Handle:h = handle_new(l, .weak=true);
+assert(handle_linked(h));
+list_delete(l);
+assert(!handle_linked(h));
 ```
 
 ### Generic handles
