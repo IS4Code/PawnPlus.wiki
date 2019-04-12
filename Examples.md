@@ -27,37 +27,30 @@ public OnPlayerConnect(playerid)
 {
     // Dynamic strings are tagged "String". The + operator can be used to concat them. str_val converts any value to a string.
     new String:name = GetPlayerNameStr(playerid);
-    new String:msg = str_new("Player ")+name+str_new(" (")+str_val(playerid)+str_new(") has joined the server.");
+    new String:msg = @("Player ")+name+@(" (")+str_val(playerid)+@(") has joined the server.");
     
     // Calls SendClientMessageToAll but passes a dynamic string instead of an array as the second parameter.
     SendClientMessageToAllStr(-1, msg);
 }
 ```
 
-### Global vs. local strings
+### String lifetime
 ```pawn
-native print_s(AmxString:string) = print;
-
-// "GlobalString" tag denoted a global string, whose lifetime can only end with a call to str_free.
-// In contrast, local strings (tagged "String") are garbage collected as soon as the top-level callback ends.
-new GlobalString:str;
+new String:str;
 
 public OnFilterScriptInit()
 {
     str = str_new("Goodbye world!");
-    // The lifetime of "str" would end here were it tagged "String". In this case however, the assignment
-    // hides a call to str_to_global which moves the string to the global string pool (no copying involved).
+    str_acquire(str);
+    // Without str_acquire, the string would be collected at the end of this execution.
+    // Calling the function tells the garbage collector that the string shouldn't be collected.
 }
 
 public OnFilterScriptExit()
 {
     print_s(str);
-    // If you intend to work with the string before freeing it, consider using str_to_local instead.
-    // That way, your script can safely return and forget the string, and it is guaranteed to be freed.
-    str_free(str);
-    // Set the variable to STRING_NULL so that it doesn't create a dangling pointer.
-    // STRING_NULL is a special kind of a (global) string that can be used by any function expecting a string,
-    // but its value is immutable.
+    str_release(str);
+    // If you plan on reusing the variable, you should also set it to STRING_NULL to prevent errors
     str = STRING_NULL;
 }
 ```
@@ -144,7 +137,7 @@ stock Task:MoveObjectTask(objectid, Float:X, Float:Y, Float:Z, Float:Speed, Floa
     // Additional parameters can be prepended to the handler, whose values are passed to pawn_register_callback.
     // Format specifier "e" doesn't require its value and is translated to the ID of the handler instance
     // (the same ID is also returned from pawn_register_callback).
-    pawn_register_callback(#OnObjectMoved, #SingleFireObjectTask, "edd", t, objectid);
+    pawn_register_callback(#OnObjectMoved, #SingleFireObjectTask, _, "edd", t, objectid);
     MoveObject(objectid, X, Y, Z, Speed, RotX, RotY, RotZ);
     return t;
 }
@@ -183,13 +176,23 @@ public SingleFireObjectTask(CallbackHandler:id, Task:task, obj, objectid)
 public OnFilterScriptInit()
 {
     new String:str = str_new("Hello world!");
-    str_to_global(str);
+    str_acquire(str);
     // Since the lifetime of the string would normally end here (wait_ms returns from the callback),
-    // it has to be moved to the global pool. You don't have to assign it to any global variable
-    // because the instance remains the same and the reference will be stored in the AMX memory.
+    // it has to be acquired first.
     wait_ms(1000);
     // After the wait, better move the string to the local pool again in case you forget to free it.
-    str_to_local(str);
+    str_release(str);
+    print_s(str);
+}
+```
+It is better to use a [guard](Garbage-collection-and-resource-management#guards) for this purpose:
+```pawn
+public OnFilterScriptInit()
+{
+    new String:str = str_new("Hello world!");
+    pawn_guard(str);
+    // The guard automatically extends the lifetime of the string until the whole execution ends.
+    wait_ms(1000);
     print_s(str);
 }
 ```
@@ -199,7 +202,7 @@ public OnFilterScriptInit()
 stock Task:WhenPlayerReturns(ip[])
 {
     new Task:t = task_new();
-    pawn_register_callback(#OnPlayerConnect, #SingleFireIpTaskHandler, "eds", t, ip);
+    pawn_register_callback(#OnPlayerConnect, #SingleFireIpTaskHandler, _, "eds", t, ip);
     return t;
 }
 
@@ -221,7 +224,7 @@ public OnPlayerConnect(playerid)
     new ip[16];
     GetPlayerIp(playerid, ip, sizeof ip);
     new Task:t = task_new();
-    pawn_register_callback(#OnPlayerDisconnect, #SingleFireIdTaskHandler, "eds", t, playerid);
+    pawn_register_callback(#OnPlayerDisconnect, #SingleFireIdTaskHandler, _, "eds", t, playerid);
     await t;
     // GetPlayerIp does not work on disconnect, so it is temporarily stored here.
     printf("%d disconnected!", playerid);
