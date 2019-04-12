@@ -4,7 +4,7 @@ native Handle:handle_new(AnyTag:value, bool:weak=false, TagTag:tag_id=tagof(valu
 native Handle:handle_new_arr(const AnyTag:value[], bool:weak=false, size=sizeof(value), TagTag:tag_id=tagof(value));
 native Handle:handle_new_var(ConstVariantTag:value, bool:weak=false);
 ```
-Creates a new handle from a value. A "weak" handle will have access to the lifetime of the value, but will not destroy it upon collection.
+Creates a new handle from a value. A "weak" handle will have access to the lifetime of the value, but will not destroy it upon collection. A non-weak handle invokes `acquire` upon creation and `release` upon destruction on the object.
 
 #### `handle_alias`
 ```pawn
