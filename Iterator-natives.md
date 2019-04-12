@@ -197,12 +197,12 @@ Sets a cell or a range of cells in an array element referenced by the iterator.
 
 #### `iter_insert`
 ```pawn
-native bool:iter_insert(IterTag:iter, AnyTag:value, TagTag:tag_id=tagof(value));
-native bool:iter_insert_arr(IterTag:iter, const AnyTag:value[], size=sizeof(value), TagTag:tag_id=tagof(value));
-native bool:iter_insert_arr_2d(IterTag:iter, const AnyTag:value[][], size=sizeof(value), size2=sizeof(value[]), TagTag:tag_id=tagof(value));
-native bool:iter_insert_arr_3d(IterTag:iter, const AnyTag:value[][][], size=sizeof(value), size2=sizeof(value[]), size3=sizeof(value[][]), TagTag:tag_id=tagof(value));
-native bool:iter_insert_str(IterTag:iter, const value[]);
-native bool:iter_insert_var(IterTag:iter, ConstVariantTag:value);
+native Iter:iter_insert(IterTag:iter, AnyTag:value, TagTag:tag_id=tagof(value));
+native Iter:iter_insert_arr(IterTag:iter, const AnyTag:value[], size=sizeof(value), TagTag:tag_id=tagof(value));
+native Iter:iter_insert_arr_2d(IterTag:iter, const AnyTag:value[][], size=sizeof(value), size2=sizeof(value[]), TagTag:tag_id=tagof(value));
+native Iter:iter_insert_arr_3d(IterTag:iter, const AnyTag:value[][][], size=sizeof(value), size2=sizeof(value[]), size3=sizeof(value[][]), TagTag:tag_id=tagof(value));
+native Iter:iter_insert_str(IterTag:iter, const value[]);
+native Iter:iter_insert_var(IterTag:iter, ConstVariantTag:value);
 ```
 Inserts a new element into the collection in the place of the one the iterator points to. The old element is moved to the next position.
 
