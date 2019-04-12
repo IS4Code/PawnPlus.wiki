@@ -97,6 +97,7 @@ enum handler_flags
     handler_args = 2,
 }
 ```
+Used by [`pawn_register_callback`](Pawn-natives#pawn_register_callback) to specify if the handler is able to modify the arguments or set a return value.
 
 ### Tags
 
