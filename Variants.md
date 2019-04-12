@@ -31,9 +31,9 @@ assert var_get_safe(v1, b) && b == true;
 assert var_get_safe(v2, f) && f == -1.0;
 assert !var_get_safe(v2, c);
 ```
-`var_get_safe` compares the tag of the variant with the tag of the variable, and obtains the value if it deems it compatible. The are two compatibility rules: weakly tagged value (with a tag not starting by an uppercase letter) can be stored in an untagged variable, and `GlobalString` and `GlobalVariant` can be stored in `String` and `Variant`, respectively.
+`var_get_safe` compares the tag of the variant with the tag of the variable, and obtains the value if it deems it compatible. The are two compatibility rules: weakly tagged value (with a tag not starting by an uppercase letter) can be stored in an untagged variable, and `String` and `Variant` can be stored in `ConstString` and `ConstVariant`, respectively.
 
-In Pawn, variants are passed by reference. This means that a function accepting a variant may potentially cause side effects by modifying the value inside the variant. To prevent unintentional modifying of the value, non-array variants are immutable. However, it is possible to change the content of array variants, but not the tag or size:
+In Pawn, variants are passed by reference. This means that a function accepting a variant may potentially cause side effects by modifying the value inside the variant. To prevent unintentional modifying of the value, non-array variants are immutable. However, it is possible to change the content of array variants, but not the tag or structure:
 ```pawn
 new Variant:v = var_new_arr({1, 2, 3});
 var_set_cell(v, 1, 55); //or type-safe var_set_cell_safe
@@ -68,12 +68,39 @@ assert str_val(v) == @("({ax, bx, cx})");
 In this example, `x` is appended to all strings in the array.
 
 ### Lifetime and garbage collection
-Variants are pooled in the same way as dynamic strings. They can reside in one of two pools: the local pool or the global pool. Initially, every variant in Pawn is created in the local pool, and can be moved to the global pool by either calling `var_to_global` or by assigning to `GlobalVariant:`.
+Variants are garbage collected in the same way as dynamic strings and iterators. Newly created variants exist only temporarily, unless `var_aquire` is used. Then, when the variant is to be deleted, use `var_release`. See [this](Garbage-collection-and-resource-management) for more information.
 
-Variants in the local pool are garbage collected as soon as the top-level callback ends. If a variant's lifetime must extend the execution of a single callback (even if asynchronous functions like `wait_ms` are used), it must be first moved into the global pool, or it would be deleted. Variants in the global pool are never automatically deleted, only by calling `var_delete` or moving them back to the local pool by calling `var_to_local`.
+### Multidimensional variants
+2D and 3D arrays can be used to construct a variant in addition to the standard array constructor:
+```pawn
+new arr1[2][2];
+new arr2[3][3][3];
+new Variant:v1 = var_new_arr_2d(arr1);
+new Variant:v2 = var_new_arr_3d(arr2);
+```
+It is possible to use an array of indeterminate size in construction of multidimensional variants, but doing so may result in the last element having incorrect size, since Pawn doesn't provide this information in multidimensional arrays.
+
+For accessing multidimensional arrays stored in variants (and iterators), a whole new set of function exists that accepts an offset array instead of a single offset:
+```pawn
+new arr[2][2];
+new arr[2][2];
+new Variant:v = var_new_arr_2d(arr);
+var_set_cell_md(v, {1, 0}, 1);
+var_set_cell_md(v, {1, 1}, 2);
+new arr2[2];
+var_get_md_arr(v, {1}, arr2);
+assert arr2[0] == 1 && arr2[1] == 2;
+```
+The multidimensional functions can also be used to extract a subarray from a normal array:
+```pawn
+new Variant:v = var_new_arr("abc_def");
+new arr[4];
+var_get_md_arr(v, {4}, arr);
+assert !strcmp(arr, "def"); 
+```
 
 ### Types of variants
-A variant can be constructed from four different kinds of values: a single cell (with an arbitrary tag), a single-dimensional array (with an arbitrary tag), a string (untagged array), or another variant.
+A variant can be constructed from four different kinds of values: a single cell (with an arbitrary tag), an array (with an arbitrary tag, any dimension), a string (untagged array), or another variant.
 
 There is a difference between a variant constructed from an array and a variant constructed from a string. Internally, a string variant has a special `char` tag which identifies it and makes it incompatible with regular arrays. Since `char` is a keyword in Pawn (used for char arrays), it is impossible to tag any value with it. However, it is possible to take advantage of the tag compatibility rules and tag an array with any subtag of `char`, making it being treated as a string. If tagged this way, even single values are treated as characters:
 ```pawn
@@ -81,4 +108,6 @@ assert var_new_str("test") != var_new_arr("test");
 assert var_new_str("test") == var_new_arr(char@:"test");
 assert str_val(var_new(char@:'A')) == @("(A)");
 ```
-There is also a special type of a variant, the null variant, represented by `VAR_NULL`. It has zero size and cannot be deleted.
+There is also a special type of a variant, the null variant, represented by `VAR_NULL`, which has zero size and cannot be deleted. Using this variant is useful for representing "empty" values in containers.
+
+A variant of zero size can be created from an array, but for the purpose of comparison, all zero-length variants are equal.
