@@ -1,5 +1,5 @@
 * [Home](Home)
-* Tutorials
+* Overview
   * [Strings](Strings)
   * [Tasks](Tasks)
   * [Threading](Threading)
@@ -12,6 +12,7 @@
     * [Iterators](Iterators)
   * [Handles](Handles)
   * [Tag system](Tag-system)
+* [Tutorials](Tutorials)
 * Reference
   * [Natives](Natives)
   * [Definitions and constants](Definitions-and-constants)
