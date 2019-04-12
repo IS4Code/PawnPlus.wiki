@@ -119,6 +119,30 @@ native Iter:iter_to_last(IterTag:iter, index=0);
 ```
 Moves the iterator to the element at `index` from the end of the collection.
 
+#### `iter_can_reset`
+```pawn
+native bool:iter_can_reset(IterTag:iter);
+```
+Returns true if the iterator supports being reset.
+
+#### `iter_can_insert`
+```pawn
+native bool:iter_can_insert(IterTag:iter);
+```
+Returns true if the iterator supports inserting new elements.
+
+#### `iter_can_erase`
+```pawn
+native bool:iter_can_erase(IterTag:iter);
+```
+Returns true if the iterator supports erasing the element.
+
+#### `iter_swap`
+```pawn
+native iter_swap(IterTag:iter1, IterTag:iter2);
+```
+Swaps the values the two iterators are pointing to.
+
 #### `iter_eq`
 ```pawn
 native bool:iter_eq(IterTag:iter1, IterTag:iter2);
