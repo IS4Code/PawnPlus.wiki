@@ -94,7 +94,7 @@ Kick(playerid);
 ```
 The first example displays the second message just after the "Connected to ..." client message appears. In the second example, the message is displayed to the player before they are kicked (without the wait, the message won't appear).
 
-Note that in contrast to the _SetTimer_ function, an interval of 0 does not pause the execution. To wait 1 tick (i.e. until the next tick), the value of 1 is necessary.
+Note that in contrast to the _SetTimer_ function, an interval of 0 does not skip any ticks. To wait 1 tick (i.e. until the next tick), the value of 1 is necessary.
 
 Functions `wait_ms` and `wait_ticks` are equivalent to `await task_ms` and `await task_ticks` semantically, but may not create the actual task on some occasions, so don't rely on their return value. If you pass a negative number, the task is never completed.
 
@@ -122,7 +122,7 @@ For this problem, a technique known as additional callback handlers can be used.
 ```pawn
 public OnFilterScriptInit()
 {
-    pawn_register_callback(#OnPlayerConnect, #MyPlayerConnect, "");
+    pawn_register_callback(#OnPlayerConnect), #MyPlayerConnect);
 }
 
 forward MyPlayerConnect(playerid);
@@ -131,11 +131,11 @@ public MyPlayerConnect(playerid)
     //...
 }
 ```
-`MyPlayerConnect` is called every time `OnPlayerConnect` is to be called in the script, even when the respective public function is not defined. This in itself is not impressive, but additional parameters may be specified to appear in the handler, effectively creating what is known as a delegate (but bound to several values instead of one).
+`MyPlayerConnect` is called every time `OnPlayerConnect` is to be called in the script. This in itself is not impressive, but additional parameters may be specified to appear in the handler, effectively creating what is known as a delegate (but bound to several values instead of one).
 ```pawn
 public OnFilterScriptInit()
 {
-    pawn_register_callback(#OnPlayerConnect, #MyPlayerConnect, "d", 12);
+    pawn_register_callback(#OnPlayerConnect, #MyPlayerConnect, _, "d", 12);
 }
 
 forward MyPlayerConnect(param, playerid);
@@ -148,7 +148,7 @@ public MyPlayerConnect(param, playerid)
 ```pawn
 public OnFilterScriptInit()
 {
-    pawn_register_callback(#OnPlayerConnect, #MyPlayerConnect, "e");
+    pawn_register_callback(#OnPlayerConnect, #MyPlayerConnect, _, "e");
 }
 
 forward MyPlayerConnect(CallbackHandler:id, playerid);
@@ -165,7 +165,7 @@ stock Task:WhenPlayerReturns(playerid)
     new name[MAX_PLAYER_NAME];
     GetPlayerName(playerid, name, sizeof name);
     new Task:t = task_new();
-    pawn_register_callback(#OnPlayerConnect, #SingleFireNameTaskHandler, "eds", t, name); //"e" does not need an argument
+    pawn_register_callback(#OnPlayerConnect, #SingleFireNameTaskHandler, _, "eds", t, name); //"e" does not need an argument
     return t;
 }
 
