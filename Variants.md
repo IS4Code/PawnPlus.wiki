@@ -1,6 +1,7 @@
   * [Introduction](#introduction)
   * [Operations](#operations)
   * [Lifetime and garbage collection](#lifetime-and-garbage-collection)
+  * [Multidimensional variants](#multidimensional-variants)
   * [Types of variants](#types-of-variants)
 
 ### Introduction
