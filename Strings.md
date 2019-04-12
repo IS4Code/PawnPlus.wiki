@@ -1,4 +1,4 @@
-This plugin introduces dynamically allocated strings (of cells). These strings are manipulated using their addresses in memory (pointers), tagged either `String` or `GlobalString` (more on the difference later). It is also possible to pass such a string to (almost) any native function without intermediate copying of the characters.
+This plugin introduces dynamically allocated mutable strings (of cells). These strings are manipulated using their addresses in memory (pointers), tagged either `String` or `ConstString` (more on the difference later). It is also possible to pass such a string to (almost) any native function without intermediate copying of the characters.
 
 * [Usage](#usage)
 * [Native interoperability](#native-interoperability)
@@ -6,22 +6,25 @@ This plugin introduces dynamically allocated strings (of cells). These strings a
 * [String lifetime and garbage collection](#string-lifetime-and-garbage-collection)
 * [Null characters](#null-characters)
 * [Strings as arrays and arrays as strings](#strings-as-arrays-and-arrays-as-strings)
+* [Packed strings](#packed-strings)
 * [Examples](Examples#strings)
 
 ### Usage
-The standard way of creating such a string is using `@` (an alias of `str_new_static`) on an array of characters:
+*PawnPlus* supports different ways of creating dynamic strings, each made for a different purpose. The first way of creating a dynamic string is using `@` (an alias of [`str_new_static`](String-natives#str_new_static)) on a literal string expression:
 
 ```pawn
 new String:str = @("Dynamic string");
 ```
+`str_new_static` has an additional parameter that receives the length of the string by default, so it doesn't have to be computed. This means that the string can contain null characters, but all of them are valid up to the last one (the terminating null character). Use `str_new` if the string is smaller than the array that contains it.
+
 This string exists regardless of its source, and its data is not bound to any AMX machine or script. It can be passed to any functions, or returned from functions:
 ```pawn
-stock String:GetHalf(StringTag:str)
+stock String:GetHalf(ConstStringTag:str)
 {
     return str_sub(str, 0, str_len(str)/2);
 }
 ```
-Strings (with one exception) are mutable. This means that some functions could modify the characters of the string, and you have to know which functions are modifying and which create a new string. `str_sub` creates a new string, but the `GetHalf` function could be also written to modify the string:
+Strings (with one exception) are always mutable. This means that functions can modify the characters of the string, so it is useful to distinguish functions that don't modify the string by using `ConstString` (like you would use a  `const` array). `str_sub` creates a new string, but the `GetHalf` function could be also written to modify the string:
 ```pawn
 stock String:MakeHalf(StringTag:str)
 {
@@ -39,9 +42,9 @@ assert(_:str1 == _:str3); // by-reference equality (identity)
 assert(str3 == @("He"));
 ```
 
-For convenience, there are three operators defined on dynamic strings: `+` (concatenation, routed to `str_cat`), `==` (by-value equality, routed to `str_equal`), and `%`. Using other operators on strings is strictly prohibited since it's most likely a mistake.
+For convenience, there are three operators defined on dynamic strings: `+` (concatenation, routed to `str_cat`), `==` (by-value equality, routed to `str_eq`), and `%`. Using other operators on strings is strictly prohibited since it's most likely a mistake.
 
-Because the Pawn compiler does some reordering to the arguments of `+` if they are not all the same tag, `%` has to be used if this happens. Integers and floats can be also converted to strings automatically if they are used in a string position, but this behaviour can be disabled by defining `PP_NO_AUTO_STRINGS`. `%` can concatenate strings with values by default.
+Because the Pawn compiler does some reordering to the arguments of `+` if they are not all the same tag, `%` has to be used if this happens. Integers and floats can be also implicitly converted to strings automatically if they are used in a string position, but this behaviour must be enabled by defining `PP_SYNTAX_STRING_OP`.
 
 You can copy the contents of the string easily back to a buffer:
 ```pawn
@@ -50,8 +53,6 @@ new buffer[16];
 str_get(str, buffer);
 print(buffer);
 ```
-
-Before 0.4, `@` used to be an alias of `str_new`, but now it uses `str_new_static`. The difference is in how it obtains the length of the string. `str_new` looks for the null character in the string to mark the end, but `str_new_static` gets the length of the array in a parameter and uses that. Therefore it is also possible to get the null character in a string: `@("aa\0bb")`.
 
 ### Native interoperability
 Almost any native function can be changed so that instead of taking a string as a character array, it takes a dynamic string instead. Let's start with a simple function like `print`:
@@ -69,6 +70,8 @@ new String:str1 = @("Hello ");
 new String:str2 = @("world!");
 print_s(str1+str2);
 ```
+
+*PawnPlus* already defines `print_s` for convenience.
 
 Unfortunately, `printf` cannot be modified in such a way, because it doesn't use the standard AMX API to access its parameters. For variadic functions (with `...`), the conversion to `AmxString` is not done automatically and must be done manually:
 
@@ -122,7 +125,7 @@ print_s(str);
 ```
 
 ### The null string
-There is a special string value, `STRING_NULL`, which is an immutable special string that can be used in all functions but is always empty and not modifiable. It also has a special behaviour when used as an argument for variadic functions:
+There is a special string value, `STRING_NULL`, which is an immutable special string that can be used in all functions but is always empty and not modifiable (unless the modification would result in an empty string). It also has a special behaviour when used as an argument for variadic functions:
 ```pawn
 public OnFilterScriptInit()
 {
@@ -138,43 +141,7 @@ public Func(str[])
 Since these functions generally crash when passed an empty string, when `STRING_NULL` is passed to them, is is converted to `"\1;"` instead of an empty string.
 
 ### String lifetime and garbage collection
-Pawn doesn't provide the necessary tools to track a lifetime of a value, so there were two real options when deciding how to handle the lifetime of dynamic strings – either no garbage collection and risk the possibility of leaking memory, or aggressive garbage collection and risk dangling pointers to collected strings. The latter was chosen.
-
-A standard (local) string is collected as soon as the top-level callback ends. This means that when, for example, the code is entered via `OnPlayerConnected`, there can be any number of nested callbacks (via `CallLocalFunction`/`CallRemoteFunction` for example), and strings can be created and used at will there, but as soon as `OnPlayerConnected` returns, all local strings are collected and unusable. Therefore you can safely return string from any function without worrying it would be collected.
-
-(Note: If `pawn_register_callback` is used, strings created in any handler will not be usable in subsequent handlers, since a handler is a top-level callback.)
-
-However, more persistent lifetime for strings was also needed, and thus global strings were introduced. These strings are _not_ garbage collected, and are intended for use in global (or static) variables, PVars or anywhere a variable lasts longer than a server tick (however, ticks are _not_ used to trigger garbage collection; the exit from a public function is).
-
-A global string can be easily created by assigning a value with the `String` tag to a variable with the `GlobalString` tag:
-```pawn
-public OnFilterScriptInit()
-{
-    new GlobalString:str = @("Persistent string");
-    SetTimerEx(#OnTimer, 1000, false, "d", _:str);
-}
-
-forward OnTimer(GlobalString:str);
-public OnTimer(GlobalString:str)
-{
-    print_s(str);
-    str_delete(str);
-}
-```
-The assignment hides a call to `str_to_global` which moves the string from the local pool into the global pool (no copying involved). Once there, the string will last for eternity unless either freed (using `str_delete`) or moved back to the local pool (using `str_to_local`) and collected. Therefore, `OnTimer` may be equivalently designed like this:
-```pawn
-forward OnTimer(String:str);
-public OnTimer(String:str)
-{
-    str_to_local(str);
-    print_s(str);
-}
-```
-Notice the change of tag from `GlobalString` to `String`. A variable tagged `String` can also hold a `GlobalString`, and this assignment will _not_ move the string to the local pool. Since the call to `str_to_local` works with the actual string instance, leaving the `GlobalString` tag on could confuse following calls and assignments.
-
-It is recommended to use the second approach if possible to avoid the danger of forgetting to free the string in all of the branches of the functions. It makes no significant performance issue.
-
-All string functions have checks against invalid strings, and `str_valid` can be used to test whether a string reference is valid.
+*PawnPlus* employs a mechanism similar to garbage collection for string and other objects. However, because it cannot reliably scan the memory and find if a string is used, it needs hints to know when a string is "owned", in the form of [`str_acquire`](String-natives#str_acquire) and [`str_release`](String-natives#str_release). More information about this mechanism [here](Garbage-collection-and-resource-management).
 
 ### Null characters
 Strings in Pawn (and SA-MP) are null-terminated, meaning that the string end is located at the first zero cell. There are two ways to get around this problem – store the length together with the string, or use another character:
@@ -206,8 +173,6 @@ public OnFilterScriptInit()
 }
 ```
 
-Since 0.4, the recommended way is to use `@`/`str_new_static` on string literals and automatically sized const arrays, and `str_new` on arrays where the length of the string may not match the size of the array. 
-
 ### Strings as arrays and arrays as strings
 Since dynamic strings can hold any number of any cells, they can effectively also store standard arrays, albeit they are not easily accessed:
 ```pawn
@@ -235,6 +200,9 @@ public OnFilterScriptInit()
 }
 ```
 
-[Variants](Dynamic-containers#variants) are more suited for storing standard (tagged) arrays.
+[Variants](Variants) are more suited for storing standard (tagged) arrays, and [lists](Lists) and [maps](Maps) are better for complex objects.
+
+### Packed strings
+Strings in Pawn can be stored as packed or as unpacked. Unpacked strings store every character in a single cell, while packed strings store them more effectively, with 4 characters in a single cell. In order for any function to determine if a string is packed or unpacked, packed characters start at the most significant byte in a cell. Therefore, a dynamic string that starts with a cell that is negative or larger than `0xFFFFFF` will not be recognied correctly when passed to a native function.
 
 ### [Examples](Examples#strings)
