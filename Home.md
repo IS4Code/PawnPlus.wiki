@@ -1,7 +1,7 @@
 Here you can find the help for this plugin. The tutorials assume that `PP_SYNTAX` is defined to enable additional syntax features.
 
 ## Pages
-* Tutorials
+* Overview
   * [Strings](Strings)
   * [Tasks](Tasks)
   * [Threading](Threading)
@@ -14,6 +14,7 @@ Here you can find the help for this plugin. The tutorials assume that `PP_SYNTAX
     * [Iterators](Iterators)
   * [Handles](Handles)
   * [Tag system](Tag-system)
+* [Tutorials](Tutorials)
 * Reference
   * [Natives](Natives)
   * [Definitions and constants](Definitions-and-constants)
