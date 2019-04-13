@@ -81,43 +81,43 @@ Clones the iterator. The clone will point to the same element in the same collec
 ```pawn
 native Iter:iter_erase(IterTag:iter);
 ```
-Removes the element the iterator points to from the collection. The iterator will point to the element following the removed one.
+Removes the element the iterator points to from the collection. The iterator will point to the element following the removed one. Raises an error on failure.
 
 #### `iter_erase_deep`
 ```pawn
 native Iter:iter_erase_deep(IterTag:iter);
 ```
-Removes the element the iterator points to from the collection and frees the resources owned by the element. The iterator will point to the element following the removed one.
+Removes the element the iterator points to from the collection and frees the resources owned by the element. The iterator will point to the element following the removed one. Raises an error on failure.
 
 #### `iter_reset`
 ```pawn
 native Iter:iter_reset(IterTag:iter);
 ```
-Resets the iterator, making it point to no element.
+Resets the iterator, making it point to no element. Raises an error on failure.
 
 #### `iter_move_next`
 ```pawn
 native Iter:iter_move_next(IterTag:iter, steps=1);
 ```
-Moves the iterator to the next element in the collection after `steps` steps.
+Moves the iterator to the next element in the collection after `steps` steps. Returns `ITER_NULL` if the iterator cannot be moved or the next element doesn't exist.
 
 #### `iter_move_previous`
 ```pawn
 native Iter:iter_move_previous(IterTag:iter, steps=1);
 ```
-Moves the iterator to the previous element in the collection after `steps` steps.
+Moves the iterator to the previous element in the collection after `steps` steps. Returns `ITER_NULL` if the iterator cannot be moved or the previous element doesn't exist.
 
 #### `iter_to_first`
 ```pawn
 native Iter:iter_to_first(IterTag:iter, index=0);
 ```
-Moves the iterator to the element at `index` from the beginning of the collection.
+Moves the iterator to the element at `index` from the beginning of the collection. Returns `ITER_NULL` if the iterator cannot be moved or the first element doesn't exist.
 
 #### `iter_to_last`
 ```pawn
 native Iter:iter_to_last(IterTag:iter, index=0);
 ```
-Moves the iterator to the element at `index` from the end of the collection.
+Moves the iterator to the element at `index` from the end of the collection. Returns `ITER_NULL` if the iterator cannot be moved or the last element doesn't exist.
 
 #### `iter_can_reset`
 ```pawn
@@ -204,7 +204,7 @@ native Iter:iter_insert_arr_3d(IterTag:iter, const AnyTag:value[][][], size=size
 native Iter:iter_insert_str(IterTag:iter, const value[]);
 native Iter:iter_insert_var(IterTag:iter, ConstVariantTag:value);
 ```
-Inserts a new element into the collection in the place of the one the iterator points to. The old element is moved to the next position.
+Inserts a new element into the collection in the place of the one the iterator points to. The old element is moved to the next position. Raises an error on failure.
 
 #### `iter_tagof`
 ```pawn
