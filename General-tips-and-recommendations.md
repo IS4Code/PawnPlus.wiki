@@ -43,7 +43,7 @@ new List:l = list_new();
 task_await(CreateSomeTask());
 list_delete(l);
 ```
-It is possible the task deleted from `CreateSomeTask()` gets deleted by some external code before it manages to be finished, in which case `list_delete` never gets called, causing a memory leak. Using a guard is the best way to ensure the list is always cleaned up (assuming it is meant to be temporary).
+It is possible the task created from `CreateSomeTask()` gets deleted by some external code before it manages to be finished, in which case `list_delete` never gets called, causing a memory leak. Using a guard is the best way to ensure the list is always cleaned up (assuming it is meant to be temporary).
 
 ```pawn
 new List:l = list_new();
