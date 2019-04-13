@@ -8,6 +8,7 @@
   * [Waiting for a user-defined event](#waiting-for-a-user-defined-event)
   * [Combining strings and tasks](#combining-strings-and-tasks)
   * [Waiting for a player return (by IP address)](#waiting-for-a-player-return-by-ip-address)
+  * [Comparing information between two player updates](#comparing-information-between-two-player-updates)
 * [Handles](#handles)
   * [Binding an object to a player](#binding-an-object-to-a-player)
 
@@ -245,11 +246,47 @@ public SingleFireIdTaskHandler(CallbackHandler:id, Task:task, stored_id, test_id
 }
 ```
 
+### Comparing information between two player updates
+```pawn
+forward WhenPlayerUpdate_Handler(CallbackHandler:handler, Handle:th, testplayerid, playerid);
+public WhenPlayerUpdate_Handler(CallbackHandler:handler, Handle:th, testplayerid, playerid)
+{
+    if(testplayerid == playerid)
+    {
+        pawn_unregister_callback(handler);
+        if(handle_alive(th))
+        {
+            handle_release(th);
+            task_set_result(Task:handle_get(th), true);
+        }
+    }
+}
+
+stock Task:WhenPlayerUpdate(playerid)
+{
+    new Task:t = task_new();
+    new Handle:th = handle_new(t, .weak=true);
+    handle_acquire(th);
+    pawn_register_callback(#OnPlayerUpdate, pawn_nameof(WhenPlayerUpdate_Handler), _, "edd", _:th, playerid);
+    BindToPlayer(playerid, t); // Uses the BindToPlayer function from below to delete the task when the player disconnects.
+    return t;
+}
+
+public OnPlayerUpdate(playerid)
+{
+    task_yield(true); // OnPlayerUpdate should normally return true.
+    new Float:x, Float:y, Float:z;
+    GetPlayerPos(playerid, x, y, z);
+    task_await(WhenPlayerUpdate(playerid));
+    new Float:dist = GetPlayerDistanceFromPoint(playerid, x, y, z); // This is technically in the next update.
+}
+```
+
 ## Handles
 ### Binding an object to a player
 ```pawn
-forward HandleOnPlayerDisonnect(CallbackHandler:handler, Handle:h, testplayerid, playerid);
-public HandleOnPlayerDisonnect(CallbackHandler:handler, Handle:h, testplayerid, playerid)
+forward HandleOnPlayerDisconnect(CallbackHandler:handler, Handle:h, testplayerid, playerid);
+public HandleOnPlayerDisconnect(CallbackHandler:handler, Handle:h, testplayerid, playerid)
 {
     if(testplayerid == playerid)
     {
@@ -264,7 +301,7 @@ stock BindToPlayer(playerid, AnyTag:value, tag_id=tagof(value))
     new Handle:h = handle_new(value, .tag_id=tag_id);
     // A non-weak handle always destroys the object when it is deleted (if the object is still alive).
     handle_acquire(h); // Without this, the handle would be collected by the garbage collector.
-    pawn_register_callback(#OnPlayerDisconnect, pawn_nameof(HandleOnPlayerDisonnect), _, "edd", _:h, playerid);
+    pawn_register_callback(#OnPlayerDisconnect, pawn_nameof(HandleOnPlayerDisconnect), _, "edd", _:h, playerid);
 }
 ```
 `BindToPlayer` can be used for any object with a lifetime. It is especially useful for tasks, if you want the `playerid` to remain valid when a task is completed.
