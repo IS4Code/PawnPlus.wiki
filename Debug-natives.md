@@ -77,6 +77,12 @@ native debug_symbol_tag(Symbol:symbol);
 ```
 Returns the tag id of a symbol.
 
+#### `debug_symbol_tag_uid`
+```pawn
+native tag_uid:debug_symbol_tag_uid(Symbol:symbol);
+```
+Returns the universal tag id of a symbol.
+
 #### `debug_symbol_func`
 ```pawn
 native Symbol:debug_symbol_func(Symbol:symbol);
@@ -121,29 +127,54 @@ native bool:debug_symbol_in_scope(Symbol:symbol, level=0);
 ```
 Returns true if a symbol is visible at `level`, i.e. if it is in scope.
 
-#### `debug_symbol_set`
+#### `debug_symbol_rank`
 ```pawn
-native debug_symbol_set(Symbol:symbol, AnyTag:value, level=0);
+native debug_symbol_rank(Symbol:symbol);
 ```
-Sets the value of a symbol at stack frame level `level`.
+Returns the rank/dimension of a symbol (0 for a single cell, 1 for a single-dimensional array etc.)
+
+#### `debug_symbol_size`
+```pawn
+native debug_symbol_size(Symbol:symbol, dimension=0);
+```
+Returns the size of an array symbol in a specific dimension.
+
+#### `debug_symbol_size_tag`
+```pawn
+native debug_symbol_size_tag(Symbol:symbol, dimension=0);
+```
+Returns the size tag id of an array symbol in a specific dimension.
+
+#### `debug_symbol_size_tag_uid`
+```pawn
+native tag_uid:debug_symbol_size_tag_uid(Symbol:symbol, dimension=0);
+```
+Returns the size universal tag id of an array symbol in a specific dimension.
+
+#### `debug_symbol_to_amx_var`
+```pawn
+native Var:debug_symbol_to_amx_var(Symbol:symbol, level=0);
+```
+Created a new AMX variable reference from the symbol at stack frame level `level`.
 
 #### `debug_symbol_get`
 ```pawn
-native debug_symbol_get(Symbol:symbol, level=0);
+native debug_symbol_get(Symbol:symbol, level=0, offset=0);
+native debug_symbol_get_arr(Symbol:symbol, AnyTag:value[], level=0, offset=0, size=sizeof(value));
+native Variant:debug_symbol_get_var(Symbol:symbol, level=0);
+native bool:debug_symbol_get_safe(Symbol:symbol, &AnyTag:value, level=0, offset=0, tag_id=tagof(value));
+native debug_symbol_get_arr_safe(Symbol:symbol, AnyTag:value[], level=0, offset=0, size=sizeof(value), tag_id=tagof(value));
 ```
 Returns the value of a symbol at stack frame level `level`.
 
-#### `debug_symbol_set_safe`
+#### `debug_symbol_set`
 ```pawn
-native bool:debug_symbol_set_safe(Symbol:symbol, AnyTag:value, level=0, tag_id=tagof(value));
+native debug_symbol_set(Symbol:symbol, AnyTag:value, level=0, offset=0);
+native bool:debug_symbol_set_safe(Symbol:symbol, AnyTag:value, level=0, offset=0, tag_id=tagof(value));
+native debug_symbol_set_arr(Symbol:symbol, const AnyTag:values[], level=0, offset=0, size=sizeof(values));
+native debug_symbol_set_arr_safe(Symbol:symbol, const AnyTag:values[], level=0, offset=0, size=sizeof(values), tag_id=tagof(values));
 ```
-Like `debug_symbol_set`, but checks if the tag of the symbol matches the tag of `value`.
-
-#### `debug_symbol_get_safe`
-```pawn
-native bool:debug_symbol_get_safe(Symbol:symbol, &AnyTag:value, level=0, tag_id=tagof(value));
-```
-Like `debug_symbol_get`, but checks if the tag of the symbol matches the tag of `value`.
+Sets the value of a symbol at stack frame level `level`.
 
 #### `debug_symbol_call`
 ```pawn
