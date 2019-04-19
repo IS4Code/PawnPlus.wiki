@@ -61,9 +61,9 @@ native print(const string[]);
 ```
 The native function expects an address of a string inside the AMX machine's memory. However, this plugin enables you to pass it an address outside the machine and it will interpret it as a string if possible. The modification is simple:
 ```pawn
-native print_s(AmxString:string) = print;
+native print_s(ConstAmxString:string) = print;
 ```
-The tag _must_ be `AmxString` instead of `String` because the address itself must be relative to the abstract machine's memory. Internally, `str_addr` is called for the conversion, which returns the offset address. The `=` allows changing the name of a native in the script but still refering to the same function.
+The tag _must_ be `AmxString` or `ConstAmxString` instead of `String` because the address itself must be relative to the abstract machine's memory. Internally, `str_addr` or `str_addr_const` is called for the conversion, which returns the offset address. The `=` allows changing the name of a native in the script but still refering to the same function.
 
 ```pawn
 new String:str1 = @("Hello ");
