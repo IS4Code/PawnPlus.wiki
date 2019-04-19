@@ -18,6 +18,21 @@ native Variant:var_new_buf(size, TagTag:tag_id=0);
 ```
 Creates a new array variant.
 
+
+#### `var_addr`
+```pawn
+native AmxVariant:var_addr(VariantTag:var);
+native ConstAmxVariant:var_addr_const(ConstVariantTag:var);
+```
+This function is called by every assignment to an `AmxVariant` or `ConstAmxVariant` variable. It obtains the address of the variant object relative to the data section of the AMX machine, so that it will be rejected by `amx_GetAddr` and handled by its hook. The non-const version cannot be applied to a cell variant. Multidimensional variants will only expose their cells, not the indirection table.
+
+#### `var_buf_addr`
+```pawn
+native AmxVariantBuffer:var_buf_addr(VariantTag:var);
+```
+Like `var_addr`, but returns the address of the array data of the variant instead of the variant instance itself. Useful for SA-MP native functions that do not call `amx_GetAddr` to obtain the address. Automatically called when a conversion to `AmxVariantBuffer` occurs.
+
+
 #### `var_acquire`
 ```pawn
 native Variant:var_acquire(VariantTag:var);
