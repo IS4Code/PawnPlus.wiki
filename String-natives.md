@@ -29,8 +29,9 @@ Creates a new string constructed from the null character repeated `size` times. 
 #### `str_addr`
 ```pawn
 native AmxString:str_addr(StringTag:str);
+native ConstAmxString:str_addr_const(ConstStringTag:str) = str_addr;
 ```
-This function is called by every assignment to an `AmxString` variable. It obtains the address of the string object relative to the data section of the AMX machine, so that it will be rejected by `amx_GetAddr` and handled by its hook.
+This function is called by every assignment to an `AmxString` or `ConstAmxString` variable. It obtains the address of the string object relative to the data section of the AMX machine, so that it will be rejected by `amx_GetAddr` and handled by its hook.
 
 #### `str_buf_addr`
 ```pawn
