@@ -14,6 +14,12 @@
 * [Debug](#debug)
 
 ### Configuration
+#### `PP_VERSION`
+```pawn
+const PP_VERSION = 0x100;
+```
+The value that [`pp_version`](Configuration-natives#pp_version) should return for this version of the API.
+
 #### `PP_SYNTAX`
 ```pawn
 #if defined PP_SYNTAX
