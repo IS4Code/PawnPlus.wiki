@@ -13,6 +13,7 @@
   * [Handles](Handles)
   * [Tag system](Tag-system)
 * Tutorials
+  * [General tips and recommendations](General-tips-and-recommendations)
   * [Garbage collection and resource management](Garbage-collection-and-resource-management)
   * [String formatting](String-formatting)
   * [Regular expressions](Regular-expressions)
