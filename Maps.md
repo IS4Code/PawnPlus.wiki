@@ -6,7 +6,7 @@
   * [Generic maps](#generic-maps)
 
 ### Introduction
-Even though storing values in a linear fashion could be useful, sometimes there is need to pair a value with an arbitrary integer, or even a value with an arbitrary type. Maps (internally represented by `std::unordered_map` or `std::map`) contain a list of key-value pairs, with each all keys unique. They are optimised to allow for fast access using a key to obtain a value paired with that key. Similarly to lists, maps are created by `map_new` and must be destroyed by calling `map_delete` or `map_delete_deep`.
+Even though storing values in a linear fashion could be useful, sometimes there is need to pair a value with an arbitrary integer, or even a value with an arbitrary type. Maps (internally represented by `std::unordered_map` or `std::map`) contain a list of key-value pairs, with all keys unique. They are optimised to allow for fast access using a key to obtain a value paired with that key. Similarly to lists, maps are created by `map_new` and must be destroyed by calling `map_delete` or `map_delete_deep`.
 
 ### Operations
 Inserting new values inside a map is done by using two families of functions: `map_add` and `map_set`. The former tries to insert a new key-value pair into the map, but fails is the key is already present. The latter either adds a new pair into the map, or sets the new value for an existing pair if the key is present.
