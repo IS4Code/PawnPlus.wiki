@@ -12,7 +12,7 @@ The default grammar is a [modified ECMAScript](https://en.cppreference.com/w/cpp
 Matching is the simplest application of regular expressions. The function `str_match` can be used to test if a string contains the provided pattern. 
 
 ```pawn
-assert str_match(@("apple banana orange"), "\\b(apple|banana)\\b");
+assert str_match(@("apple banana orange"), \"\b(apple|banana)\b");
 ```
 
 The function doesn't match the whole string against the pattern, just the first occurence. `^` and `$` can be used to anchor the pattern at the beginning and at the end of the string. The `pos` parameter can be used to specify the starting offset of matching and to obtain the ending offset of the match.
@@ -23,7 +23,7 @@ The function doesn't match the whole string against the pattern, just the first 
 new pos = 0;
 new String:str = @("apple banana orange");
 new List:l;
-while((l = str_extract(str, "\\b[[:alpha:]]+\\b", .pos=pos)))
+while((l = str_extract(str, \"\b[[:alpha:]]+\b", .pos=pos)))
 {
     print_s(list_get_str_s(l, 0));
     list_delete(l);
@@ -37,7 +37,7 @@ All occurences of a pattern in a string can be replaced with another string, a l
 `str_replace` can be used to specify a single replacement string. If you use capturing groups, you can refer to them via `$1`, `$2` (or `\1`, `\2`) etc. in the replacement string.
 
 ```pawn
-assert str_replace(@("apple banana orange"), "\\b([[:alpha:]]+)\\b", "word($1)") == @("word(apple) word(banana) word(orange)");
+assert str_replace(@("apple banana orange"), \"\b([[:alpha:]]+)\b", "word($1)") == @("word(apple) word(banana) word(orange)");
 ```
 
 Sometimes, it is useful to replace multiple things at once, but be able to select the specific replacement based on the pattern. For this usage, it is possible to use `str_replace_list`:
@@ -52,13 +52,13 @@ The function finds the first range of successfully matched groups and gets the l
 The individual replacement strings can reference the match:
 ```pawn
 new List:l = list_new_args_str("($1)", "[$1]");
-print_s(str_replace_list(@("(abc)[def]"), "\\[(.*?)\\]|\\((.*?)\\)", l)); //[abc](def)
+print_s(str_replace_list(@("(abc)[def]"), \"\[(.*?)\]|\((.*?)\)", l)); //[abc](def)
 list_delete(l);
 ```
 However, if more groups are part of a single alternative, the function cannot determine this information from the pattern, and so you have to add an empty string in its place in the list:
 ```pawn
 new List:l = list_new_args_str("($2:$1)", "", "[$2:$1]");
-print_s(str_replace_list(@("(a:b)[c:d]"), "\\[(.*?):(.*?)\\]|\\((.*?):(.*?)\\)", l)); //[b:a](d:c)
+print_s(str_replace_list(@("(a:b)[c:d]"), \"\[(.*?):(.*?)\]|\((.*?):(.*?)\)", l)); //[b:a](d:c)
 list_delete(l);
 ```
 If the second alternative (`\((.*?):(.*?)\)`) is encountered, it determines the replacement index is 2 (because of the number of previous unmatched groups), so the replacement has to be padded with `""` (which will never be selected alone).
