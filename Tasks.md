@@ -9,6 +9,9 @@ This plugin introduces task-based programming into Pawn, inspired by C# in synta
 * [Combining tasks](#combining-tasks)
 * [Binding tasks](#binding-tasks)
 * [Advanced configuration](#advanced-configuration)
+* [Asynchronous pattern](#asynchronous-pattern)
+* [Task errors and cancellation](#task-errors-and-cancellation)
+* [Combining synchronous and asynchronous code](#combining-synchronous-and-asynchronous-code)
 * [Examples](Examples#tasks)
 
 ### Task
@@ -58,9 +61,9 @@ public OnPlayerUpdate(playerid)
     return false;
 }
 ```
-At the moment, `yield` does not perform any waiting at all, and the public function returns the last value it was used with. This may change in the future, so it's best to use it right before the first await and only once.
+Here, `yield` does not perform any waiting at all, and the public function returns the last value it was used with.
 
-The other way is to indirectly call another public function:
+Another way is to indirectly call another public function:
 ```pawn
 public OnPlayerUpdate(playerid)
 {
@@ -75,7 +78,7 @@ public PostPlayerUpdate(playerid)
     //...
 }
 ```
-The awaiting pauses the closest externally executed public function, so it stops at `PostPlayerUpdate`. This use case is similar to the "fire and forget" technique, since an asynchronous process is started but its completion is not tracked.
+The awaiting pauses the closest externally executed public function, so it stops at `PostPlayerUpdate` and doesn't pause `OnPlayerUpdate`. This use case is similar to the "fire and forget" technique, since an asynchronous process is started but its completion is not tracked.
 
 ### Timers
 There are two ways a script can wait for a given amount of time. You can wait for a specific number of milliseconds, or a specific number of server ticks (the rate of these ticks can be configured via the _sleep_ server variable). The latter is especially useful for delaying messages or actions by the smallest amount of time possible:
@@ -98,7 +101,7 @@ Note that in contrast to the _SetTimer_ function, an interval of 0 does not skip
 
 Functions `wait_ms` and `wait_ticks` are equivalent to `await task_ms` and `await task_ticks` semantically, but may not create the actual task on some occasions, so don't rely on their return value. If you pass a negative number, the task is never completed.
 
-The script is entered from the main thread, so no race conditions occur. This also means that the granularity of the actual delay in milliseconds depends on the server tick rate, and may take longer by a small amount if the execution of the code goes past the interval. However, it is still more accurate than _SetTimer_ and resumes the execution as early as possible.
+The script is always entered from the main thread, so no race conditions occur. This also means that the granularity of the actual delay in milliseconds depends on the server tick rate, and may take longer by a small amount if the execution of the code goes past the interval. However, it is still more accurate than _SetTimer_ and resumes the execution as early as possible.
 
 ### Event-based to task-based conversion
 Waiting for a specific amount of time is useful, but even more useful is waiting for a specific action to happen. Let's say we want to wait until any player connects to the server. The initial take on this could look like this:
@@ -192,7 +195,7 @@ public OnPlayerDisconnect(playerid, reason)
 The `SingleFire…` function encapsulates a simple pattern – check for the source object, unregistering itself and completing a task if the check is successful. In this case, it is bound to a name, but it can be bound to anything that can be used to identify the object, like its ID.
 
 ### Task lifetime
-Tasks reside in a single pool, but are collected aggressively. Since they are primarily made for notifying other pieces of code of a completion of an event, there is no need for a task to live longer after it is completed. When a call to `task_set_result` happens, its handlers are executed but the task is destroyed immediately after the call. There are two options to prolong the lifetime of a task – `task_keep` and `task_reset`. The first function specifies that after the completion, the task shouldn't be destroyed, while the second function resets the task to its initial uncompleted state, making it reusable.
+Tasks reside in a single pool, but are collected aggressively. Since they are primarily made for notifying other pieces of code of a completion of an event, there is no need for a task to live longer after it is completed. When a call to `task_set_result` happens, its handlers are executed but the task is destroyed immediately after the call. There are two options to prolong the lifetime of a task – `task_keep` and `task_reset`. The first function specifies that after the completion, the task shouldn't be destroyed, while the second function resets the task to its initial uncompleted state, making it reusable. Using these functions is not recommended, as there are ways to achieve similar goals without affecting the standard lifetime of a task.
 
 ### Combining tasks
 Sometimes, it is useful to combine tasks to create a new compound task that is completed based on the input tasks. Standard operations are `task_any` and `task_all`. A task produced from the first function is completed as soon as one of the input tasks is completed, using it as its result, while a task produced from `task_all` requires all its input tasks to be completed at the same time, returning the last task that was completed. The actual task object is returned from these functions, so their return value should be properly retagged to `Task:`.
@@ -237,5 +240,90 @@ To change how asynchronous functions work, it is possible to use the `task_confi
 `task_restore_context` stores the memory used by the current context (created by an external call to a public function). All stack frames are preserved, as well as all parameters, with the single exception of by-ref parameters to the public function (since they are allocated before the context is created).
 
 `task_restore_full` is the default behaviour which saves the complete stack and heap sections of the AMX instance.
+
+### Asynchronous pattern
+Like in other languages, the asynchronous capabilities of tasks can be used to write fully asynchronous functions, albeit a bit more explicitly in Pawn:
+```pawn
+stock Task:DoSomethingAsync()
+{
+    new Task:this_task = task_new();
+    new Handle:task_handle = handle_new(this_task, .weak=true);
+    pawn_guard(task_handle);
+    task_detach();
+    yield this_task;
+    
+    wait_ms(1000); // a pausing call
+    if(handle_alive(task_handle))
+    {
+        task_set_result(this_task, true); // result of the function
+    }
+    return Task:0; // this value will be never exposed, but is needed for Pawn
+}
+```
+`task_detach` is used to detach the current context from the parent one, effectively turning a direct call to an indirect call. Therefore, the inner call to `wait_ms` will pause the execution of the function, but not the code that called it. The code inside the function has to be asynchronous, or the created task will be destroyed by `task_set_result` without any code being able to observe its result.
+
+Creating a handle from the task is not necessary, but it helps when the resulting task will be used by other code, potentially being deleted or finished before the function can end (see below). The call to `pawn_guard` ensures the handle stays alive for the duration of the function (can be replaced by pair of `handle_acquire`/`handle_release`). Alternatively, the handle can be yielded instead of the task to give greater control over its lifetime, in which case it shouldn't be created as weak.
+
+### Task errors and cancellation
+In addition to the standard completed state of a task, it can also store an AMX error in case the action it represents ended in a failure. Using this faulted state is not necessary, but *PawnPlus* ensures the error gets propagated where relevant.
+
+```pawn
+new Task:t = task_new();
+task_set_error_ms(t, amx_err_exit, 1000);
+await t;
+```
+The call to `task_await` (via the macro `await`) internally calls `task_wait` and `task_get_result`. The first function just waits for the task to change its state, be it completed or faulted, but calling `task_get_result` on a faulted task raises the AMX error stored inside. `amx_err_exit` and `amx_err_assert` are common error codes that can be used, but its up to the script to choose which codes to use and how to handle them.
+
+If you don't want to handle AMX errors but still want to cancel a task (for example make player disconnection cancel an open dialog), it is usually safe to simply delete the task, unless you have explicit resource creation and destruction in a function that awaits a soon-to-be-deleted task (in which case `pawn_guard` can be used instead). Deleting the task will terminate all executions that wait for its completion, causing no memory leaks whatsoever.
+
+### Combining synchronous and asynchronous code
+In general, it is not recommended to have a function that is conditionally asynchronous, i.e. only pauses the script in a specific case (`task_detach` is fine, as the pause doesn't affect external code in that case) because the user of the function might expect it to always be asynchronous and design the code to accommodate for its asynchronous effects.
+
+```pawn
+stock AsyncFunction(arg)
+{
+    if(arg < 0) return;
+    wait_ms(1000);
+}
+```
+Here, the function can end without any asynchronous effects, making previous calls to `task_yield` redundant. To end the function asynchronously in both cases, `wait_ms(0)` can be used:
+```pawn
+stock AsyncFunction(arg)
+{
+    if(arg < 0) return wait_ms(0), 0;
+    wait_ms(1000);
+}
+```
+`wait_ms` used with a zero-length interval does not skip any ticks, but still postpones the rest of the execution after everything else in the current callback.
+
+Another example is a function using the asynchronous pattern or simply returning a task:
+```pawn
+stock Task:FunctionAsync(arg)
+{
+    new Task:t = task_new();
+    if(arg >= 0)
+    {
+        Something(t);
+    }else{
+        task_set_error(t, amx_err_exit);
+    }
+    return t;
+}
+```
+This function is not asynchronous but it also serves as an example, because the task it returns should be either completed asynchronously in the future, or already finished. However, `task_set_error` deletes the task before it can be returned from the function, so the code that follows will still fail but not in the intended way. Like above, a zero-length wait fixes easily this function:
+```pawn
+stock Task:FunctionAsync(arg)
+{
+    new Task:t = task_new();
+    if(arg >= 0)
+    {
+        Something(t);
+    }else{
+        task_set_error_ms(t, amx_err_exit, 0);
+    }
+    return t;
+}
+```
+The task will exist in both cases when the function ends, and will be given a chance to be awaited before its result (or error) is set.
 
 ### [Examples](Examples#tasks)
