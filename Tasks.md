@@ -272,7 +272,7 @@ new Task:t = task_new();
 task_set_error_ms(t, amx_err_exit, 1000);
 await t;
 ```
-The call to `task_await` (via the macro `await`) internally calls `task_wait` and `task_get_result`. The first function just waits for the task to change its state, be it completed or faulted, but calling `task_get_result` on a faulted task raises the AMX error stored inside. `amx_err_exit` and `amx_err_assert` are common error codes that can be used, but its up to the script to choose which codes to use and how to handle them.
+The call to `task_await` (via the macro `await`) internally calls `task_wait` and `task_get_result`. The first function just waits for the task to change its state, be it completed or faulted, but calling `task_get_result` on a faulted task raises the AMX error stored inside. `amx_err_exit` and `amx_err_assert` are common error codes that can be used, but it's up to the script to choose which codes to use and how to handle them.
 
 If you don't want to handle AMX errors but still want to cancel a task (for example make player disconnection cancel an open dialog), it is usually safe to simply delete the task, unless you have explicit resource creation and destruction in a function that awaits a soon-to-be-deleted task (in which case `pawn_guard` can be used instead). Deleting the task will terminate all executions that wait for its completion, causing no memory leaks whatsoever.
 
