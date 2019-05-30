@@ -22,7 +22,7 @@ native pawn_call_native(const function[], const format[], AnyTag:...);
 ```
 You can use this function to call a native function specified by its name. The native function doesn't have to be used in the script. `format` accepts the same  specifiers as `CallLocalFunction`, but enhanced with a couple of new ones. -1 is returned if the function cannot be found, and -2 is returned in case of an error.
 
-Additional specifiers are `S`, which can be used for dynamic strings (tagged `String` or `GlobalString`), `v` for passing a variant, and `l` for passing a list of variants as the argument list.
+Additional specifiers are `S`, which can be used for dynamic strings, `v` for passing a variant, `l` for passing a list of variants as the argument list, and `L` for passing a list of variants preceded by their formats.
 
 The type of the variant determines whether it is to be passed by value or by reference. If the variant is a single cell, its value is passed directly to the function. If it is an array variant, the array will be copied to the AMX machine and its address passed to the function. Using `*`, `a` or `s` as the specifier will pass directly the reference to the variable to the native function, and thus doesn't need any length after it.
 
