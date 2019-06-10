@@ -21,7 +21,7 @@ assert pool_remove(p, b);
 assert pool_size(p) == 0;
 pool_delete(p);
 ```
-As you can see from the example, removing the element at `a` did not invalidate the element at `b`, instead forming a gap in the pool. When a new element is added to a pool, all empty slots (gaps) are used first before the pool is resized. `pool_add` might not necessarily return the smalles available index; that depends on the implementation (see [below](#ordered-pools)).
+As you can see from the example, removing the element at `a` did not invalidate the element at `b`, instead forming a gap in the pool. When a new element is added to a pool, all empty slots (gaps) are used first before the pool is resized. `pool_add` might not necessarily return the smallest available index; that depends on the implementation (see [below](#ordered-pools)).
 
 It is recommended to initialize a pool with a specific starting capacity, either via `pool_new` or `pool_resize`. This might take some amount of time depending on the set capacity, but adding new elements will remove the need to resize the pool when all slots are used, and will also not invalidate existing iterators.
 
