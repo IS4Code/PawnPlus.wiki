@@ -6,7 +6,7 @@
   * [Generic pools](#generic-pools)
 
 ### Introduction
-In *PawnPlus*, a pool is a collection of identifiable and traversable heterogenous elements, essentially a linear indexed set. When a new object is added to a pool, it is assigned a unique previously unused index that can be used to refer to the object in the pool. Adding or removing elements does not change the indices of other elements, forming gaps in the container if necessary. Pools are optimized for indexed access, iteration, and finding an empty slot for a newly added element.
+In *PawnPlus*, a pool is a collection of identifiable and traversable heterogenous elements, essentially a linear indexed multiset. When a new object is added to a pool, it is assigned a unique previously unused index that can be used to refer to the object in the pool. Adding or removing elements does not change the indices of other elements, forming gaps in the container if necessary. Pools are optimized for indexed access, iteration, and finding an empty slot for a newly added element.
 
 ### Operations
 Pools are similar to [lists](Lists) and [linked lists](Linked-lists) in their operations. You can add or remove elements in the pool, using an index:
