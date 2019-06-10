@@ -70,3 +70,13 @@ assert pool_add(p, 5) == 1;
 |List (`VAR_NULL` for unused slots)|O(1)|O(n)|O(1)|O(1)|
 |Unordered pool|O(1)|O(1)|O(1)|0|
 |Ordered pool|O(1)|O(log n)|O(log n)|O(log n)|
+
+### Lifetime
+Like other larger data types, pools are not garbage-collected, so they must be explicitly deleted with `pool_delete` when they are no longer used. However, like with lists, objects stored in pools via references will not be deleted this way, so `pool_delete_deep` has to be used to recursively delete all objects inside the structure.
+
+### Generic pools
+While usually pools are used for complex objects and thus generic pools aren't usable much, they can be still used:
+```pawn
+new Pool<Float>:p = pool_new<Float>();
+pool_add<Float>(p, 1.5);
+```
