@@ -1,0 +1,221 @@
+### Operations
+
+#### `expr_acquire`
+```pawn
+native Expression:expr_acquire(Expression:expr);
+```
+Increases the reference count stored inside the expression object.
+
+#### `expr_acquire`
+```pawn
+native Expression:expr_release(Expression:expr);
+```
+Decreases the reference count stored inside the expression object.
+
+#### `expr_delete`
+```pawn
+native expr_delete(Expression:expr);
+```
+Instantly deletes an expression, making it unreachable from code. The actual object may not be deleted however, if other expressions reference it.
+
+#### `expr_valid`
+```pawn
+native bool:expr_valid(Expression:expr);
+```
+Returns true if the argument is a valid reference to an expression object.
+
+### Construction
+#### `expr_parse`
+```pawn
+native Expression:expr_parse(const string[]);
+native Expression:expr_parse_s(ConstString:string);
+```
+Constructs a new expression from its string representation. More information about the parser [here](Expressions#parser).
+
+#### `expr_weak`
+```pawn
+native Expression:expr_weak(Expression:expr);
+```
+Creates a new weakly linked expression, delegating all operations to `expr`. `expr` is not protected from deletion.
+
+#### `expr_weak_set`
+```pawn
+native Expression:expr_weak_set(Expression:weak, Expression:target);
+```
+Sets the target of a weakly linked expression. This is a potentially dangerous operation, since doing so may change existing expressions or introduce unbounded recursion.
+
+#### `expr_const`
+```pawn
+native Expression:expr_const(AnyTag:value, TagTag:tag_id=tagof(value));
+native Expression:expr_const_arr(const AnyTag:value[], size=sizeof(value), TagTag:tag_id=tagof(value));
+native Expression:expr_const_str(const value[]);
+native Expression:expr_const_var(VariantTag:value);
+```
+Creates a new constant expression whose value never changes.
+
+#### `expr_arr`
+```pawn
+native Expression:expr_arr(Expression:...);
+```
+Creates a new array construction expression from its arguments.
+
+#### `expr_arg`
+```pawn
+native Expression:expr_arg(index);
+```
+Creates a new argument expression for an external argument at `index`. Arguments are provided to the expression by its caller, depending on the context.
+
+#### `expr_bind`
+```pawn
+native Expression:expr_bind(Expression:expr, Expression:...);
+```
+Creates a bind expression which, when executed, provides its initial arguments to the inner expression.
+
+#### `expr_comma`
+```pawn
+native Expression:expr_comma(Expression:left, Expression:right);
+```
+Joins two expressions together via the comma operator. When executed, both expressions are executed in order, and the result of the expression is the result of the right expression.
+
+#### `expr_assign`
+```pawn
+native Expression:expr_assign(Expression:left, Expression:right);
+```
+Creates a new assignment expression.
+
+#### `expr_try`
+```pawn
+native Expression:expr_try(Expression:main, Expression:fallback);
+```
+Creates a new try/catch expression. On execution, it invokes `main`, but results to `fallback` if the expression produces an error.
+
+#### `expr_symbol`
+```pawn
+native Expression:expr_symbol(Symbol:symbol);
+```
+Creates a new expression from a given debug symbol. The symbol can be both a variable or a function, but in case of a local variable, it must be located in the current stack frame.
+
+#### `expr_native`
+```pawn
+native Expression:expr_native(const function[], bool:local=true);
+```
+Creates a new expression corresponding to a native function. If `local` is true, the expression is bound to the current AMX instance (so executing it from other scripts will still not call the native there).
+
+#### `expr_call`
+```pawn
+native Expression:expr_call(Expression:func, Expression:...);
+```
+Creates a new call expression from a function expression and its arguments. The result of `expr_symbol` and `expr_native` can be used as the function expression. A valid `Expression:` value can also be called.
+
+#### `expr_index`
+```pawn
+native Expression:expr_index(Expression:arr, Expression:...);
+```
+Creates a new indexing expression from an array expression and a list of indices.
+
+#### `expr_quote`
+```pawn
+native Expression:expr_quote(Expression:expr);
+```
+Creates a new quote expression which, upon execution, wraps its operand in an `Expression:` value.
+
+#### Operators
+```pawn
+native Expression:expr_add(Expression:left, Expression:right);
+native Expression:expr_sub(Expression:left, Expression:right);
+native Expression:expr_mul(Expression:left, Expression:right);
+native Expression:expr_div(Expression:left, Expression:right);
+native Expression:expr_mod(Expression:left, Expression:right);
+native Expression:expr_bit_and(Expression:left, Expression:right);
+native Expression:expr_bit_or(Expression:left, Expression:right);
+native Expression:expr_bit_xor(Expression:left, Expression:right);
+native Expression:expr_rs(Expression:left, Expression:right);
+native Expression:expr_ls(Expression:left, Expression:right);
+native Expression:expr_neg(Expression:expr);
+native Expression:expr_inc(Expression:expr);
+native Expression:expr_dec(Expression:expr);
+native Expression:expr_bit_not(Expression:expr);
+
+native Expression:expr_eq(Expression:left, Expression:right);
+native Expression:expr_neq(Expression:left, Expression:right);
+native Expression:expr_lt(Expression:left, Expression:right);
+native Expression:expr_gt(Expression:left, Expression:right);
+native Expression:expr_lte(Expression:left, Expression:right);
+native Expression:expr_gte(Expression:left, Expression:right);
+native Expression:expr_not(Expression:expr);
+
+native Expression:expr_and(Expression:left, Expression:right);
+native Expression:expr_or(Expression:left, Expression:right);
+```
+Creates a new unary or binary operation expression. The behaviour is analogous to [variant operations](Variant-natives#operations) and Pawn.
+
+#### `expr_cond`
+```pawn
+native Expression:expr_cond(Expression:cond, Expression:on_true, Expression:on_false);
+```
+Creates a new conditional expression. When executed, `cond` is invoked and its result determines which expression is used for providing the value of the expression.
+
+#### `expr_cast`
+```pawn
+native Expression:expr_cast(Expression:expr, TagTag:tag_id);
+```
+Creates a new cast expression. The value of the result will be identical to `expr`, but with a new tag.
+
+#### `expr_tagof`
+```pawn
+native Expression:expr_tagof(Expression:expr);
+```
+Creates a new `tagof` expression. The result of the expression is a single cell corresponding to the tag id of the operand. The inner expression may not be called if the tag can be determined from its type.
+
+#### `expr_sizeof`
+```pawn
+native Expression:expr_sizeof(Expression:expr, Expression:...);
+```
+Creates a new `sizeof` expression from a list of indices. The result of the expression is a single cell corresponding to the size of the operand. The inner expression may not be called if the size can be determined from its type.
+
+#### `expr_rankof`
+```pawn
+native Expression:expr_rankof(Expression:expr);
+```
+Creates a new `rankof` expression. The result of the expression is a single cell corresponding to the rank (number of dimensions) of the operand. The inner expression may not be called if the rank can be determined from its type.
+
+#### `expr_addressof`
+```pawn
+native Expression:expr_addressof(Expression:expr);
+```
+Creates a new `addressof` expression. When executed, the value of `expr` is stored as a temporary value on the AMX heap and its address is returned.
+
+#### `expr_value`
+```pawn
+native Expression:expr_value(Expression:var);
+```
+Creates a new expression that obtains the actual value from a `Variant:` value.
+
+#### `expr_variant`
+```pawn
+native Expression:expr_variant(Expression:value);
+```
+Creates a new expression that produces a new `Variant:` instance from a value.
+
+#### `expr_get`
+```pawn
+native expr_get(Expression:expr, offset=0);
+native expr_get_arr(Expression:expr, AnyTag:value[], size=sizeof(value));
+native expr_get_str(Expression:expr, value[], size=sizeof(value)) = expr_get_arr;
+native String:expr_get_str_s(Expression:expr);
+native Variant:expr_get_var(Expression:expr);
+native bool:expr_get_safe(Expression:expr, &AnyTag:value, offset=0, TagTag:tag_id=tagof(value));
+native expr_get_arr_safe(Expression:expr, AnyTag:value[], size=sizeof(value), TagTag:tag_id=tagof(value));
+native expr_get_str_safe(Expression:expr, value[], size=sizeof(value));
+native String:expr_get_str_safe_s(Expression:expr);
+```
+Executes the expression and returns its value. An error may be raised if the expression is semantically incorrect.
+
+#### `expr_set`
+```pawn
+native expr_set(Expression:expr, AnyTag:value, TagTag:tag_id=tagof(value));
+native expr_set_arr(Expression:expr, const AnyTag:value[], size=sizeof(value), TagTag:tag_id=tagof(value));
+native expr_set_str(Expression:expr, const value[]);
+native expr_set_var(Expression:expr, ConstVariantTag:value);
+```
+Executes the expression, and if the result corresponds to a storage location, sets its value. An error may be raised if the expression is semantically incorrect.
