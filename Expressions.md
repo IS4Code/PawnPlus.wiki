@@ -60,7 +60,9 @@ For easier debugging and representing more complex expressions in a more readabl
 * Operations don't follow standard Pawn rules; instead, variant operations semantics are in effect.
 * Single cells can be used for reference arguments, but they must be wrapped in `addressof`.
 * Unary operators `*` and `&` corresponding to [`expr_value`](Expression-natives#expr_value) and [`expr_variant`](Expression-natives#expr_variant).
-* There is no `>>>`, and the bit operators only work on objects with a weak tag.
+* There is no `>>>` operator, and the bit operators only work on objects with a weak tag.
+* All combinations of syntax allowed by the grammar are syntactically valid; only at execution it is decided whether they are allowed.
+* Operations may be performed on expressions instead of on values when executed in some cases, i.e. calling a conditional (`?:`) expression calls the expression that is chosen when the condition is evaluated.
 
 ### Lifetime and garbage collection
 Expressions are garbage-collected like like strings, variants, and iterators, since most of the references are used as temporary arguments to other expression constructors. In case an expression should remain existing for a longer time, `expr_acquire` and `expr_release` should be used. See [this](Garbage-collection-and-resource-management) for more information about garbage collection.
