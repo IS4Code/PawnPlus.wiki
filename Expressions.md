@@ -68,6 +68,6 @@ For easier debugging and representing more complex expressions in a more readabl
 * Indexing a single `Expression:` value binds it to the arguments.
 
 ### Lifetime and garbage collection
-Expressions are garbage-collected like like strings, variants, and iterators, since most of the references are used as temporary arguments to other expression constructors. In case an expression should remain existing for a longer time, `expr_acquire` and `expr_release` should be used. See [this](Garbage-collection-and-resource-management) for more information about garbage collection.
+Expressions are garbage-collected like strings, variants, and iterators, since most of the references are used as temporary arguments to other expression constructors. In case an expression should remain existing for a longer time, `expr_acquire` and `expr_release` should be used. See [this](Garbage-collection-and-resource-management) for more information about garbage collection.
 
 Expression objects that are kept alive by other expressions will be removed from the pool of active expressions when they are "deleted", but the actual objects will survive until they are no longer used by other expressions. An expression in this state is no longer "valid" and cannot be revived.
