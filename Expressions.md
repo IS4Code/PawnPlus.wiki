@@ -51,6 +51,8 @@ For easier debugging and representing more complex expressions in a more readabl
 
 * There are no statements; only expressions are supported.
 * Newline is not a special character.
+* Comments are not allowed.
+* `,` and `;` are semantically equivalent, but `;` doesn't have to be followed by an expression.
 * `tagof` and `sizeof` may evaluate their argument if the result cannot be determined otherwise.
 * `rankof` and `addressof` are introduced to assist with manipulating dynamic values and passing them to functions.
 * <code>[*a*,*b*]</code> is the same as <code>[*a*][*b*]</code>.
