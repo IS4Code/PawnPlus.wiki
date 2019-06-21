@@ -53,6 +53,7 @@ For easier debugging and representing more complex expressions in a more readabl
 * Newline is not a special character.
 * `tagof` and `sizeof` may evaluate their argument if the result cannot be determined otherwise.
 * `rankof` and `addressof` are introduced to assist with manipulating dynamic values and passing them to functions.
+* <code>[*a*,*b*]</code> is the same as <code>[*a*][*b*]</code>.
 * <code>$arg*n*</code> can be used to represent [<code>expr_arg(*n*)</code>](Expression-natives#expr_arg).
 * <code>try[*main*]catch[*fallback*]</code> corresponds to [<code>expr_try(*main*, *fallback*)</code>](Expression-natives#expr_try).
 * <code>[*expr*]&#40;*args*)</code> corresponds to [<code>expr_bind(*expr*, *args*)</code>](Expression-natives#expr_bind).
@@ -63,6 +64,8 @@ For easier debugging and representing more complex expressions in a more readabl
 * There is no `>>>` operator, and the bit operators only work on objects with a weak tag.
 * All combinations of syntax allowed by the grammar are syntactically valid; only at execution it is decided whether they are allowed.
 * Operations may be performed on expressions instead of on values when executed in some cases, i.e. calling a conditional (`?:`) expression calls the expression that is chosen when the condition is evaluated.
+* Calling a single `Expression:` value calls the expression with the provided arguments.
+* Indexing a single `Expression:` value binds it to the arguments.
 
 ### Lifetime and garbage collection
 Expressions are garbage-collected like like strings, variants, and iterators, since most of the references are used as temporary arguments to other expression constructors. In case an expression should remain existing for a longer time, `expr_acquire` and `expr_release` should be used. See [this](Garbage-collection-and-resource-management) for more information about garbage collection.
