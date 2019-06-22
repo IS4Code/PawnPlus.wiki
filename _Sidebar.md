@@ -9,7 +9,9 @@
     * [Lists](Lists)
     * [Linked lists](Linked-lists)
     * [Maps](Maps)
+    * [Pools](Pools)
     * [Iterators](Iterators)
+  * [Expressions](Expressions)
   * [Handles](Handles)
   * [Tag system](Tag-system)
 * Tutorials
