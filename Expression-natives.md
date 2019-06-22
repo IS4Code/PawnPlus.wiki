@@ -24,6 +24,19 @@ native bool:expr_valid(Expression:expr);
 ```
 Returns true if the argument is a valid reference to an expression object.
 
+#### `expr_type`
+```pawn
+native expr_type(Expression:expr);
+```
+Returns a number that uniquely identifies the type of the expression. The result is not guaranteed to be consistent across platforms, versions, or unique instances of the plugin.
+
+#### `expr_type_str`
+```pawn
+native expr_type_str(Expression:expr, type[], size=sizeof(type));
+native String:expr_type_str_s(Expression:expr);
+```
+Returns a string representation of the type of the expression. The result is not guaranteed to be consistent across platforms, versions, or unique instances of the plugin.
+
 ### Construction
 #### `expr_parse`
 ```pawn
@@ -113,6 +126,12 @@ native Expression:expr_native(const function[], bool:local=true);
 ```
 Creates a new expression corresponding to a native function. If `local` is true, the expression is bound to the current AMX instance (so executing it from other scripts will still not call the native there).
 
+#### `expr_public`
+```pawn
+native Expression:expr_public(const function[]);
+```
+Creates a new expression corresponding to a public function in the current script.
+
 #### `expr_call`
 ```pawn
 native Expression:expr_call(Expression:func, Expression:...);
@@ -136,6 +155,18 @@ Creates a new quote expression which, upon execution, wraps its operand in an `E
 native Expression:expr_dequote(Expression:expr);
 ```
 Creates a new dequote expression which, upon execution, accepts an `Expression:` value and delegates all own operations to it.
+
+#### `expr_value`
+```pawn
+native Expression:expr_value(Expression:var);
+```
+Creates a new expression that obtains the actual value from a `Variant:` value.
+
+#### `expr_variant`
+```pawn
+native Expression:expr_variant(Expression:value);
+```
+Creates a new expression that produces a new `Variant:` instance from a value.
 
 #### Operators
 ```pawn
@@ -203,17 +234,11 @@ native Expression:expr_addressof(Expression:expr);
 ```
 Creates a new `addressof` expression. When executed, the value of `expr` is stored as a temporary value on the AMX heap and its address is returned.
 
-#### `expr_value`
+#### `expr_nameof`
 ```pawn
-native Expression:expr_value(Expression:var);
+native Expression:expr_nameof(Expression:expr);
 ```
-Creates a new expression that obtains the actual value from a `Variant:` value.
-
-#### `expr_variant`
-```pawn
-native Expression:expr_variant(Expression:value);
-```
-Creates a new expression that produces a new `Variant:` instance from a value.
+Creates a new `nameof` expression. When executed, the expression returns the string representation of `expr`.
 
 #### `expr_get`
 ```pawn
