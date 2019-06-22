@@ -54,7 +54,8 @@ For easier debugging and representing more complex expressions in a more readabl
 * Comments are not allowed.
 * `,` and `;` are semantically equivalent, but `;` doesn't have to be followed by an expression.
 * `tagof` and `sizeof` may evaluate their argument if the result cannot be determined otherwise.
-* `rankof` and `addressof` are introduced to assist with manipulating dynamic values and passing them to functions.
+* `rankof`, `addressof`, and `nameof` are introduced to assist with manipulating dynamic values and passing them to functions.
+* Strings are tagged with `char:`.
 * <code>[*a*,*b*]</code> is the same as <code>[*a*][*b*]</code>.
 * <code>$arg*n*</code> can be used to represent [<code>expr_arg(*n*)</code>](Expression-natives#expr_arg).
 * <code>try[*main*]catch[*fallback*]</code> corresponds to [<code>expr_try(*main*, *fallback*)</code>](Expression-natives#expr_try).
