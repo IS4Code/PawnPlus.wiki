@@ -60,14 +60,14 @@ Returns true if the iterator points to a valid element in a collection.
 ```pawn
 native iter_type(IterTag:iter);
 ```
-Returns a number that uniquely identifies the type of the iterator.
+Returns a number that uniquely identifies the type of the iterator. The result is not guaranteed to be consistent across platforms, versions, or unique instances of the plugin.
 
 #### `iter_type_str`
 ```pawn
 native iter_type_str(IterTag:iter, type[], size=sizeof(type));
 native String:iter_type_str_s(IterTag:iter);
 ```
-Returns a string representation of the type of the iterator.
+Returns a string representation of the type of the iterator. The result is not guaranteed to be consistent across platforms, versions, or unique instances of the plugin.
 
 #### `iter_clone`
 ```pawn
