@@ -59,7 +59,7 @@ For easier debugging and representing more complex expressions in a more readabl
 * <code>$arg*n*</code> can be used to represent [<code>expr_arg(*n*)</code>](Expression-natives#expr_arg).
 * <code>try[*main*]catch[*fallback*]</code> corresponds to [<code>expr_try(*main*, *fallback*)</code>](Expression-natives#expr_try).
 * <code>[*expr*]&#40;*args*)</code> corresponds to [<code>expr_bind(*expr*, *args*)</code>](Expression-natives#expr_bind).
-* <code>&lt;*expr*&gt;</code> corresponds to [<code>expr_quote(*expr*)</code>](Expression-natives#expr_quote).
+* <code>&lt;*expr*&gt;</code> corresponds to [<code>expr_quote(*expr*)</code>](Expression-natives#expr_quote), unary `^` results in [`expr_dequote`](Expression-natives#expr_dequote).
 * Operations don't follow standard Pawn rules; instead, variant operations semantics are in effect.
 * Single cells can be used for reference arguments, but they must be wrapped in `addressof`.
 * Unary operators `*` and `&` corresponding to [`expr_value`](Expression-natives#expr_value) and [`expr_variant`](Expression-natives#expr_variant).
