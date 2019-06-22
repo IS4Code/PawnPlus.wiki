@@ -71,6 +71,18 @@ native Expression:expr_bind(Expression:expr, Expression:...);
 ```
 Creates a bind expression which, when executed, provides its initial arguments to the inner expression.
 
+#### `expr_nested`
+```pawn
+native Expression:expr_nested(Expression:expr);
+```
+Creates a nested expression which limits the possible operations on `expr` to only obtaining its value.
+
+#### `expr_env`
+```pawn
+native Expression:expr_env(Expression:expr, Map:env);
+```
+Creates a new expression which changes the environment used for operations on `expr`.
+
 #### `expr_comma`
 ```pawn
 native Expression:expr_comma(Expression:left, Expression:right);
@@ -118,6 +130,12 @@ Creates a new indexing expression from an array expression and a list of indices
 native Expression:expr_quote(Expression:expr);
 ```
 Creates a new quote expression which, upon execution, wraps its operand in an `Expression:` value.
+
+#### `expr_dequote`
+```pawn
+native Expression:expr_dequote(Expression:expr);
+```
+Creates a new dequote expression which, upon execution, accepts an `Expression:` value and delegates all own operations to it.
 
 #### Operators
 ```pawn
