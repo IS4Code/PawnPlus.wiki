@@ -107,7 +107,7 @@ native list_get_arr_safe(List:list, index, AnyTag:value[], size=sizeof(value), T
 native list_get_str_safe(List:list, index, value[], size=sizeof(value));
 native String:list_get_str_safe_s(List:list, index);
 ```
-Returns the value of an element in a list, at a specific index. The `_safe` versions check the tag of the output. Other semantics same as for variants.
+Returns the value of an element in a list, at a specific index. The `safe` versions check the tag of the output. Other semantics same as for variants.
 
 #### `list_set`
 ```pawn
