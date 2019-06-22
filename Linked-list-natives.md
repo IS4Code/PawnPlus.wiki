@@ -107,7 +107,7 @@ native linked_list_get_arr_safe(LinkedList:linked_list, index, AnyTag:value[], s
 native linked_list_get_str_safe(LinkedList:linked_list, index, value[], size=sizeof(value));
 native String:linked_list_get_str_safe_s(LinkedList:linked_list, index);
 ```
-Returns the value of an element in a linked list, at a specific index. The `_safe` versions check the tag of the output. Other semantics same as for variants.
+Returns the value of an element in a linked list, at a specific index. The `safe` versions check the tag of the output. Other semantics same as for variants.
 
 #### `linked_list_set`
 ```pawn
