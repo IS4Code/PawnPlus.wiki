@@ -20,6 +20,18 @@ native Iter:iter_repeat_var(ConstVariantTag:value, count);
 ```
 Creates a read-only iterator containing a sequence of `count` elements of `value`.
 
+#### `iter_filter`
+```pawn
+native Iter:iter_filter(IterTag:iter, Expression:expr, Map:env=INVALID_MAP);
+```
+Creates a new filter iterator which captures `iter` and exposes only elements that match a boolean expression `expr`, which is executed every time the iterator is moved to another element. Optionally, `env` may be provided to specify the environment in which `expr` is executed. `$arg0` in `expr` corresponds to the value of the element, `$arg1` corresponds to the key (if present).
+
+#### `iter_project`
+```pawn
+native Iter:iter_project(IterTag:iter, Expression:expr, Map:env=INVALID_MAP);
+```
+Creates a new project iterator which captures `iter` and runs `expr` every time the value is obtained to determine the result. Optionally, `env` may be provided to specify the environment in which `expr` is executed. `$arg0` in `expr` corresponds to the value of the element, `$arg1` corresponds to the key (if present).
+
 #### `iter_valid`
 ```pawn
 native bool:iter_valid(IterTag:iter);
