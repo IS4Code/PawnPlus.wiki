@@ -114,6 +114,12 @@ native Expression:expr_set_env(Expression:expr, Map:env=INVALID_MAP, bool:env_re
 ```
 Creates a new expression which changes the environment used for operations in `expr`. The lifetime of `env` can be prolonged by the expression. Setting `env_readonly` to true makes the environment (new or original) non-modifiable.
 
+#### `expr_global`
+```pawn
+native Expression:expr_global(const name[]);
+```
+Creates a new expression representing a variable in the expression environment (i.e. the environment map indexed with a string).
+
 #### `expr_comma`
 ```pawn
 native Expression:expr_comma(Expression:left, Expression:right);
