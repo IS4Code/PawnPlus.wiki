@@ -61,6 +61,7 @@ For easier debugging and representing more complex expressions in a more readabl
 * <code>[*a*,*b*]</code> is the same as <code>[*a*][*b*]</code>.
 * <code>$arg*n*</code> can be used to represent [<code>expr_arg(*n*)</code>](Expression-natives#expr_arg).
 * <code>$args*a*_*b*</code> can be used to represent [<code>expr_arg_pack(*a*, *b*)</code>](Expression-natives#expr__pack).
+* <code>$env</code> represents [`expr_env()`](Expression-natives#expr_env).
 * <code>try[*main*]catch[*fallback*]</code> corresponds to [<code>expr_try(*main*, *fallback*)</code>](Expression-natives#expr_try).
 * <code>select[*func*]in[*list*]</code> corresponds to [<code>expr_select(*func*, *list*)</code>](Expression-natives#expr_select).
 * <code>where[*func*]in[*list*]</code> corresponds to [<code>expr_where(*func*, *list*)</code>](Expression-natives#expr_where).
