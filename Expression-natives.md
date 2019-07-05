@@ -6,7 +6,7 @@ native Expression:expr_acquire(Expression:expr);
 ```
 Increases the reference count stored inside the expression object.
 
-#### `expr_acquire`
+#### `expr_release`
 ```pawn
 native Expression:expr_release(Expression:expr);
 ```
@@ -45,6 +45,12 @@ native Expression:expr_parse_s(ConstString:string);
 ```
 Constructs a new expression from its string representation. More information about the parser [here](Expressions#parser).
 
+#### `expr_empty`
+```pawn
+native Expression:expr_empty();
+```
+Creates an empty expression with no value.
+
 #### `expr_weak`
 ```pawn
 native Expression:expr_weak(Expression:expr);
@@ -70,13 +76,19 @@ Creates a new constant expression whose value never changes.
 ```pawn
 native Expression:expr_arr(Expression:...);
 ```
-Creates a new array construction expression from its arguments.
+Creates a new array construction expression from its arguments. All arguments must have the same tag in order to create an array.
 
 #### `expr_arg`
 ```pawn
 native Expression:expr_arg(index);
 ```
 Creates a new argument expression for an external argument at `index`. Arguments are provided to the expression by its caller, depending on the context.
+
+#### `expr_arg_pack`
+```pawn
+native Expression:expr_arg_pack(begin, end=-1);
+```
+Creates a new argument pack expression for a range of arguments starting at `begin` and ending at `end` (inclusive). If `end` is unspecified, the result corresponds to the whole range of arguments starting at `begin`. If `end` is specified, all arguments must be provided. In the other case, the argument at `begin` must be provided or `begin` must be equal to the total number of provided arguments (e.g. if 3 arguments are provided, `begin` can be 3 but not 4 or more).
 
 #### `expr_bind`
 ```pawn
@@ -92,15 +104,21 @@ Creates a nested expression which limits the possible operations on `expr` to on
 
 #### `expr_env`
 ```pawn
-native Expression:expr_env(Expression:expr, Map:env);
+native Expression:expr_env();
 ```
-Creates a new expression which changes the environment used for operations on `expr`.
+Creates a new expression which, when indexed, obtains a value in the expression environment.
+
+#### `expr_set_env`
+```pawn
+native Expression:expr_set_env(Expression:expr, Map:env);
+```
+Creates a new expression which changes the environment used for operations in `expr`. The lifetime of `env` can be prolonged by the expression.
 
 #### `expr_comma`
 ```pawn
 native Expression:expr_comma(Expression:left, Expression:right);
 ```
-Joins two expressions together via the comma operator. When executed, both expressions are executed in order, and the result of the expression is the result of the right expression.
+Joins two expressions together via the comma operator. When executed, both expressions are executed in order, and their results are returned (or the last result is returned if a single value is expected).
 
 #### `expr_assign`
 ```pawn
@@ -203,6 +221,18 @@ Creates a new unary or binary operation expression. The behaviour is analogous t
 native Expression:expr_cond(Expression:cond, Expression:on_true, Expression:on_false);
 ```
 Creates a new conditional expression. When executed, `cond` is invoked and its result determines which expression is used for providing the value of the expression.
+
+#### `expr_select`
+``pawn
+native Expression:expr_select(Expression:func, Expression:list);
+```
+Creates a new select expression which executes `list` and processes all values returned with `func` (where `$arg0` is the current result).
+
+#### `expr_where`
+```pawn
+native Expression:expr_where(Expression:cond, Expression:list);
+```
+Creates a new where expression which executes `list` and removes all its results that do not match `cond` (where `$arg0` is the current result).
 
 #### `expr_cast`
 ```pawn
