@@ -110,9 +110,9 @@ Creates a new expression which, when indexed, obtains a value in the expression 
 
 #### `expr_set_env`
 ```pawn
-native Expression:expr_set_env(Expression:expr, Map:env);
+native Expression:expr_set_env(Expression:expr, Map:env=INVALID_MAP, bool:env_readonly=false);
 ```
-Creates a new expression which changes the environment used for operations in `expr`. The lifetime of `env` can be prolonged by the expression.
+Creates a new expression which changes the environment used for operations in `expr`. The lifetime of `env` can be prolonged by the expression. Setting `env_readonly` to true makes the environment (new or original) non-modifiable.
 
 #### `expr_comma`
 ```pawn
