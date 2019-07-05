@@ -53,17 +53,23 @@ For easier debugging and representing more complex expressions in a more readabl
 * Newline is not a special character.
 * Comments are not allowed.
 * `,` and `;` are semantically equivalent, but `;` doesn't have to be followed by an expression.
-* `tagof` and `sizeof` may evaluate their argument if the result cannot be determined otherwise.
 * `rankof`, `addressof`, and `nameof` are introduced to assist with manipulating dynamic values and passing them to functions.
+* `tagof`, `sizeof`, and `rankof` may evaluate their argument if the result cannot be determined otherwise.
 * Strings are tagged with `char:`.
+* Expressions may return multiple values in some contexts. Empty expression (`()`) is syntactically valid and results in [`expr_empty`](Expression-natives#expr_empty).
+* Function calls, array construction, and indexing accept a multi-valued expression. Commas or parentheses do not affect the number of values.
 * <code>[*a*,*b*]</code> is the same as <code>[*a*][*b*]</code>.
 * <code>$arg*n*</code> can be used to represent [<code>expr_arg(*n*)</code>](Expression-natives#expr_arg).
+* <code>$args*a*_*b*</code> can be used to represent [<code>expr_arg_pack(*a*, *b*)</code>](Expression-natives#expr__pack).
 * <code>try[*main*]catch[*fallback*]</code> corresponds to [<code>expr_try(*main*, *fallback*)</code>](Expression-natives#expr_try).
+* <code>select[*func*]in[*list*]</code> corresponds to [<code>expr_select(*func*, *list*)</code>](Expression-natives#expr_select).
+* <code>where[*func*]in[*list*]</code> corresponds to [<code>expr_where(*func*, *list*)</code>](Expression-natives#expr_where).
 * <code>[*expr*]&#40;*args*)</code> corresponds to [<code>expr_bind(*expr*, *args*)</code>](Expression-natives#expr_bind).
 * <code>&lt;*expr*&gt;</code> corresponds to [<code>expr_quote(*expr*)</code>](Expression-natives#expr_quote), unary `^` results in [`expr_dequote`](Expression-natives#expr_dequote).
 * Operations don't follow standard Pawn rules; instead, variant operations semantics are in effect.
 * Single cells can be used for reference arguments, but they must be wrapped in `addressof`.
 * Unary operators `*` and `&` corresponding to [`expr_value`](Expression-natives#expr_value) and [`expr_variant`](Expression-natives#expr_variant).
+* Unary operator `+` corresponds to [`expr_nested`](Expression-natives#expr_nested).
 * There is no `>>>` operator, and the bit operators only work on objects with a weak tag.
 * All combinations of syntax allowed by the grammar are syntactically valid; only at execution it is decided whether they are allowed.
 * Operations may be performed on expressions instead of on values when executed in some cases, i.e. calling a conditional (`?:`) expression calls the expression that is chosen when the condition is evaluated.
