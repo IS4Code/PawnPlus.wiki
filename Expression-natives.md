@@ -229,7 +229,7 @@ native Expression:expr_cond(Expression:cond, Expression:on_true, Expression:on_f
 Creates a new conditional expression. When executed, `cond` is invoked and its result determines which expression is used for providing the value of the expression.
 
 #### `expr_select`
-``pawn
+```pawn
 native Expression:expr_select(Expression:func, Expression:list);
 ```
 Creates a new select expression which executes `list` and processes all values returned with `func` (where `$arg0` is the current result).
