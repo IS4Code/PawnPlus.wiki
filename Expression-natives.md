@@ -45,6 +45,18 @@ native Expression:expr_parse_s(ConstString:string);
 ```
 Constructs a new expression from its string representation. More information about the parser [here](Expressions#parser).
 
+#### `expr_literal`
+```pawn
+native Expression:expr_literal(const name[]);
+```
+Obtains the expression corresponding to a literal value recognized by the [parser](Expressions#parser).
+
+#### `expr_intrinsic`
+```pawn
+native Expression:expr_intrinsic(const name[], parser_options:options=parser_all);
+```
+Creates a new expression corresponding to an intrinsic function recognized by the [parser](Expressions#parser). Options can be provided which limit the capabilities of the function when called.
+
 #### `expr_empty`
 ```pawn
 native Expression:expr_empty();
@@ -71,6 +83,18 @@ native Expression:expr_const_str(const value[]);
 native Expression:expr_const_var(VariantTag:value);
 ```
 Creates a new constant expression whose value never changes.
+
+#### `expr_true`
+```pawn
+native Expression:expr_true();
+```
+Creates a new boolean expression that always resolves to `true`.
+
+#### `expr_false`
+```pawn
+native Expression:expr_false();
+```
+Creates a new boolean expression that always resolves to `false`.
 
 #### `expr_arr`
 ```pawn
@@ -100,7 +124,7 @@ Creates a bind expression which, when executed, provides its initial arguments t
 ```pawn
 native Expression:expr_nested(Expression:expr);
 ```
-Creates a nested expression which limits the possible operations on `expr` to only obtaining its value.
+Creates a nested expression which limits the possible operations on `expr` to only obtaining its single value.
 
 #### `expr_env`
 ```pawn
@@ -112,7 +136,7 @@ Creates a new expression which, when indexed, obtains a value in the expression 
 ```pawn
 native Expression:expr_set_env(Expression:expr, Map:env=INVALID_MAP, bool:env_readonly=false);
 ```
-Creates a new expression which changes the environment used for operations in `expr`. The lifetime of `env` can be prolonged by the expression. Setting `env_readonly` to true makes the environment (new or original) non-modifiable.
+Creates a new expression which changes the environment used for operations in `expr`. The lifetime of `env` is not prolonged by the expression. Setting `env_readonly` to true makes the environment (new or original if new is unset) non-modifiable. If `env` is not set and `env_readonly` is false, no environment will be used for the inner expression.
 
 #### `expr_global`
 ```pawn
@@ -120,11 +144,17 @@ native Expression:expr_global(const name[]);
 ```
 Creates a new expression representing a variable in the expression environment (i.e. the environment map indexed with a string).
 
+#### `expr_set_amx`
+```pawn
+native Expression:expr_set_amx(Expression:expr, Amx:amx);
+```
+Creates a new expression which sets the AMX instance used in the inner expression. The instance must be valid when the expression is executed.
+
 #### `expr_comma`
 ```pawn
 native Expression:expr_comma(Expression:left, Expression:right);
 ```
-Joins two expressions together via the comma operator. When executed, both expressions are executed in order, and their results are returned (or the last result is returned if a single value is expected).
+Joins two expressions together via the comma operator. When executed, both expressions are executed in order, and their results are returned (or the last result is returned if a single value is expected). If another operation is performed on the expression (like call or assignment), the first expression is executed as usual and the operation is delegated to the second expression.
 
 #### `expr_assign`
 ```pawn
@@ -136,31 +166,37 @@ Creates a new assignment expression.
 ```pawn
 native Expression:expr_try(Expression:main, Expression:fallback);
 ```
-Creates a new try/catch expression. On execution, it invokes `main`, but results to `fallback` if the expression produces an error.
+Creates a new try/catch expression. On execution, it invokes `main`, but results to `fallback` if the expression produces an error. The error may come from the expression itself but also from the way it is used. For example, `-try[]catch[0]` attempts to obtain the value of an empty expression (inside `try[]`) which fails, but the error comes from the inner expression, so it is caught. Another example is `try[a]catch[b] = 0` which assigns to `b` if `a` cannot be assigned.
 
 #### `expr_symbol`
 ```pawn
 native Expression:expr_symbol(Symbol:symbol);
 ```
-Creates a new expression from a given debug symbol. The symbol can be both a variable or a function, but in case of a local variable, it must be located in the current stack frame.
+Creates a new expression from a given debug symbol. The symbol can be both a variable or a function, but in case of a local variable, it must be located in the current stack frame. The expression is bound to the current AMX instance.
 
 #### `expr_native`
 ```pawn
-native Expression:expr_native(const function[], bool:local=true);
+native Expression:expr_native(const function[]);
 ```
-Creates a new expression corresponding to a native function. If `local` is true, the expression is bound to the current AMX instance (so executing it from other scripts will still not call the native there).
+Creates a new expression corresponding to a native function. The function will be executed in the AMX instance provided in the execution of the expression.
 
 #### `expr_public`
 ```pawn
 native Expression:expr_public(const function[]);
 ```
-Creates a new expression corresponding to a public function in the current script.
+Creates a new expression corresponding to a public function. The function will be executed in the AMX instance provided in the execution of the expression.
+
+#### `expr_pubvar`
+```pawn
+native Expression:expr_pubvar(const name[]);
+```
+Creates a new expression corresponding to a public variable.
 
 #### `expr_call`
 ```pawn
 native Expression:expr_call(Expression:func, Expression:...);
 ```
-Creates a new call expression from a function expression and its arguments. The result of `expr_symbol` and `expr_native` can be used as the function expression. A valid `Expression:` value can also be called.
+Creates a new call expression from a function expression and its arguments. The result of `expr_symbol`, `expr_native`, `expr_public`, and `expr_intrinsic` can be used as the function expression. A valid `Expression:` value can also be called.
 
 #### `expr_index`
 ```pawn
@@ -180,17 +216,23 @@ native Expression:expr_dequote(Expression:expr);
 ```
 Creates a new dequote expression which, upon execution, accepts an `Expression:` value and delegates all own operations to it.
 
-#### `expr_value`
+#### `expr_extract`
 ```pawn
-native Expression:expr_value(Expression:var);
+native Expression:expr_extract(Expression:expr);
 ```
-Creates a new expression that obtains the actual value from a `Variant:` value.
+Creates a new expression that obtains the value stored in a `Variant:` or `String:` reference.
 
 #### `expr_variant`
 ```pawn
 native Expression:expr_variant(Expression:value);
 ```
 Creates a new expression that produces a new `Variant:` instance from a value.
+
+#### `expr_string`
+```pawn
+native Expression:expr_string(Expression:value);
+```
+Creates a new expression that produces a new `String:` instance from a value.
 
 #### Operators
 ```pawn
@@ -228,15 +270,21 @@ native Expression:expr_cond(Expression:cond, Expression:on_true, Expression:on_f
 ```
 Creates a new conditional expression. When executed, `cond` is invoked and its result determines which expression is used for providing the value of the expression.
 
+#### `expr_range`
+```pawn
+native Expression:expr_range(Expression:begin, Expression:end);
+```
+Creates a new expression which returns a range of numbers starting at `begin` and ending at `end`. The numbers must be integers and can be ascending or descending.
+
 #### `expr_select`
 ```pawn
-native Expression:expr_select(Expression:func, Expression:list);
+native Expression:expr_select(Expression:list, Expression:func);
 ```
 Creates a new select expression which executes `list` and processes all values returned with `func` (where `$arg0` is the current result).
 
 #### `expr_where`
 ```pawn
-native Expression:expr_where(Expression:cond, Expression:list);
+native Expression:expr_where(Expression:list, Expression:cond);
 ```
 Creates a new where expression which executes `list` and removes all its results that do not match `cond` (where `$arg0` is the current result).
 
