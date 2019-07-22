@@ -322,3 +322,29 @@ This function can be only used from a forked AMX machine. It destroys the fork a
 native amx_fork_end();
 ```
 This function is used automatically by the `amx_forked` statement to end it. If used in a non-forked code, it will only print a warning to the log, unlike `amx_yield`, which will terminate the script.
+
+### Guards
+
+#### `amx_guard`
+```pawn
+native AmxGuard:amx_guard(AnyTag:value, tag_id=tagof(value));
+```
+Creates a new AMX guard for a specific resource. The guard is deleted when the AMX instance in which it was created is unloaded.
+
+#### `amx_guard_arr`
+```pawn
+native AmxGuard:amx_guard_arr(AnyTag:value[], size=sizeof(value), tag_id=tagof(value));
+```
+Creates a new guard for an array of resources (passed by value). Semantics akin to `amx_guard`.
+
+#### `amx_guard_valid`
+```pawn
+native bool:amx_guard_valid(AmxGuard:guard);
+```
+Returns true if the guard is valid, or false otherwise.
+
+#### `amx_guard_free`
+```pawn
+native amx_guard_free(AmxGuard:guard);
+```
+Deletes the guard and frees the resource.
