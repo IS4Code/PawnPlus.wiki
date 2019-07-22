@@ -63,8 +63,8 @@ For easier debugging and representing more complex expressions in a more readabl
 * <code>$args*a*_*b*</code> can be used to represent [<code>expr_arg_pack(*a*, *b*)</code>](Expression-natives#expr__pack).
 * <code>$env</code> represents [`expr_env()`](Expression-natives#expr_env).
 * <code>try[*main*]catch[*fallback*]</code> corresponds to [<code>expr_try(*main*, *fallback*)</code>](Expression-natives#expr_try).
-* <code>(*list*)select[*func*]</code> corresponds to [<code>expr_select(*func*, *list*)</code>](Expression-natives#expr_select).
-* <code>(*list*)where[*func*]</code> corresponds to [<code>expr_where(*func*, *list*)</code>](Expression-natives#expr_where).
+* <code>(*list*)select[*func*]</code> corresponds to [<code>expr_select(*list*, *func*)</code>](Expression-natives#expr_select).
+* <code>(*list*)where[*func*]</code> corresponds to [<code>expr_where(*list*, *func*)</code>](Expression-natives#expr_where).
 * <code>[*expr*]&#40;*args*)</code> corresponds to [<code>expr_bind(*expr*, *args*)</code>](Expression-natives#expr_bind).
 * <code>&lt;*expr*&gt;</code> corresponds to [<code>expr_quote(*expr*)</code>](Expression-natives#expr_quote), unary `^` results in [`expr_dequote`](Expression-natives#expr_dequote).
 * Operations don't follow standard Pawn rules; instead, variant operations semantics are in effect.
