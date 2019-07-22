@@ -47,6 +47,13 @@ native amx_err:amx_try_call_native(Amx:amx, const function[], &result, const for
 ```
 Calls a native function from the scope of a specific AMX instance but suppresses all errors. See [`amx_call_native`](#amx_call_native) or [`pawn_try_call_native`](Pawn-natives#pawn_try_call_native) for more information.
 
+#### `amx_try_call_native_msg`
+```pawn
+native amx_err:amx_try_call_native_msg(Amx:amx, const function[], &result, msg[], msg_size=sizeof(msg), const format[]="", AnyTag:...);
+native amx_err:amx_try_call_native_msg_s(Amx:amx, const function[], &result, &StringTag:msg, const format[], AnyTag:...);
+```
+Calls a native function from the scope of a specific AMX instance but suppresses all errors. The error message is returned in `msg`. See [`amx_call_native`](#amx_call_native) or [`pawn_try_call_native_msg`](Pawn-natives#pawn_try_call_native_msg) for more information.
+
 #### `amx_try_call_public`
 ```pawn
 native amx_err:amx_try_call_public(Amx:amx, const function[], &result, const format[], AnyTag:...);
