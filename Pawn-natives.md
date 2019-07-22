@@ -126,7 +126,7 @@ An auxiliary function used to implement heterogenous variadic functions like `li
 ```pawn
 native Guard:pawn_guard(AnyTag:value, tag_id=tagof(value));
 ```
-Creates a new guard for a specific resource. If the result is stored in a properly-tagged variable, its destructor is called at the end of the scope, freeing the resource it was guarding (string, variant, list, map) and its contents. Otherwise, the resource is freed after the current public function ends.
+Creates a new guard for a specific resource. The guard is deleted when the context in which it was created is destroyed, usually when the current public function ends.
 
 Since guards are attached to the current context, they are not freed if a task is being awaited, because the context is saved and restored when the task is completed. Guards cannot be used in a threaded block, because it has no context.
 
@@ -144,6 +144,6 @@ Returns true if the guard is valid, or false otherwise.
 
 #### `pawn_guard_free`
 ```pawn
-native bool:pawn_guard_free(Guard:guard);
+native pawn_guard_free(Guard:guard);
 ```
 Deletes the guard and frees the resource.
