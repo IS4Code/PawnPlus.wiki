@@ -38,13 +38,28 @@ This function call a public function in the current script. It works exactly lik
 ```pawn
 native amx_err:pawn_try_call_native(const function[], &result, const format[], AnyTag:...);
 ```
-Similar to `pawn_call_native`, but any AMX error raised in the native function will be caught and returned.
+Similar to `pawn_call_native`, but any error raised in the native function will be caught and returned.
+
+#### `pawn_try_call_native_msg`
+```pawn
+native amx_err:pawn_try_call_native_msg(const function[], &result, msg[], msg_size=sizeof(msg), const format[]="", AnyTag:...);
+native amx_err:pawn_try_call_native_msg_s(const function[], &result, &StringTag:msg, const format[], AnyTag:...);
+```
+Like `pawn_try_call_native` but stores the error message in `msg`.
 
 #### `pawn_try_call_public`
 ```pawn
 native amx_err:pawn_try_call_public(const function[], &result, const format[], AnyTag:...);
 ```
 Similar to `pawn_call_public`, but any AMX error raised in the public function will be caught and returned.
+
+#### `pawn_create_callback`
+```pawn
+native pawn_create_callback(const callback[], Expression:action);
+```
+Creates a new callback (public function) in the current script and returns its index (suitable for [`amx_encode_public`](AMX-natives#amx_encode_public). When the callback is called, `action` is executed and given the arguments to the public function. The result of the expression is returned from the callback.
+
+If the callback already exists, its existing index is returned. The new callback can be the target of `pawn_register_callback`.
 
 #### `pawn_register_callback`
 ```pawn
