@@ -2,6 +2,7 @@ Expressions in *PawnPlus* enable runtime manipulation with dynamically typed obj
 
   * [Introduction](#introduction)
   * [Parameters](#parameters)
+  * [Execution](#execution)
   * [Parser](#parser)
   * [Lifetime and garbage collection](#lifetime-and-garbage-collection)
 
@@ -45,6 +46,11 @@ stock DoSomething(List:l, Expression:e)
 Calling `DoSomething` with `expr_neg(expr_arg(0))` will negate all values in a list (no matter their types). `expr_arg(0)` represents an external argument given to the expression by code that executes it. Here, `expr_bind` is used to bind an expression to a constant value (obtained from the iterator). Without binding, the value of `expr_arg(0)` would be unresolved. The result of the expression is stored back in the list.
 
 `expr_bind` only fills the initial sublist of arguments used by the expression with the given arguments. The rest is shifted so it can be filled by subsequent calls to `expr_bind`. For example, `expr_bind(expr_add(expr_arg(0), expr_arg(1)), expr_const(10))` binds the value of `expr_arg(0)` to `10`, but the second argument is left unbound. Next call to `expr_bind` starts at the second argument.
+
+### Execution
+When an expression is executed, it performs its operation using the operands that were provided to the expression (if any). The operands receive a message corresponding to the type of the executed expression. For example, the call expression, when executed, sends the "execute" message to each of the arguments, and finally the "call" message to the function. The function expression then performs the actual call.
+
+This behaviour indicates that expressions do not necessarily behave in a consistent way in all contexts. For example, the comma expression can return values from both operands at the same time, the last value, or no value at all, depending on the usage. When used as a function argument, the comma expression returns all values. When used as a single operand of an operator (`+` etc.) only the last value is used. When used as the left operand of another comma expression that is used for something else than obtaining its value (like a call), no values will be produced.
 
 ### Parser
 For easier debugging and representing more complex expressions in a more readable syntax, `expr_parse` can be used to convert a string to an expression tree it represents. The syntax is similar to Pawn, but there are some differences:
