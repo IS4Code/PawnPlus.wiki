@@ -247,6 +247,13 @@ native String:str_set_format_s(StringTag:target, ConstStringTag:format, AnyTag:.
 ```
 Sets the contents of `target` to be in the specified format with its components provided in the variable number of arguments. More in [string formatting](String-formatting).
 
+#### `str_append_format`
+```pawn
+native String:str_append_format(StringTag:target, const format[], AnyTag:...);
+native String:str_append_format_s(StringTag:target, ConstStringTag:format, AnyTag:...);
+```
+Appends to the contents of `target` a string in the specified format with its components provided in the variable number of arguments. More in [string formatting](String-formatting).
+
 #### `str_match`
 ```pawn
 native bool:str_match(ConstStringTag:str, const pattern[], &pos=0, regex_options:options=regex_default);
