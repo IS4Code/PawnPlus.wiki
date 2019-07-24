@@ -57,11 +57,19 @@ native Expression:expr_intrinsic(const name[], parser_options:options=parser_all
 ```
 Creates a new expression corresponding to an intrinsic function recognized by the [parser](Expressions#parser). Options can be provided which limit the capabilities of the function when called.
 
+Attempting to obtain the value of the function results in an error.
+
 #### `expr_empty`
 ```pawn
-native Expression:expr_empty();
+native Expression:expr_empty(Expression:...);
 ```
-Creates an empty expression with no value.
+Creates an empty expression with no value. The variable arguments allow storing any number of expressions captured by this expression, but not used in any way. The inner expressions can serve to prolong lifetime of other objects that the resulting expressions depends upon.
+
+#### `expr_void`
+```pawn
+native Expression:expr_void(Expression:expr);
+```
+Creates an expression with value which, when executed, also executes `expr` but discards any result.
 
 #### `expr_weak`
 ```pawn
@@ -100,7 +108,7 @@ Creates a new boolean expression that always resolves to `false`.
 ```pawn
 native Expression:expr_arr(Expression:...);
 ```
-Creates a new array construction expression from its arguments. All arguments must have the same tag in order to create an array.
+Creates a new array construction expression from its arguments. All arguments must have the same tag in order to create an array. If this expression is operated in a way that doesn't require an actual array to be produced, no array construction may happen and thus no error could be produced when incompatible values are encountered.
 
 #### `expr_arg`
 ```pawn
@@ -154,7 +162,7 @@ Creates a new expression which sets the AMX instance used in the inner expressio
 ```pawn
 native Expression:expr_comma(Expression:left, Expression:right);
 ```
-Joins two expressions together via the comma operator. When executed, both expressions are executed in order, and their results are returned (or the last result is returned if a single value is expected). If another operation is performed on the expression (like call or assignment), the first expression is executed as usual and the operation is delegated to the second expression.
+Joins two expressions together via the comma operator. When executed, both expressions are executed in order, and their results are returned (or the last result is returned if a single value is expected). If another operation is performed on the expression (like call or assignment), the behaviour depends on whether the right operand is guaranteed to return a value or not. If it is guaranteed to return no value, the operation is propagated to the left operand (producing the result) and the right operand is simply executed; in other other case, the left operand is executed and the operation is propagated to the right operand.
 
 #### `expr_assign`
 ```pawn
@@ -174,17 +182,23 @@ native Expression:expr_symbol(Symbol:symbol);
 ```
 Creates a new expression from a given debug symbol. The symbol can be both a variable or a function, but in case of a local variable, it must be located in the current stack frame. The expression is bound to the current AMX instance.
 
+Attempting to obtain the value of a non-variable symbol results in an error.
+
 #### `expr_native`
 ```pawn
 native Expression:expr_native(const function[]);
 ```
 Creates a new expression corresponding to a native function. The function will be executed in the AMX instance provided in the execution of the expression.
 
+Attempting to obtain the value of the function results in an error.
+
 #### `expr_public`
 ```pawn
 native Expression:expr_public(const function[]);
 ```
 Creates a new expression corresponding to a public function. The function will be executed in the AMX instance provided in the execution of the expression.
+
+Attempting to obtain the value of the function results in an error.
 
 #### `expr_pubvar`
 ```pawn
@@ -298,19 +312,25 @@ Creates a new cast expression. The value of the result will be identical to `exp
 ```pawn
 native Expression:expr_tagof(Expression:expr);
 ```
-Creates a new `tagof` expression. The result of the expression is a single cell corresponding to the tag id of the operand. The inner expression may not be called if the tag can be determined from its type.
+Creates a new `tagof` expression. The result of the expression is a single cell corresponding to the tag id of the operand.
+
+The tag can be obtained without actually executing the expression if the structure of the expression provides enough information to accurately deduce it. The resulting value should be equal to the actual tag of the value produced if the expression executes with no errors and returns a value. For example, `expr_cast` always provides the correct tag.
 
 #### `expr_sizeof`
 ```pawn
 native Expression:expr_sizeof(Expression:expr, Expression:...);
 ```
-Creates a new `sizeof` expression from a list of indices. The result of the expression is a single cell corresponding to the size of the operand. The inner expression may not be called if the size can be determined from its type.
+Creates a new `sizeof` expression from a list of indices. The result of the expression is a single cell corresponding to the size of the operand.
+
+The size can be obtained without actually executing the expression if the structure of the expression provides enough information to accurately deduce it. The resulting value should be equal to the actual size of the value produced if the expression executes with no errors and returns a value. For example, `expr_arr` can provide its size when the number of values the array is constructed from is known beforehand.
 
 #### `expr_rankof`
 ```pawn
 native Expression:expr_rankof(Expression:expr);
 ```
-Creates a new `rankof` expression. The result of the expression is a single cell corresponding to the rank (number of dimensions) of the operand. The inner expression may not be called if the rank can be determined from its type.
+Creates a new `rankof` expression. The result of the expression is a single cell corresponding to the rank (number of dimensions) of the operand.
+
+The rank can be obtained without actually executing the expression if the structure of the expression provides enough information to accurately deduce it. The resulting value should be equal to the actual rank of the value produced if the expression executes with no errors and returns a value. For example, `expr_arr` always returns 1 because multidimensional arrays are not supported.
 
 #### `expr_addressof`
 ```pawn
