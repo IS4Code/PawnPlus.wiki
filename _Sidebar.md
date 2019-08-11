@@ -23,3 +23,4 @@
   * [Natives](Natives)
   * [Definitions and constants](Definitions-and-constants)
 * [Examples](Examples)
+* [Known incompatibilities](Known-incompatibilities)
