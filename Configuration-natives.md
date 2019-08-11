@@ -29,6 +29,24 @@ native pp_max_recursion(level);
 ```
 Changes the maximum allowed number of nested calls to `amx_Exec`, i.e. the maximum size of recursion of entering the script. By default, it is unlimited. Setting this to a sufficient number can prevent crashes cause by unrestricted recursion. This limit is global.
 
+#### `pp_public_min_index`
+```pawn
+native pp_public_min_index(index);
+```
+One of the ways of dealing with the [SAMPGDK incompatibility](Known-incompatibilities#all-public-functions-are-reported-as-defined). When `amx_FindPublic` returns a negative index, it is compared with `index` and if it is less, a failure is reported. Thus calling the function with `index` being 0 makes *PawnPlus* ignore all public functions defined by SAMPGDK. Value of -1 resets the behaviour. The function returns the original value.
+
+#### `pp_use_funcidx`
+```pawn
+native bool:pp_use_funcidx(bool:use);
+```
+The other (and more compatible, albeit a bit slower) way of dealing with the [SAMPGDK incompatibility](Known-incompatibilities#all-public-functions-are-reported-as-defined). Internal calls to `amx_FindPublic` are instead handled as calls to `funcidx` and use whatever index it reports. Even with SAMPGDK, `funcidx` correctly returns -1 for undefined callbacks and therefore can be safely used.
+
+#### `pp_tick`
+```pawn
+native pp_tick();
+```
+Simulates a server tick. Tasks that wait a specific number of server ticks will get advanced, and running threads will be synchronized.
+
 #### `pp_num_*`
 ```pawn
 native pp_num_tasks();
@@ -37,13 +55,17 @@ native pp_num_global_strings();
 native pp_num_local_variants();
 native pp_num_global_variants();
 native pp_num_lists();
+native pp_num_linked_lists();
 native pp_num_maps();
+native pp_num_pools();
 native pp_num_guards();
+native pp_num_amx_guards();
 native pp_num_local_iters();
 native pp_num_global_iters();
 native pp_num_local_handles();
 native pp_num_global_handles();
-native pp_num_natives();
+native pp_num_local_expressions();
+native pp_num_global_expressions();
 native pp_num_hooked_natives();
 ```
 
@@ -101,3 +123,21 @@ native pp_locale_name(locale[], size=sizeof(locale));
 native String:pp_locale_name_s();
 ```
 Returns the number of the current global name, if available.
+
+#### `pp_format_env_push`
+```pawn
+native pp_format_env_push(Map:env);
+```
+Pushes a new environment map to be used by the expression parser in `str_format`. The environment replaces the original one until `pp_format_env_pop` is called. The lifetime of `env` is not prolonged in any way.
+
+#### `pp_format_env_pop`
+```pawn
+native pp_format_env_pop();
+```
+Pops the environment map pushed by `pp_format_env_push`.
+
+#### `pp_stackspace`
+```pawn
+native pp_stackspace();
+```
+Returns the estimated size of the native stack (not of AMX).
