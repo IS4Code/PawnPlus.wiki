@@ -47,6 +47,8 @@ Sets the result of a task. This sequentially resumes all paused code that waits 
 ```pawn
 native task_get_result(Task:task, offset=0);
 native task_get_result_arr(Task:task, AnyTag:result[], size=sizeof(result));
+native task_get_result_str(Task:task, result[], size=sizeof(result)) = task_get_result_arr;
+native String:task_get_result_str_s(Task:task);
 native Variant:task_get_result_var(Task:task);
 native bool:task_get_result_safe(Task:task, &AnyTag:result, offset=0, TagTag:tag_id=tagof(result));
 native task_get_result_arr_safe(Task:task, AnyTag:result[], size=sizeof(result), TagTag:tag_id=tagof(result));
@@ -152,6 +154,8 @@ Performs a non-blocking waiting for the completion of the specified task. When t
 #### `task_await`
 ```pawn
 stock task_await(Task:task)
+stock task_await_arr(Task:task, AnyTag:result[], size=sizeof(result))
+stock Variant:task_await_var(Task:task)
 ```
 Calls `task_wait(task)`, and returns the result of the task after it is completed, or raises an AMX error if the task has faulted. Aliased as `await` if `PP_NO_ALIASES` is not defined.
 
@@ -163,6 +167,18 @@ Sets the result of the immediate containing public function after the execution 
 
 If the current context is bound to a task (via `task_bind`), the task is set to completed.
 
+#### `task_set_yielded`
+```pawn
+native task_set_yielded(AnyTag:value);
+```
+Like `task_yield`, but doesn't touch the bound task (if one is present).
+
+#### `task_get_yielded`
+```pawn
+native task_get_yielded();
+```
+Returns the value set by `task_yield` or `task_set_yielded`.
+
 #### `task_bind`
 ```pawn
 native bool:task_bind(Task:task, const function[], const format[], AnyTag:...);
@@ -172,6 +188,12 @@ Calls the specified public function (with the passed arguments) and binds it to 
 Note that by default, tasks are collected right after they are set to completed (see `task_set_result`). This means that if the inner function ends without pausing the execution (`task_bind` returns after that in this case), the task will be immediately set to completed but likely without any continuations, so the result will be discarded when the task gets deleted.
 
 The best way to get around this is to call `task_keep` and `task_delete` to manually control the lifetime of the task.
+
+#### `task_bound`
+```pawn
+native Task:task_bound();
+```
+Returns the task bound to this context, or `INVALID_TASK` if none exists.
 
 #### `task_config`
 ```pawn
@@ -196,3 +218,9 @@ Registers a public function identified by `handler` to be called when the task i
 native task_detach();
 ```
 "Detaches" the current stack frame from the caller frame, creating a new context that is immediately executed. Calling asynchronous functions after this function (in the same function) does not block the caller functions. If the current functions exits normally, its return value is passed to the caller. If the current function exits asynchronously, the value provided to `task_yield` is used.
+
+#### `task_detach_bound`
+```pawn
+native task_detach_bound(Task:task);
+```
+Like `task_detach`, but makes the new context bound to `task`, as if it had been created with `task_bind`.
