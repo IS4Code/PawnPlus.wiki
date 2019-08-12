@@ -54,6 +54,18 @@ native list_size(List:list);
 ```
 Returns the number of elements in the list.
 
+#### `list_capacity`
+```pawn
+native list_capacity(List:list);
+```
+Returns the number of new elements that can fit in a list before iterators pointing inside the list are invalidated.
+
+#### `list_reserve`
+```pawn
+native list_reserve(List:list, capacity);
+```
+Increases the size of the internal list buffer to be able to hold `capacity` total elements. If the new capacity is larger than the original one, this causes all iterators to be invalidated.
+
 #### `list_add`
 ```pawn
 native list_add(List:list, AnyTag:value, index=-1, TagTag:tag_id=tagof(value));
@@ -94,6 +106,30 @@ Removes an element from the list at a specific index. The following values are m
 native list_remove_deep(List:list, index);
 ```
 Removes an element from the list at a specific index, and frees all resources held by the element. The following values are moved to fill the gap.
+
+#### `list_remove_range`
+```pawn
+native list_remove_range(List:list, begin, end);
+```
+Removes a specific range of elements from the list.
+
+#### `list_remove_range_deep`
+```pawn
+native list_remove_range_deep(List:list, begin, end);
+```
+Removes a specific range of elements from the list, and frees all resources held by them.
+
+#### `list_remove_if`
+```pawn
+native list_remove_if(List:list, Expression:pred);
+```
+Removes all elements that satisfy `pred`.
+
+#### `list_remove_if_deep`
+```pawn
+native list_remove_if_deep(List:list, Expression:pred);
+```
+Removes all elements that satisfy `pred`, and frees all resources held by them.
 
 #### `list_get`
 ```pawn
@@ -151,6 +187,33 @@ native list_find_last_str(List:list, const value[], index=-1);
 native list_find_last_var(List:list, ConstVariantTag:value, index=-1);
 ```
 Finds the last element equal to `value` in the list and returns its index. The searching starts at `index`, which can also be negative, denoting a position from the end. Returns -1 if the element was not found.
+
+#### `list_find_if`
+```pawn
+native list_find_if(List:list, Expression:pred, index=0);
+```
+Finds the first element that satisfies `pred`, starting at `index`, and returns its index, or -1 if no such element is present in the list.
+
+#### `list_find_last_if`
+```pawn
+native list_find_last_if(List:list, Expression:pred, index=-1);
+```
+Finds the last element that satisfies `pred`, starting at `index`, and returns its index, or -1 if no such element is present in the list.
+
+#### `list_count`
+```pawn
+native list_count(List:list, AnyTag:value, TagTag:tag_id=tagof(value));
+native list_count_arr(List:list, const AnyTag:value[], size=sizeof(value), TagTag:tag_id=tagof(value));
+native list_count_str(List:list, const value[]);
+native list_count_var(List:list, ConstVariantTag:value);
+```
+Counts the number of occurences of a specific element.
+
+### `list_count_if`
+```pawn
+native list_count_if(List:list, Expression:pred);
+```
+Counts the number of elements in the list that satisfy `pred`.
 
 #### `list_sort`
 ```pawn
