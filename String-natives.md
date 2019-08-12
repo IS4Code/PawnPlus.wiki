@@ -81,6 +81,12 @@ native String:str_val_arr(AnyTag:value[], size=sizeof(value), TagTag:tag_id=tago
 ```
 Converts an array to a string. The tag of the array determines its format.
 
+#### `str_val_var`
+```pawn
+native String:str_val_var(ConstVariantTag:value);
+```
+Converts a variant instance to its string representation.
+
 ### Properties
 
 #### `str_len`
@@ -289,6 +295,13 @@ native String:str_replace_func_s(ConstStringTag:str, ConstStringTag:pattern, con
 ```
 Calls `function` for each matched occurence of `pattern` in the string. The public function shall receive the contents of all groups in the match as sequential arguments in the form of `group[], group_length` for all groups, matched or unmatched (`group_length` will be 0 then). Moreover, the function is expected to return a `String`-tagged value containing the replacement. More in [regular expressions](Regular-expressions).
 
+#### str_replace_expr``
+```pawn
+native String:str_replace_expr(ConstStringTag:str, const pattern[], Expression:expr, &pos=0, regex_options:options=regex_default);
+native String:str_replace_expr_s(ConstStringTag:str, ConstStringTag:pattern, Expression:expr, &pos=0, regex_options:options=regex_default);
+```
+Executes `expr` for each matched occurence of `pattern` in the string. The expression's arguments will be bound to strings corresponding to all groups of the match, matched or unmatched. Moreover, the function is expected to return a `String`-tagged value containing the replacement. More in [regular expressions](Regular-expressions).
+
 #### `str_set_replace`
 ```pawn
 native String:str_set_replace(StringTag:target, ConstStringTag:str, const pattern[], const replacement[], &pos=0, regex_options:options=regex_default);
@@ -309,3 +322,10 @@ native String:str_set_replace_func(StringTag:target, ConstStringTag:str, const p
 native String:str_set_replace_func_s(StringTag:target, ConstStringTag:str, ConstStringTag:pattern, const function[], &pos=0, regex_options:options=regex_default, const additional_format[]="", AnyTag:...);
 ```
 Like [`str_replace_func`](#str_replace_func), but modifies the contents of `target` instead of creating a new string.
+
+#### `str_set_replace_expr`
+```pawn
+native String:str_set_replace_expr(StringTag:target, ConstStringTag:str, const pattern[], Expression:expr, &pos=0, regex_options:options=regex_default);
+native String:str_set_replace_expr_s(StringTag:target, ConstStringTag:str, ConstStringTag:pattern, Expression:expr, &pos=0, regex_options:options=regex_default);
+```
+Like [`str_replace_expr`](#str_replace_expr), but modifies the contents of `target` instead of creating a new string.
