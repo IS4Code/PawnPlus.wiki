@@ -104,6 +104,12 @@ native Expression:expr_false();
 ```
 Creates a new boolean expression that always resolves to `false`.
 
+#### `expr_handle`
+```pawn
+native Expression:expr_handle(HandleTag:handle);
+```
+Creates a new expression whose value is equal to that of `handle`, but the handle is referenced inside the expression and its lifetime is prolonged for the duration of the expression.
+
 #### `expr_arr`
 ```pawn
 native Expression:expr_arr(Expression:...);
@@ -234,7 +240,7 @@ Creates a new dequote expression which, upon execution, accepts an `Expression:`
 ```pawn
 native Expression:expr_extract(Expression:expr);
 ```
-Creates a new expression that obtains the value stored in a `Variant:` or `String:` reference.
+Creates a new expression that obtains the value stored in a `Variant:`, `Handle:`, or `String:` reference.
 
 #### `expr_variant`
 ```pawn
