@@ -150,7 +150,7 @@ Counts the number of occurences of a specific element.
 ```pawn
 native linked_list_count_if(LinkedList:linked_list, Expression:pred);
 ```
-Counts the number of elements in the list that satisfy `pred`.
+Counts the number of elements in the linked list that satisfy `pred`.
 
 #### `linked_list_tagof`
 ```pawn
