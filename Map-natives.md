@@ -57,7 +57,7 @@ native map_set_ordered(Map:map, bool:ordered);
 ```
 Changes the internal structure of the map. An ordered map uses a binary search tree to find the elements, whereas an unordered map is a hash table.
 
-#### ``
+#### `map_is_ordered`
 ```pawn
 native bool:map_is_ordered(Map:map);
 ```
@@ -70,6 +70,18 @@ Returns true if the map is ordered, or false if the map is unordered.
 native map_size(Map:map);
 ```
 Returns the number of records in a map.
+
+#### `map_capacity`
+```pawn
+native map_capacity(Map:map);
+```
+Returns the number of new records that can be added to the map before all iterators that point inside are invalidated. This value is not usable for ordered map.
+
+#### `map_reserve`
+```pawn
+native map_reserve(Map:map, capacity);
+```
+Resizes the internal buffer to hold `capacity` records. If the new capacity is larger than the old one, all iterators that point inside the map are invalidated.
 
 #### `map_add`
 ```pawn
@@ -119,6 +131,13 @@ native bool:map_str_remove_deep(Map:map, const key[]);
 native bool:map_var_remove_deep(Map:map, ConstVariantTag:key);
 ```
 Removes a record from a map, specified by its key. Returns true if the record was removed, false otherwise.
+
+#### `map_remove_if`
+```pawn
+native map_remove_if(Map:map, Expression:pred);
+native map_remove_if_deep(Map:map, Expression:pred);
+```
+Removes all records in the map that satisfy `pred`.
 
 #### `map_has_key`
 ```pawn
@@ -222,6 +241,21 @@ native bool:map_value_at_safe(Map:map, index, &AnyTag:value, offset=0, TagTag:va
 native map_arr_value_at_safe(Map:map, index, AnyTag:value[], value_size=sizeof(value), TagTag:key_tag_id=tagof(value));
 ```
 Returns the value located at a specific numerical index in a map.
+
+#### `map_count`
+```pawn
+native map_count(Map:map, AnyTag:value, TagTag:tag_id=tagof(value));
+native map_count_arr(Map:map, const AnyTag:value[], size=sizeof(value), TagTag:tag_id=tagof(value));
+native map_count_str(Map:map, const value[]);
+native map_count_var(Map:map, ConstVariantTag:value);
+```
+Counts the number of values in the map.
+
+#### `map_count_if`
+```pawn
+native map_count_if(Map:map, Expression:pred);
+```
+Counts the number of records in the map that satisfy `pred`.
 
 #### `map_tagof`
 ```pawn
