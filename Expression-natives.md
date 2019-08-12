@@ -40,8 +40,8 @@ Returns a string representation of the type of the expression. The result is not
 ### Construction
 #### `expr_parse`
 ```pawn
-native Expression:expr_parse(const string[]);
-native Expression:expr_parse_s(ConstString:string);
+native Expression:expr_parse(const string[], parser_options:options=parser_all);
+native Expression:expr_parse_s(ConstString:string, parser_options:options=parser_all);
 ```
 Constructs a new expression from its string representation. More information about the parser [here](Expressions#parser).
 
