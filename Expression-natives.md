@@ -372,3 +372,9 @@ native expr_set_str(Expression:expr, const value[]);
 native expr_set_var(Expression:expr, ConstVariantTag:value);
 ```
 Executes the expression, and if the result corresponds to a storage location, sets its value. An error may be raised if the expression is semantically incorrect.
+
+#### `expr_func`
+```pawn
+stock Expression:expr_func({F@_@, F@_@i, F@_@ii, F@_@iii, F@_@iiii, F@_@iiiii, F@_@iiiiii, F@_@iiiiiii, F@_@iiiiiiii, F@_@iiiiiiiii}:func, tag_id=tagof(func))
+```
+If y_functional is included, creates a new expression that corresponds to the inline function/lambda `func`. When the expression is called, `func` is invoked.
