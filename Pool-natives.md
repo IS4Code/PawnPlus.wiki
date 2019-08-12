@@ -137,6 +137,36 @@ native pool_reserve(Pool:pool, capacity);
 ```
 Increases the capacity of the pool.
 
+#### `pool_find`
+```pawn
+native pool_find(Pool:pool, AnyTag:value, TagTag:tag_id=tagof(value));
+native pool_find_arr(Pool:pool, const AnyTag:value[], size=sizeof(value), TagTag:tag_id=tagof(value));
+native pool_find_str(Pool:pool, const value[]);
+native pool_find_var(Pool:pool, ConstVariantTag:value);
+```
+Finds the first element equal to `value` in the pool and returns its index. Returns -1 if the element was not found.
+
+#### `pool_find_if`
+```pawn
+native pool_find_if(Pool:pool, Expression:pred);
+```
+Finds the first element that satisfies `pred`, and returns its index, or -1 if no such element is present in the pool.
+
+#### `pool_count`
+```pawn
+native pool_count(Pool:pool, AnyTag:value, TagTag:tag_id=tagof(value));
+native pool_count_arr(Pool:pool, const AnyTag:value[], size=sizeof(value), TagTag:tag_id=tagof(value));
+native pool_count_str(Pool:pool, const value[]);
+native pool_count_var(Pool:pool, ConstVariantTag:value);
+```
+Counts the number of occurences of a specific element.
+
+### `pool_count_if`
+```pawn
+native pool_count_if(Pool:pool, Expression:pred);
+```
+Counts the number of elements in the pool that satisfy `pred`.
+
 #### `pool_tagof`
 ```pawn
 native pool_tagof(Pool:pool, index);
