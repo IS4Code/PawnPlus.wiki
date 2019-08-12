@@ -95,6 +95,18 @@ native linked_list_remove_deep(LinkedList:linked_list, index);
 ```
 Removes an element from the linked list at a specific index, and frees all resources held by the element. The following values are moved to fill the gap.
 
+#### `linked_list_remove_if`
+```pawn
+native linked_list_remove_if(LinkedList:linked_list, Expression:pred);
+```
+Removes all elements that satisfy `pred`.
+
+#### `linked_list_remove_if_deep`
+```pawn
+native linked_list_remove_if_deep(LinkedList:linked_list, Expression:pred);
+```
+Removes all elements that satisfy `pred`, and frees all resources held by them.
+
 #### `linked_list_get`
 ```pawn
 native linked_list_get(LinkedList:linked_list, index, offset=0);
@@ -124,6 +136,21 @@ native linked_list_set_cell(LinkedList:linked_list, index, offset, AnyTag:value)
 native bool:linked_list_set_cell_safe(LinkedList:linked_list, index, offset, AnyTag:value, TagTag:tag_id=tagof(value));
 ```
 Sets the value of a single cell in an array stored in the linked list. The `safe` version checks if the tags are compatible.
+
+#### `linked_list_count`
+```pawn
+native linked_list_count(LinkedList:linked_list, AnyTag:value, TagTag:tag_id=tagof(value));
+native linked_list_count_arr(LinkedList:linked_list, const AnyTag:value[], size=sizeof(value), TagTag:tag_id=tagof(value));
+native linked_list_count_str(LinkedList:linked_list, const value[]);
+native linked_list_count_var(LinkedList:linked_list, ConstVariantTag:value);
+```
+Counts the number of occurences of a specific element.
+
+### `linked_list_count_if`
+```pawn
+native linked_list_count_if(LinkedList:linked_list, Expression:pred);
+```
+Counts the number of elements in the list that satisfy `pred`.
 
 #### `linked_list_tagof`
 ```pawn
