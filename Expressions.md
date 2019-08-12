@@ -78,6 +78,7 @@ For easier debugging and representing more complex expressions in a more readabl
 * Single cells can be used for reference arguments, but they must be wrapped in `addressof`.
 * Unary operators `*`, `&`, `@` corresponding to [`expr_extract`](Expression-natives#expr_extract), [`expr_variant`](Expression-natives#expr_variant), and [`expr_string`](Expression-natives#expr_string).
 * Unary operator `+` corresponds to [`expr_nested`](Expression-natives#expr_nested).
+* Binary operator `..` corresponds to [`expr_range`](Expression-natives#expr_range).
 * There is no `>>>` operator, and the bit operators only work on objects with a weak tag.
 * All combinations of syntax allowed by the grammar are syntactically valid; only at execution it is decided whether they are allowed.
 * Operations may be performed on expressions instead of on values when executed in some cases, i.e. calling a conditional (`?:`) expression calls the expression that is chosen when the condition is evaluated.
@@ -122,6 +123,8 @@ The parser can be configured to disallow specific pieces of syntax. These are th
 |`parser_allow_intrinsics`|Accessing intrinsic functions.|`concat("a", "b")`|
 |`parser_allow_strings`|Producing strings or characters.|`"str"`|
 |`parser_all`|The whole syntax is allowed.||
+
+The parser flags are also passed to invoked intrinsic functions, i.e. calling `eval` on a string will parse it with the same set of flags as specified for the parser of the original string expression.
 
 ### Lifetime and garbage collection
 Expressions are garbage-collected like strings, variants, and iterators, since most of the references are used as temporary arguments to other expression constructors. In case an expression should remain existing for a longer time, `expr_acquire` and `expr_release` should be used. See [this](Garbage-collection-and-resource-management) for more information about garbage collection.
