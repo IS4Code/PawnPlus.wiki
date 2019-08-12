@@ -42,7 +42,7 @@ assert(_:str1 == _:str3); // by-reference equality (identity)
 assert(str3 == @("He"));
 ```
 
-For convenience, there are three operators defined on dynamic strings: `+` (concatenation, routed to `str_cat`), `==` (by-value equality, routed to `str_eq`), and `%`. Using other operators on strings is strictly prohibited since it's most likely a mistake.
+For convenience, there are three operators defined on dynamic strings: `+` (concatenation, routed to `str_cat`), `==` (by-value equality, routed to `str_eq`), and `%` (concatenation, more details below). Using other operators on strings is strictly prohibited since it's most likely a mistake.
 
 Because the Pawn compiler does some reordering to the arguments of `+` if they are not all the same tag, `%` has to be used if this happens. Integers and floats can be also implicitly converted to strings automatically if they are used in a string position, but this behaviour must be enabled by defining `PP_SYNTAX_STRING_OP`.
 
@@ -203,6 +203,6 @@ public OnFilterScriptInit()
 [Variants](Variants) are more suited for storing standard (tagged) arrays, and [lists](Lists) and [maps](Maps) are better for complex objects.
 
 ### Packed strings
-Strings in Pawn can be stored as packed or as unpacked. Unpacked strings store every character in a single cell, while packed strings store them more effectively, with 4 characters in a single cell. In order for any function to determine if a string is packed or unpacked, packed characters start at the most significant byte in a cell. Therefore, a dynamic string that starts with a cell that is negative or larger than `0xFFFFFF` will not be recognied correctly when passed to a native function.
+Strings in Pawn can be stored as packed or as unpacked. Unpacked strings store every character in a single cell, while packed strings store them more effectively, with 4 characters in a single cell. In order for any function to determine if a string is packed or unpacked, packed characters start at the most significant byte in a cell. Therefore, a dynamic string (which is always unpacked) that starts with a cell that is negative or larger than `0xFFFFFF` will not be recognized correctly when passed to a native function.
 
 ### [Examples](Examples#strings)
