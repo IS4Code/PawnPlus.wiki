@@ -82,7 +82,7 @@ Returns the maximum number of natives that can be hooked at once. It is 1024 by 
 native pp_entry(name[], size=sizeof(name));
 native String:pp_entry_s();
 ```
-Returns the name of the current entry point, as a dynamic string. An entry point is the public function that was used to enter the code that called this native function. Special values are "#main" if the entry point is the main function of the script, or "#cont" if the script was resumed from a paused state but the context was lost. If the context is not present (e.g. in a threaded block), `STRING_NULL` is returned.
+Returns the name of the current entry point, as a dynamic string. An entry point is the public function that was used to enter the code that called this native function. Special values are "#main" if the entry point is the main function of the script, or "#cont" if the script was resumed from a paused state but the context was lost. If the context is not present (e.g. in a threaded block), an empty string is returned.
 
 #### `pp_collect`
 ```pawn
@@ -122,7 +122,7 @@ The global locale affects functions like `str_to_upper` (category `locale_ctype`
 native pp_locale_name(locale[], size=sizeof(locale));
 native String:pp_locale_name_s();
 ```
-Returns the number of the current global name, if available.
+Returns the name of the current global name, if available.
 
 #### `pp_format_env_push`
 ```pawn
