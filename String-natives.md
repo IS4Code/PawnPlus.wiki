@@ -18,13 +18,13 @@ native String:str_new_static(const str[], str_create_mode:mode=str_preserve, siz
 ```
 This function is intended to be used for "static" strings, i.e. string literals (`"abc"`) or auto-sized const strings (`new const str[] = "abc";`). It uses the size of the array to determine the length of the string. Thanks to this, null characters in the string are correctly included in the new string. This works for packed strings too, but null characters at the end may not be recognized.
 
-By default, this native has an alias `@` (if `PP_NO_ALIASES` is not defined).
+By default, this native has an alias `@` (if `PP_SYNTAX_@` is defined).
 
 #### `str_new_buf`
 ```pawn
 native String:str_new_buf(size);
 ```
-Creates a new string constructed from the null character repeated `size` times. Intended for use as an output buffer.
+Creates a new string constructed from the null character repeated `size - 1` times. Intended for use as an output buffer.
 
 #### `str_addr`
 ```pawn
