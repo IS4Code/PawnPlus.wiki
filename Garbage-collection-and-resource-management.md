@@ -4,7 +4,7 @@ Only strings, variants, iterators, and handles are affected by garbage collectio
 
 ### Garbage collection
 
-If there was infinite memory available, there would be no need for garbage collection. However, to prevent the program from taking more and more memory when it actually only uses limited amount of it, some memory must be reused. Usually, the memory for an object is explicitly freed by the programmer when they are done working with it, but this is a common cause of memory leaks in this environments.
+If there was infinite memory available, there would be no need for garbage collection. However, to prevent the program from taking more and more memory when it actually only uses limited amount of it, some memory must be reused. Usually, the memory for an object is explicitly freed by the programmer when they are done working with it, but this is a common cause of memory leaks in these environments.
 
 The garbage collector is a part of the program that keeps tracks of the memory requested by other code, and automatically frees the memory it deems unused.
 
