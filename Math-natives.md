@@ -16,6 +16,12 @@ native Float:math_random_float(Float:min=0.0, Float:max=1.0);
 ```
 Returns a random floating point number between `min` and `max` (inclusive). The distribution is uniform.
 
+#### `math_random_seed`
+```pawn
+native math_random_seed(seed);
+```
+Configures the internal pseudo-random number generator with a new seed.
+
 #### Rounding functions
 ```pawn
 native math_round(Float:val);
