@@ -221,6 +221,12 @@ native list_sort(List:list, offset=0, size=-1, bool:reverse=false, bool:stable=t
 ```
 Sorts the elements in a list in an ascending order (descending if `reverse` is false). If `stable` is false, equal elements are permitted to be reordered.
 
+#### `list_sort_expr`
+```pawn
+native list_sort_expr(List:list, Expression:expr, bool:reverse=false, bool:stable=true);
+```
+Sorts the elements in a list with a custom ordering expression. The expression is executed for pairs of elements and its boolean result determines whether the first element shall come before the second element (after if `reverse` is true).
+
 #### `list_tagof`
 ```pawn
 native list_tagof(List:list, index);
