@@ -295,7 +295,7 @@ native String:str_replace_func_s(ConstStringTag:str, ConstStringTag:pattern, con
 ```
 Calls `function` for each matched occurence of `pattern` in the string. The public function shall receive the contents of all groups in the match as sequential arguments in the form of `group[], group_length` for all groups, matched or unmatched (`group_length` will be 0 then). Moreover, the function is expected to return a `String`-tagged value containing the replacement. More in [regular expressions](Regular-expressions).
 
-#### str_replace_expr``
+#### `str_replace_expr`
 ```pawn
 native String:str_replace_expr(ConstStringTag:str, const pattern[], Expression:expr, &pos=0, regex_options:options=regex_default);
 native String:str_replace_expr_s(ConstStringTag:str, ConstStringTag:pattern, Expression:expr, &pos=0, regex_options:options=regex_default);
