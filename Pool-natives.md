@@ -2,7 +2,7 @@
 
 #### `pool_new`
 ```pawn
-native Pool:pool_new(capacity=-1);
+native Pool:pool_new(capacity=-1, bool:ordered=false);
 ```
 Creates a new pool, optionally with an initial capacity.
 
