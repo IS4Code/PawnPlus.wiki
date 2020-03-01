@@ -2,7 +2,7 @@
 
 #### `map_new`
 ```pawn
-native Map:map_new();
+native Map:map_new(bool:ordered=false);
 #define map_new_args(%0) map_new_args_packed(_PP@TAGGED_PACK(%0))
 #define map_new_args_str(%0) map_new_args_str_packed(_PP@TAGGED1_PACK(%0))
 #define map_new_args_var(%0) map_new_args_var_packed(_PP@TAGGED1_PACK(%0))
@@ -27,7 +27,7 @@ native map_delete_deep(Map:map);
 ```
 Deletes a map and frees its memory, together with the resources it may contain.
 
-#### `map_clone
+#### `map_clone`
 ```pawn
 native Map:map_clone(Map:map);
 ```
