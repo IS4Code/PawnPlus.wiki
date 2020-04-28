@@ -158,6 +158,6 @@ Like `var_call_op`, but the tag of the variant is removed after the operation.
 
 #### `var_iter`
 ```pawn
-native Iter:var_iter(VariantTag:value);
+native Iter:var_iter(VariantTag:value, count=1);
 ```
-Creates an iterator that points to a variant. The iterator can be used to modify the cells in the variant.
+Creates an iterator that points to a variant. The iterator can be used to modify the cells in the variant. Count can be used to specify the number of copies of the element in the iterator.
