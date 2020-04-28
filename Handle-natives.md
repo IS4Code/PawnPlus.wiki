@@ -83,3 +83,9 @@ Returns the tag of the value inside the handle.
 native handle_sizeof(HandleTag:handle);
 ```
 Returns the size of the value inside the handle.
+
+#### `handle_iter`
+```pawn
+native Iter:handle_iter(HandleTag:handle, count=1);
+```
+Creates an iterator that points to a handle. Count can be used to specify the number of copies of the element in the iterator.
