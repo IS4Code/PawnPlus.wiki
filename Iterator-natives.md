@@ -66,7 +66,13 @@ Returns true if the iterator points to an existing collection.
 ```pawn
 native bool:iter_inside(IterTag:iter);
 ```
-Returns true if the iterator points to a valid element in a collection.
+Returns true if the iterator points to a valid location in a collection.
+
+#### `iter_empty`
+```pawn
+native bool:iter_empty(IterTag:iter);
+```
+Returns true if the iterator doesn't point to an existing element in the collection, i.e. when `iter_linked` or `iter_inside` are false, or if the iterator points to an unoccupied location in the collection after `iter_erase` was used.
 
 #### `iter_type`
 ```pawn
@@ -91,15 +97,15 @@ Clones the iterator. The clone will point to the same element in the same collec
 
 #### `iter_erase`
 ```pawn
-native Iter:iter_erase(IterTag:iter);
+native Iter:iter_erase(IterTag:iter, bool:stay=false);
 ```
-Removes the element the iterator points to from the collection. The iterator will point to the element following the removed one. Raises an error on failure.
+Removes the element the iterator points to from the collection. The iterator will point to the element following the removed one, unless `stay` is set to true, in which case the iterator will occupy the "hole" left after the removed element, until moved via `iter_move_next`. Raises an error on failure.
 
 #### `iter_erase_deep`
 ```pawn
-native Iter:iter_erase_deep(IterTag:iter);
+native Iter:iter_erase_deep(IterTag:iter, bool:stay=false);
 ```
-Removes the element the iterator points to from the collection and frees the resources owned by the element. The iterator will point to the element following the removed one. Raises an error on failure.
+Removes the element the iterator points to from the collection and frees the resources owned by the element. The iterator will point to the element following the removed one, unless `stay` is set to true, in which case the iterator will occupy the "hole" left after the removed element, until moved via `iter_move_next`. Raises an error on failure.
 
 #### `iter_reset`
 ```pawn
