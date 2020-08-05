@@ -179,7 +179,7 @@ native list_find_var(List:list, ConstVariantTag:value, index=0);
 ```
 Finds the first element equal to `value` in the list and returns its index. The searching starts at `index`, which can also be negative, denoting a position from the end. Returns -1 if the element was not found.
 
-### `list_find_last`
+#### `list_find_last`
 ```pawn
 native list_find_last(List:list, AnyTag:value, index=-1, TagTag:tag_id=tagof(value));
 native list_find_last_arr(List:list, const AnyTag:value[], index=-1, size=sizeof(value), TagTag:tag_id=tagof(value));
@@ -209,7 +209,7 @@ native list_count_var(List:list, ConstVariantTag:value);
 ```
 Counts the number of occurences of a specific element.
 
-### `list_count_if`
+#### `list_count_if`
 ```pawn
 native list_count_if(List:list, Expression:pred);
 ```
