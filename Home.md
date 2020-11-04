@@ -21,6 +21,7 @@ Here you can find the help for this plugin. The tutorials assume that `PP_SYNTAX
   * [Garbage collection and resource management](Garbage-collection-and-resource-management)
   * [String formatting](String-formatting)
   * [Regular expressions](Regular-expressions)
+  * [Initializers and finalizers](Initializers-and-finalizers)
 * Reference
   * [Natives](Natives)
   * [Definitions and constants](Definitions-and-constants)
