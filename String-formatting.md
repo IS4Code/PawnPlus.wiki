@@ -28,16 +28,18 @@ All places where an integer is expected can also contain these special values:
 
 |Letter|Format|Meaning|Example|
 |-|-|-|-|
-|`d` or `i`|<code>[<i>C</i><i>width</i>]<code>|A signed integer in the decimal base, optionally with a specific *width* padded with *C*.|`{0: 8d}` pads the integer to the total with of 8 characters with spaces.|
+|`i`|<code>[<i>C</i><i>width</i>]<code>|A signed integer in the decimal base, optionally with a specific *width* padded with *C*.|`{0: 8d}` pads the integer to the total with of 8 characters with spaces.|
 |`u`|<code>[<i>C</i><i>width</i>]<code>|An unsigned integer in the decimal base, the rest is like for `i`.||
 |`h` or `x`|<code>[<i>C</i><i>width</i>]<code>|An unsigned integer in the hexadecimal base, the rest is like for `i`.||
 |`o`|<code>[<i>C</i><i>width</i>]<code>|An unsigned integer in the octal base, the rest is like for `i`.||
 |`f`|<code>[.<i>precision</i>]<code>|A floating point number, optionally with a fixed *precision*.|`{0:.3f}` turns `1.0` into `1.000`.|
+|`d`|<code>[<i>C</i><i>width</i>]<code>|Resolves to `i` by default, but could also imply `u` or `f` if the tag is known.||
 |`c`|<code>[<i>count</i>]<code>|A single character, optionally repeated *count* times.|`{0:3c}` produces `AAA` from `'A'`.|
 |`b`|<code>[<i>0</i><i>1</i>[.<i>width</i>]]<code>|A bitset, using the specified *0* character for zeroes and the *1* character for ones. The total width is 32 or *width*, if specified.|`{0:AB.8b}` produces `AAAABBBB` from `7`.|
 |`s`|<code>[<i>C</i><i>width</i>][.<i>size</i>]<code>|An unpacked or packed string, optionally padded with *C* to a specified *width*, but not longer than *size*.|`{0:.144s}`.|
 |`S`|<code>[<i>C</i><i>width</i>][.<i>size</i>]<code>|A valid *PawnPlus* dynamic string; the options are the same as for `s`.||
 |`q` or `e`|<code>[<i>C</i>[<i>chars</i>]]</code>|An escaped unpacked or packed string, with *C* as the escape character (`\` is default), escaping all occurences of characters in *chars* (`\` and `'` by default).|`%0$%%{}e` escapes all occurences of `%`, `{`, or `}`.|
 |`Q` or `E`|<code>[<i>C</i>[<i>chars</i>]]</code>|An escaped *PawnPlus* dynamic string; the options are the same as for `q` or `e`.||
+|`v`||An unknown value.|
 |`V`|<code>*options*</code>|A valid *PawnPlus* variant. If the variant denotes a value that can be represented by a format selector, the selector is used instead of `V` together with *options*.|`{0:.3V}` for `var_new(1.00)` acts like `{0:.3f}` for `1.00`.|
 |`P`|<code>*options*</code>|The result of `pawn_arg_pack`. Works like `V`.||
