@@ -39,6 +39,7 @@ If `keep` is true, extends the lifetime of a task beyond its completion. Such a 
 native task_set_result(Task:task, AnyTag:result, TagTag:tag_id=tagof(result));
 native task_set_result_arr(Task:task, const AnyTag:result[], size=sizeof(result), TagTag:tag_id=tagof(result));
 native task_set_result_str(Task:task, const result[]);
+native task_set_result_str_s(Task:task, ConstStringTag:result);
 native task_set_result_var(Task:task, ConstVariantTag:result);
 ```
 Sets the result of a task. This sequentially resumes all paused code that waits for the task. If `task_keep` has not been use to extend the lifetime of the task, the task will be deleted at the end of the call, if it has not been reset (via `task_reset`).
@@ -60,6 +61,7 @@ Returns the result of a task as an untagged value. If the task ended with an err
 native task_set_result_ms(Task:task, AnyTag:result, interval, TagTag:tag_id=tagof(result));
 native task_set_result_ms_arr(Task:task, const AnyTag:result[], interval, size=sizeof(result), TagTag:tag_id=tagof(result));
 native task_set_result_ms_str(Task:task, const result[], interval);
+native task_set_result_ms_str_s(Task:task, ConstStringTag:result, interval);
 native task_set_result_ms_var(Task:task, interval);
 ```
 Sets the result of a task after a specified number of milliseconds.
@@ -69,6 +71,7 @@ Sets the result of a task after a specified number of milliseconds.
 native task_set_result_ticks(Task:task, AnyTag:result, ticks, TagTag:tag_id=tagof(result));
 native task_set_result_ticks_arr(Task:tasks, const AnyTag:result[], tick, size=sizeof(result), TagTag:tag_id=tagof(result));
 native task_set_result_ticks_str(Task:task, const result[], ticks);
+native task_set_result_ticks_str_s(Task:task, ConstStringTag:result, interval);
 native task_set_result_ticks_var(Task:task, ConstVariantTag:result, ticks);
 ```
 Sets the result of a task after a specified number of server ticks.
