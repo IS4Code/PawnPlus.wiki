@@ -191,12 +191,13 @@ Returns the value of the element this iterator points to. This function works bo
 
 #### `iter_set`
 ```pawn
-native bool:iter_set(IterTag:iter, AnyTag:value, TagTag:tag_id=tagof(value));
-native bool:iter_set_arr(IterTag:iter, const AnyTag:value[], size=sizeof(value), TagTag:tag_id=tagof(value));
-native bool:iter_set_arr_2d(IterTag:iter, const AnyTag:value[][], size=sizeof(value), size2=sizeof(value[]), TagTag:tag_id=tagof(value));
-native bool:iter_set_arr_3d(IterTag:iter, const AnyTag:value[][][], size=sizeof(value), size2=sizeof(value[]), size3=sizeof(value[][]), TagTag:tag_id=tagof(value));
-native bool:iter_set_str(IterTag:iter, const value[]);
-native bool:iter_set_var(IterTag:iter, ConstVariantTag:value);
+native iter_set(IterTag:iter, AnyTag:value, TagTag:tag_id=tagof(value));
+native iter_set_arr(IterTag:iter, const AnyTag:value[], size=sizeof(value), TagTag:tag_id=tagof(value));
+native iter_set_arr_2d(IterTag:iter, const AnyTag:value[][], size=sizeof(value), size2=sizeof(value[]), TagTag:tag_id=tagof(value));
+native iter_set_arr_3d(IterTag:iter, const AnyTag:value[][][], size=sizeof(value), size2=sizeof(value[]), size3=sizeof(value[][]), TagTag:tag_id=tagof(value));
+native iter_set_str(IterTag:iter, const value[]);
+native iter_set_str_s(IterTag:iter, ConstStringTag:value);
+native iter_set_var(IterTag:iter, ConstVariantTag:value);
 ```
 Sets the value of the element this iterator points to. This function works both for lists and maps (where it accesses the value). `iter_set_value_*` should be used for maps, but it uses the same function.
 
@@ -220,6 +221,7 @@ native Iter:iter_insert_arr(IterTag:iter, const AnyTag:value[], size=sizeof(valu
 native Iter:iter_insert_arr_2d(IterTag:iter, const AnyTag:value[][], size=sizeof(value), size2=sizeof(value[]), TagTag:tag_id=tagof(value));
 native Iter:iter_insert_arr_3d(IterTag:iter, const AnyTag:value[][][], size=sizeof(value), size2=sizeof(value[]), size3=sizeof(value[][]), TagTag:tag_id=tagof(value));
 native Iter:iter_insert_str(IterTag:iter, const value[]);
+native Iter:iter_insert_str_s(IterTag:iter, ConstStringTag:value);
 native Iter:iter_insert_var(IterTag:iter, ConstVariantTag:value);
 ```
 Inserts a new element into the collection in the place of the one the iterator points to. The old element is moved to the next position. Raises an error on failure.
