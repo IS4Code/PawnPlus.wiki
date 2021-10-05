@@ -88,6 +88,7 @@ Sets the target of a weakly linked expression. This is a potentially dangerous o
 native Expression:expr_const(AnyTag:value, TagTag:tag_id=tagof(value));
 native Expression:expr_const_arr(const AnyTag:value[], size=sizeof(value), TagTag:tag_id=tagof(value));
 native Expression:expr_const_str(const value[]);
+native Expression:expr_const_str_s(ConstString:value);
 native Expression:expr_const_var(VariantTag:value);
 ```
 Creates a new constant expression whose value never changes.
@@ -369,6 +370,7 @@ Executes the expression and returns its value. An error may be raised if the exp
 native expr_set(Expression:expr, AnyTag:value, TagTag:tag_id=tagof(value));
 native expr_set_arr(Expression:expr, const AnyTag:value[], size=sizeof(value), TagTag:tag_id=tagof(value));
 native expr_set_str(Expression:expr, const value[]);
+native expr_set_str_s(Expression:expr, ConstString:value);
 native expr_set_var(Expression:expr, ConstVariantTag:value);
 ```
 Executes the expression, and if the result corresponds to a storage location, sets its value. An error may be raised if the expression is semantically incorrect.
