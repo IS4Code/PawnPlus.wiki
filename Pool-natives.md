@@ -73,6 +73,7 @@ Returns the capacity of the pool, i.e. the number of elements that can be added 
 native pool_add(Pool:pool, AnyTag:value, TagTag:tag_id=tagof(value));
 native pool_add_arr(Pool:pool, const AnyTag:value[], size=sizeof(value), TagTag:tag_id=tagof(value));
 native pool_add_str(Pool:pool, const value[]);
+native pool_add_str_s(Pool:pool, ConstStringTag:value);
 native pool_add_var(Pool:pool, ConstVariantTag:value);
 ```
 Adds a new elements to a pool, constructed either from a single value, an array, a string, or a variant. Returns the index of the element.
@@ -114,6 +115,7 @@ Returns the value of an element in a pool at a specific index. The `safe` versio
 native pool_set(Pool:pool, index, AnyTag:value, TagTag:tag_id=tagof(value));
 native pool_set_arr(Pool:pool, index, const AnyTag:value[], size=sizeof(value), TagTag:tag_id=tagof(value));
 native pool_set_str(Pool:pool, index, const value[]);
+native pool_set_str_s(Pool:pool, index, ConstStringTag:value);
 native pool_set_var(Pool:pool, index, ConstVariantTag:value);
 ```
 Replaces a value at a specific position in a pool with a new one. If there is no value at the specific index, the new value is inserted there.
@@ -142,6 +144,7 @@ Increases the capacity of the pool.
 native pool_find(Pool:pool, AnyTag:value, TagTag:tag_id=tagof(value));
 native pool_find_arr(Pool:pool, const AnyTag:value[], size=sizeof(value), TagTag:tag_id=tagof(value));
 native pool_find_str(Pool:pool, const value[]);
+native pool_find_str_s(Pool:pool, ConstStringTag:value);
 native pool_find_var(Pool:pool, ConstVariantTag:value);
 ```
 Finds the first element equal to `value` in the pool and returns its index. Returns -1 if the element was not found.
@@ -157,6 +160,7 @@ Finds the first element that satisfies `pred`, and returns its index, or -1 if n
 native pool_count(Pool:pool, AnyTag:value, TagTag:tag_id=tagof(value));
 native pool_count_arr(Pool:pool, const AnyTag:value[], size=sizeof(value), TagTag:tag_id=tagof(value));
 native pool_count_str(Pool:pool, const value[]);
+native pool_count_str_s(Pool:pool, ConstStringTag:value);
 native pool_count_var(Pool:pool, ConstVariantTag:value);
 ```
 Counts the number of occurences of a specific element.
