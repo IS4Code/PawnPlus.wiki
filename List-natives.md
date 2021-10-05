@@ -71,6 +71,7 @@ Increases the size of the internal list buffer to be able to hold `capacity` tot
 native list_add(List:list, AnyTag:value, index=-1, TagTag:tag_id=tagof(value));
 native list_add_arr(List:list, const AnyTag:value[], index=-1, size=sizeof(value), TagTag:tag_id=tagof(value));
 native list_add_str(List:list, const value[], index=-1);
+native list_add_str_s(List:list, ConstStringTag:value, index=-1);
 native list_add_var(List:list, ConstVariantTag:value, index=-1);
 ```
 Adds new elements to a list, constructed either from a single value, an array, a string, or a variant, or a list thereof. Optionally, `index` can be used to specify the position of the new element in the list. Returns the index of the element.
@@ -150,6 +151,7 @@ Returns the value of an element in a list, at a specific index. The `safe` versi
 native list_set(List:list, index, AnyTag:value, TagTag:tag_id=tagof(value));
 native list_set_arr(List:list, index, const AnyTag:value[], size=sizeof(value), TagTag:tag_id=tagof(value));
 native list_set_str(List:list, index, const value[]);
+native list_set_str_s(List:list, index, ConstStringTag:value);
 native list_set_var(List:list, index, ConstVariantTag:value);
 ```
 Replaces a value at a specific position in a list with a new one.
@@ -166,6 +168,7 @@ Sets the value of a single cell in an array stored in the list. The `safe` versi
 native list_resize(List:list, newsize, AnyTag:padding, TagTag:tag_id=tagof(padding));
 native list_resize_arr(List:list, newsize, const AnyTag:padding[], size=sizeof(padding), TagTag:tag_id=tagof(padding));
 native list_resize_str(List:list, newsize, const padding[]);
+native list_resize_str_s(List:list, newsize, ConstStringTag:padding);
 native list_resize_var(List:list, newsize, ConstVariantTag:padding);
 ```
 Changes the number of elements in a list to `newsize`, initilizing the empty slots with `padding`.
@@ -175,6 +178,7 @@ Changes the number of elements in a list to `newsize`, initilizing the empty slo
 native list_find(List:list, AnyTag:value, index=0, TagTag:tag_id=tagof(value));
 native list_find_arr(List:list, const AnyTag:value[], index=0, size=sizeof(value), TagTag:tag_id=tagof(value));
 native list_find_str(List:list, const value[], index=0);
+native list_find_str_s(List:list, ConstStringTag:value, index=0);
 native list_find_var(List:list, ConstVariantTag:value, index=0);
 ```
 Finds the first element equal to `value` in the list and returns its index. The searching starts at `index`, which can also be negative, denoting a position from the end. Returns -1 if the element was not found.
@@ -184,6 +188,7 @@ Finds the first element equal to `value` in the list and returns its index. The 
 native list_find_last(List:list, AnyTag:value, index=-1, TagTag:tag_id=tagof(value));
 native list_find_last_arr(List:list, const AnyTag:value[], index=-1, size=sizeof(value), TagTag:tag_id=tagof(value));
 native list_find_last_str(List:list, const value[], index=-1);
+native list_find_last_str_s(List:list, ConstStringTag:value, index=0);
 native list_find_last_var(List:list, ConstVariantTag:value, index=-1);
 ```
 Finds the last element equal to `value` in the list and returns its index. The searching starts at `index`, which can also be negative, denoting a position from the end. Returns -1 if the element was not found.
@@ -205,6 +210,7 @@ Finds the last element that satisfies `pred`, starting at `index`, and returns i
 native list_count(List:list, AnyTag:value, TagTag:tag_id=tagof(value));
 native list_count_arr(List:list, const AnyTag:value[], size=sizeof(value), TagTag:tag_id=tagof(value));
 native list_count_str(List:list, const value[]);
+native list_count_str_s(List:list, ConstStringTag:value);
 native list_count_var(List:list, ConstVariantTag:value);
 ```
 Counts the number of occurences of a specific element.
