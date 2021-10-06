@@ -92,6 +92,7 @@ The public functions will be called for every operation defined on `MyTag`, rega
 |`gte`|Greater than or equal|2|`bool`|`a >= b`|
 |`not`|Logical negation|1|`bool`|`!a`|
 |`string`|String value|1|`String`|`str_val(a)`|
+|`format`|Formatted value|3|`String`|`str_val(a, .format="d03"))`|
 |`delete`|Deletion|1||`var_delete(a)`|
 |`release`|Recursive deletion for containers, reference count decrement for GC-objects|1||`var_release(a)`|
 |`collect`|GC collection|1||`pp_collect()`|
