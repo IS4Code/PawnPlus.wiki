@@ -75,7 +75,7 @@ native String:str_val(AnyTag:val, TagTag:tag_id=tagof(value), const format[]="")
 native String:str_val_arr(const AnyTag:value[], size=sizeof(value), TagTag:tag_id=tagof(value), const format[]="");
 native String:str_val_var(ConstVariantTag:value, const format[]="");
 ```
-Converts a value to its string representation. The `str_val` function has an alias `@@`, enabled if `PP_SYNTAX_@@` is defined. The returned value is affected by the tag of the value (specified via `tag_id` or inside the variant) and `format`, which, if specified, must start with a character determining the form of the value, followed by its optional parameter string. If `format` is specified, results in a call to the `format` tag operation, and `string` otherwise.
+Converts a value to its string representation. The `str_val` function has an alias `@@`, enabled if `PP_SYNTAX_@@` is defined. The returned value is affected by the tag of the value (specified via `tag_id` or inside the variant) and `format`, which, if specified corresponds to a specifier format as in `str_format`. If `format` is specified, results in a call to the `format` tag operation, and `string` otherwise.
 
 ### Properties
 
