@@ -71,21 +71,11 @@ Creates a new string with the copy of characters from `str`.
 
 #### `str_val`
 ```pawn
-native String:str_val(AnyTag:value, TagTag:tag_id=tagof(value));
+native String:str_val(AnyTag:val, TagTag:tag_id=tagof(value), const format[]="");
+native String:str_val_arr(const AnyTag:value[], size=sizeof(value), TagTag:tag_id=tagof(value), const format[]="");
+native String:str_val_var(ConstVariantTag:value, const format[]="");
 ```
-Converts a value to a string. The tag of the value determines its format. This function has an alias `@@`, enabled if `PP_SYNTAX_@@` is defined.
-
-#### `str_val_arr`
-```pawn
-native String:str_val_arr(AnyTag:value[], size=sizeof(value), TagTag:tag_id=tagof(value));
-```
-Converts an array to a string. The tag of the array determines its format.
-
-#### `str_val_var`
-```pawn
-native String:str_val_var(ConstVariantTag:value);
-```
-Converts a variant instance to its string representation.
+Converts a value to its string representation. The `str_val` function has an alias `@@`, enabled if `PP_SYNTAX_@@` is defined. The returned value is affected by the tag of the value (specified via `tag_id` or inside the variant) and `format`, which, if specified, must start with a character determining the form of the value, followed by its optional parameter string. If `format` is specified, results in a call to the `format` tag operation, and `string` otherwise.
 
 ### Properties
 
@@ -259,6 +249,18 @@ native String:str_append_format(StringTag:target, const format[], AnyTag:...);
 native String:str_append_format_s(StringTag:target, ConstStringTag:format, AnyTag:...);
 ```
 Appends to the contents of `target` a string in the specified format with its components provided in the variable number of arguments. More in [string formatting](String-formatting).
+
+#### `str_register_format`
+```pawn
+native bool:str_register_format(specifier, TagTag:tag_id);
+```
+Associates a specific tag with `specifier`, making it eligible for use in `str_val`, `str_format` and similar. Using the specifier results in a call to the `format` operation of the tag, and if that fails and the format is empty, to the `string` operation. If the specifier is already associated with a tag, only returns `false`.
+
+#### `str_get_format_tag`
+```pawn
+native tag_uid:str_get_format_tag(specifier);
+```
+Returns the tag associated with a specific format specifier, or `tag_uid_unknown` if there is none.
 
 #### `str_match`
 ```pawn
