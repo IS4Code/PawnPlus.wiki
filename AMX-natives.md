@@ -298,7 +298,7 @@ Returns true if the variable reference points to this AMX instance.
 
 #### `amx_to_ref`
 ```pawn
-native bool:amx_to_ref(Var:var, ref[1][]);
+native amx_to_ref(Var:var, ref[1][]);
 ```
 If the variable reference points to this AMX instance, modifies the indirection table of `ref` to point to the variable. `ref[0]` will be indexable and point directly to the variable.
 
