@@ -43,3 +43,33 @@ All places where an integer is expected can also contain these special values:
 |`v`||An unknown value.|
 |`V`|<code>*options*</code>|A valid *PawnPlus* variant. If the variant denotes a value that can be represented by a format selector, the selector is used instead of `V` together with *options*.|`{0:.3V}` for `var_new(1.00)` acts like `{0:.3f}` for `1.00`.|
 |`P`|<code>*options*</code>|The result of `pawn_arg_pack`. Works like `V`.||
+
+### Custom format specifiers
+
+All selectors (with the exception of `P`) are associated with a specific tag and also serve to distinguish the form of the string within a particular tag (for example, `S`, `Q` and `E` are all associated with the `String:` tag). When the tag is retrieved, its `format` operation is used to obtain the string, or `string` if it fails.
+
+Both parts of the process can be configured separately. For example, a selector may be registered for an already existing tag:
+```pawn
+str_register_format('n', tag_uid_handle);
+str_format("%n", handle_new(1)); //<1>
+```
+Even though the `Handle:` tag is not aware of what the `n` selector does, it assumes the default format is desired if there are no parameters other than `n`. However, something like `%03n` would fail as the format is not understood by the tag.
+
+This can be mitigated by creating a new tag and registering [tag operations](Tag-system#tag-operations) that handle the call:
+```pawn
+forward String:PlayerNameFormat(playerid, type, String:format);
+public String:PlayerNameFormat(playerid, type, String:format)
+{
+    if(!IsPlayerConnected(playerid)) return STRING_NULL;
+    new name[MAX_PLAYER_NAME+1];
+    GetPlayerName(playerid, name, sizeof name);
+    return str_new(name);
+}
+
+new tag_uid:uid = tag_new("PlayerName");
+tag_set_op(uid, tag_op_format, "PlayerNameFormat");
+tag_lock(uid);
+str_register_format('p', uid);
+
+str_format("%p", 0); //name of the player
+```
