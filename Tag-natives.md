@@ -52,6 +52,12 @@ native bool:tag_set_op(tag_uid:tag_uid, tag_op:tag_op, const handler[], const ad
 ```
 Sets a new handler to be used when an operation is dynamically performed on values with the specific tag. Only custom tags may have their operations changed (i.e. those not recognized by standard Pawn or PawnPlus). `tag_op` may be any number, even one not assigned to any standard operation.
 
+#### `tag_set_op_expr`
+```pawn
+native bool:tag_set_op_expr(tag_uid:tag_uid, tag_op:tag_op, Expression:handler);
+```
+Like `tag_set_op`, but uses an expression as the handler for the operation. All arguments passed to the expression have the cell type.
+
 #### `tag_lock`
 ```pawn
 native bool:tag_lock(tag_uid:tag_uid);
