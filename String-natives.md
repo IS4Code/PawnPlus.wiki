@@ -252,9 +252,9 @@ Appends to the contents of `target` a string in the specified format with its co
 
 #### `str_register_format`
 ```pawn
-native bool:str_register_format(specifier, TagTag:tag_id);
+native bool:str_register_format(specifier, TagTag:tag_id, bool:overwrite=false);
 ```
-Associates a specific tag with `specifier`, making it eligible for use in `str_val`, `str_format` and similar. Using the specifier results in a call to the `format` operation of the tag, and if that fails and the format is empty, to the `string` operation. If the specifier is already associated with a tag, only returns `false`.
+Associates a specific tag with `specifier`, making it eligible for use in `str_val`, `str_format` and similar. Using the specifier results in a call to the `format` operation of the tag, and if that fails and the format is empty, to the `string` operation. If the specifier is already associated with a tag and `overwrite` is `false`, does not do anything and returns `false`.
 
 #### `str_get_format_tag`
 ```pawn
