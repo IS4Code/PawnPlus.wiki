@@ -3,7 +3,9 @@ Functions like `str_format` can be used in a similar way to `format`, but the ne
 ### Brace syntax
 A new way of specifying format items is to use the `{` and `}` characters. The text between these braces specifies the string that shall replace the placeholder in the output. The initial `{` should be followed by an unsigned integer specifying the position of the argument (0-based). Next comes a colon (`:`), followed by the format string up to the first `}` character. The last character in the format string is a format selector which is used to select the proper type of the value and the allowed formatting options.
 
-Braces that are not a part of a format item can be escaped with `%{` and `%}`. Braces in a format string cannot be escaped in any way. An exception to this syntax is a valid color code (like `{FF8000}`), which is taken literally. All other occurences of braces that don't match the rules specified above will raise an error.
+Braces that are not a part of a format item can be escaped with `%{` and `%}`. Braces in a format string cannot be escaped in any way. An exception to this syntax is a valid color code (like `{FF8000}`), which is taken literally.
+
+Braces can also wrap an expression. When encountered, this expression is parsed and executed, like with [`expr_parse`](Expression-natives#expr_parse). If the expression is valid, it may also be followed by `:`, in which case the result is formatted akin to the `V` selector. All other occurences of braces that don't match the rules specified above will raise an error.
 
 Example:
 ```pawn
