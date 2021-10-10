@@ -252,15 +252,15 @@ Appends to the contents of `target` a string in the specified format with its co
 
 #### `str_register_format`
 ```pawn
-native bool:str_register_format(specifier, TagTag:tag_id, bool:is_string=false, bool:overwrite=false);
+native bool:str_register_format(selector, TagTag:tag_id, bool:is_string=false, bool:overwrite=false);
 ```
-Associates a specific tag with `specifier`, making it eligible for use in `str_val`, `str_format` and similar. Using the specifier results in a call to the `format` operation of the tag, and if that fails and the format is empty, to the `string` operation. If the specifier is already associated with a tag and `overwrite` is `false`, does not do anything and returns `false`. If `is_string` is `true`, a Pawn string will be expected as an argument and converted to a dynamic string before passed to the operation.
+Associates a specific tag with `selector`, making it eligible for use in `str_val`, `str_format` and similar. Using the selector results in a call to the `format` operation of the tag, and if that fails and the format is empty, to the `string` operation. If the selector is already associated with a tag and `overwrite` is `false`, does not do anything and returns `false`. If `is_string` is `true`, a Pawn string will be expected as an argument and converted to a dynamic string before passed to the operation.
 
 #### `str_get_format_tag`
 ```pawn
-native tag_uid:str_get_format_tag(specifier, &bool:is_string=false);
+native tag_uid:str_get_format_tag(selector, &bool:is_string=false);
 ```
-Returns the tag associated with a specific format specifier, or `tag_uid_unknown` if there is none.
+Returns the tag associated with a specific format selector, or `tag_uid_unknown` if there is none.
 
 #### `str_match`
 ```pawn
