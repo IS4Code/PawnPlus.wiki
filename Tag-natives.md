@@ -56,7 +56,7 @@ Sets a new handler to be used when an operation is dynamically performed on valu
 ```pawn
 native bool:tag_set_op_expr(tag_uid:tag_uid, tag_op:tag_op, Expression:handler);
 ```
-Like `tag_set_op`, but uses an expression as the handler for the operation. All arguments passed to the expression have the cell type.
+Like `tag_set_op`, but uses an expression as the handler for the operation. All arguments passed to the expression have the cell type. The lifetime of the expression is prolonged until the operation is replaced.
 
 #### `tag_lock`
 ```pawn
