@@ -113,7 +113,7 @@ Sets the minimum error level that causes abortion of the script when an error oc
 ```pawn
 native pp_locale(const locale[], locale_category:category=locale_all);
 ```
-Changes the current global locale, importing a specific category from a locale defined by `locale`. Valid locale names are `""` (an empty string) representing the system locale, `"C"` representing the default locale, or another name supported by the system (`locale -a` can be used on POSIX to get the list of valid locale names). An error is raised if the locale is not found.
+Changes the current process-wide C++ locale, importing a specific category from a locale defined by `locale`. Valid locale names are `""` (an empty string) representing the system locale, `"C"` representing the default locale, or another name supported by the system (`locale -a` can be used on POSIX to get the list of valid locale names). An error is raised if the locale is not found.
 
 The global locale affects functions like `str_to_upper` (category `locale_ctype`), `str_replace` (`locale_collate` for character ranges), or `str_format` (`locale_numeric` for number formatting).
 
@@ -141,3 +141,9 @@ Pops the environment map pushed by `pp_format_env_push`.
 native pp_stackspace();
 ```
 Returns the estimated size of the native stack (not of AMX).
+
+#### `pp_daytime`
+```pawn
+native pp_daytime(bool:utc=false);
+```
+Returns the number of milliseconds since the last midnight, in the local time (or UTC if `utc` is `true`). The returned value ranges from 0 to 86400999 (including a possible leap second).
