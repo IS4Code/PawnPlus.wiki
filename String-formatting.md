@@ -42,7 +42,7 @@ All places where an integer is expected can also contain these special values:
 |`S`|<code>[<i>C</i><i>width</i>][.<i>size</i>]<code>|A valid *PawnPlus* dynamic string; the options are the same as for `s`.||
 |`q` or `e`|<code>[<i>C</i>[<i>chars</i>]]</code>|An escaped unpacked or packed string, with *C* as the escape character (`\` is default), escaping all occurences of characters in *chars* (`\` and `'` by default).|`%0$%%{}e` escapes all occurences of `%`, `{`, or `}`.|
 |`Q` or `E`|<code>[<i>C</i>[<i>chars</i>]]</code>|An escaped *PawnPlus* dynamic string; the options are the same as for `q` or `e`.||
-|`v`||An unknown value.|
+|`v`||A value with an unspecified type.|
 |`V`|<code>*options*</code>|A valid *PawnPlus* variant. If the variant denotes a value that can be represented by a format selector, the selector is used instead of `V` together with *options*.|`{0:.3V}` for `var_new(1.00)` acts like `{0:.3f}` for `1.00`.|
 |`P`|<code>*options*</code>|The result of `pawn_arg_pack`. Works like `V`.||
 
