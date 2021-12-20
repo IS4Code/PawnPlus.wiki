@@ -122,7 +122,7 @@ The global locale affects functions like `str_to_upper` (category `locale_ctype`
 native pp_locale_name(locale[], size=sizeof(locale));
 native String:pp_locale_name_s();
 ```
-Returns the name of the current global name, if available.
+Returns the name of the current global locale, if available.
 
 #### `pp_format_env_push`
 ```pawn
