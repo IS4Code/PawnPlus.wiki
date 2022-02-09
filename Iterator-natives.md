@@ -271,7 +271,7 @@ native iter_get_key_md_arr_safe(IterTag:iter, const offsets[], AnyTag:value[], s
 native iter_get_key_md_str_safe(IterTag:iter, const offsets[], value[], size=sizeof(value), offsets_size=sizeof(offsets));
 native String:iter_get_key_md_str_safe_s(IterTag:iter, const offsets[], offsets_size=sizeof(offsets));
 ```
-If the iterator points to a map-like collection, returns the key of the record it points to.
+If the iterator points to a map-like collection, returns the key of the record it points to. Otherwise returns the index of the record as a single cell.
 
 #### `iter_tagof_key`
 ```pawn
