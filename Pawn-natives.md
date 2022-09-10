@@ -115,7 +115,7 @@ A macro that obtains the name of a symbol and checks its existence, e.g. `pawn_n
 ```pawn
 #define pawn_cast<%0>(%1) (%0:_PP@TMP2=(%1))
 ```
-A generic macro that uses the implicit tag conversion operator on a value. `pawn_cast<Float>(1)` produces a value that is equal to the result of assignin 1 to a `Float:` variable.
+A generic macro that uses the implicit tag conversion operator on a value. `pawn_cast<Float>(1)` produces a value that is equal to the result of assigning 1 to a `Float:` variable.
 
 #### `pawn_ref`
 ```pawn
