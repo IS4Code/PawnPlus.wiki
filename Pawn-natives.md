@@ -20,7 +20,7 @@ Returns true if the specified public function is defined in the current script, 
 ```pawn
 native pawn_call_native(const function[], const format[], AnyTag:...);
 ```
-You can use this function to call a native function specified by its name. The native function doesn't have to be used in the script. `format` accepts the same  specifiers as `CallLocalFunction`, but enhanced with a couple of new ones. -1 is returned if the function cannot be found, and -2 is returned in case of an error.
+You can use this function to call a native function specified by its name. The native function doesn't have to be used in the script. `format` accepts the same  specifiers as `CallLocalFunction`, but enhanced with a couple of new ones. This function raises an error if the function cannot be found or if the call resulted in an error.
 
 Additional specifiers are `S`, which can be used for dynamic strings, `v` for passing a variant, `l` for passing a list of variants as the argument list, and `L` for passing a list of variants preceded by their formats.
 
@@ -32,20 +32,20 @@ If `+` is the last specifier, the remaining arguments are passed directly to the
 ```pawn
 native pawn_call_public(const function[], const format[], AnyTag:...);
 ```
-This function call a public function in the current script. It works exactly like `pawn_call_native`.
+This function calls a public function in the current script. Its behaviour is otherwise same as `pawn_call_native`.
 
 #### `pawn_try_call_native`
 ```pawn
 native amx_err:pawn_try_call_native(const function[], &result, const format[], AnyTag:...);
 ```
-Similar to `pawn_call_native`, but any error raised in the native function will be caught and returned.
+Similar to `pawn_call_native`, but any AMX error raised in the native function will be caught and returned.
 
 #### `pawn_try_call_native_msg`
 ```pawn
 native amx_err:pawn_try_call_native_msg(const function[], &result, msg[], msg_size=sizeof(msg), const format[]="", AnyTag:...);
 native amx_err:pawn_try_call_native_msg_s(const function[], &result, &StringTag:msg, const format[], AnyTag:...);
 ```
-Like `pawn_try_call_native` but stores the error message in `msg`.
+Like `pawn_try_call_native` but also stores the error message in `msg`.
 
 #### `pawn_try_call_public`
 ```pawn
