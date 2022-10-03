@@ -30,7 +30,7 @@ All places where an integer is expected can also contain these special values:
 
 |Letter|Format|Meaning|Example|
 |-|-|-|-|
-|`i`|<code>[<i>C</i><i>width</i>]</code>|A signed integer in the decimal base, optionally with a specific *width* padded with *C*.|`{0: 8d}` pads the integer to the total with of 8 characters with spaces.|
+|`i`|<code>[<i>C</i><i>width</i>]</code>|A signed integer in the decimal base, optionally with a specific *width* padded with *C*.|`{0: 8d}` pads the integer to the total width of 8 characters with spaces.|
 |`u`|<code>[<i>C</i><i>width</i>]</code>|An unsigned integer in the decimal base, the rest is like for `i`.||
 |`h` or `x`|<code>[<i>C</i><i>width</i>]</code>|An unsigned integer in the hexadecimal base, the rest is like for `i`.||
 |`o`|<code>[<i>C</i><i>width</i>]</code>|An unsigned integer in the octal base, the rest is like for `i`.||
