@@ -102,9 +102,10 @@ enum handler_flags
     handler_default = 0,
     handler_return = 1,
     handler_args = 2,
+    handler_inverted_return = 4,
 }
 ```
-Used by [`pawn_register_callback`](Pawn-natives#pawn_register_callback) to specify if the handler is able to modify the arguments or set a return value.
+Used by [`pawn_register_callback`](Pawn-natives#pawn_register_callback) to specify if the handler is able to set a return value, modify the arguments, or whether the result should be bitwise negated.
 
 ### Tags
 
