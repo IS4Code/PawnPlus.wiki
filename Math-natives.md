@@ -26,7 +26,7 @@ Configures the internal pseudo-random number generator with a new seed. Raises a
 ```pawn
 native math_random_generator(random_generator:type);
 ```
-Switches the (pseudo-)random number generator in use to the one identified by `type`. The state of the old generator will be preserved and used if it is switched back to.
+Switches the (pseudo-)random number generator in use to the one identified by `type`. The state of the old generator will be preserved and used if it is switched back to. The default generator is `generator_mt19937`.
 
 #### Rounding functions
 ```pawn
