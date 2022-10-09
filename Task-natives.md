@@ -157,16 +157,18 @@ Performs a non-blocking waiting for the completion of the specified task. When t
 #### `task_await`
 ```pawn
 stock task_await(Task:task)
+stock task_await_str(Task:task, result[], size=sizeof(result))
+stock String:task_await_str_s(Task:task)
 stock task_await_arr(Task:task, AnyTag:result[], size=sizeof(result))
 stock Variant:task_await_var(Task:task)
 ```
-Calls `task_wait(task)`, and returns the result of the task after it is completed, or raises an AMX error if the task has faulted. Aliased as `await` if `PP_NO_ALIASES` is not defined.
+Calls `task_wait(task)`, and returns the result of the task after it is completed, or raises an AMX error if the task has faulted. Available as the `await`/`await_str(dest)`/`await_str_s`/`await_arr(dest)`/`await_var` operator if `PP_SYNTAX_AWAIT` is defined.
 
 #### `task_yield`
 ```pawn
 native task_yield(AnyTag:value);
 ```
-Sets the result of the immediate containing public function after the execution is paused. Aliased as `yield` if `PP_NO_ALIASES` is not defined.
+Sets the result of the immediate containing public function after the execution is paused. Available as the `yield` operator if `PP_SYNTAX_YIELD` is efined.
 
 If the current context is bound to a task (via `task_bind`), the task is set to completed.
 
