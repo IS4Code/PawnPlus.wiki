@@ -20,7 +20,13 @@ Returns a random floating point number between `min` and `max` (inclusive). The 
 ```pawn
 native math_random_seed(seed);
 ```
-Configures the internal pseudo-random number generator with a new seed.
+Configures the internal pseudo-random number generator with a new seed. Raises an error if the current generator is `generator_random_device`.
+
+#### `math_random_generator`
+```pawn
+native math_random_generator(random_generator:type);
+```
+Switches the (pseudo-)random number generator in use to the one identified by `type`. The state of the old generator will be preserved and used if it is switched back to.
 
 #### Rounding functions
 ```pawn
