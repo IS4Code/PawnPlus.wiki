@@ -12,6 +12,7 @@
 * [Tasks](#tasks)
 * [Threads](#threads)
 * [Debug](#debug)
+* [Math](#math)
 
 ### Configuration
 #### `PP_VERSION`
@@ -470,3 +471,23 @@ enum symbol_class (<<= 1)
 }
 ```
 Represents the visibility class of a symbol in Pawn. Used in `debug_symbol` and `debug_symbol_class`.
+
+### Math
+#### `random_generator`
+```pawn
+enum random_generator
+{
+    generator_library_default = 0,
+    generator_mt19937 = 1,
+    generator_mt19937_64 = 2,
+    generator_minstd_rand0 = 3,
+    generator_minstd_rand = 4,
+    generator_ranlux24_base = 5,
+    generator_ranlux48_base = 6,
+    generator_ranlux24 = 7,
+    generator_ranlux48 = 8,
+    generator_knuth_b = 9,
+    generator_random_device = 10
+}
+```
+Identifies an available (pseudo-)random number generator. See [here](https://en.cppreference.com/w/cpp/numeric/random#Predefined_random_number_generators) for their properties.
