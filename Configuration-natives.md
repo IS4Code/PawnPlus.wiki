@@ -33,7 +33,7 @@ Changes the maximum allowed number of nested calls to `amx_Exec`, i.e. the maxim
 ```pawn
 native pp_public_min_index(index);
 ```
-One of the ways of dealing with the [SAMPGDK incompatibility](Known-incompatibilities#all-public-functions-are-reported-as-defined). When `amx_FindPublic` returns a negative index, it is compared with `index` and if it is less, a failure is reported. Thus calling the function with `index` being 0 makes *PawnPlus* ignore all public functions defined by SAMPGDK. Value of -1 resets the behaviour. The function returns the original value.
+One of the ways of dealing with the [SAMPGDK incompatibility](Known-incompatibilities#all-public-functions-are-reported-as-defined). When `amx_FindPublic` returns a negative index, it is compared to `index` and if it is less, a failure is reported. Thus calling the function with `index` being 0 makes *PawnPlus* ignore all public functions defined by SAMPGDK. Value of -1 resets the behaviour. The function returns the original value.
 
 #### `pp_use_funcidx`
 ```pawn
