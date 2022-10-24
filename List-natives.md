@@ -231,7 +231,7 @@ Sorts the elements in a list in an ascending order (descending if `reverse` is f
 ```pawn
 native list_sort_expr(List:list, Expression:expr, bool:reverse=false, bool:stable=true);
 ```
-Sorts the elements in a list with a custom ordering expression. The expression is executed for pairs of elements and its boolean result determines whether the first element shall come before the second element (after if `reverse` is true).
+Sorts the elements in a list with a custom ordering expression. The expression is executed for pairs of elements and its boolean result determines whether the first element shall come before the second element (or after if `reverse` is true).
 
 #### `list_tagof`
 ```pawn
