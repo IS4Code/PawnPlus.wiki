@@ -222,7 +222,7 @@ Registers a public function identified by `handler` to be called when the task i
 ```pawn
 native task_detach();
 ```
-"Detaches" the current stack frame from the caller frame, creating a new context that is immediately executed. Calling asynchronous functions after this function (in the same function) does not block the caller functions. If the current functions exits normally, its return value is passed to the caller. If the current function exits asynchronously, the value provided to `task_yield` is used.
+"Detaches" the current stack frame from the caller frame, creating a new context that is immediately executed. Calling asynchronous functions after this function (in the same function) does not block the caller functions. If the current function exits normally, its return value is passed to the caller. If the current function exits asynchronously, the value provided to `task_yield` is used.
 
 #### `task_detach_bound`
 ```pawn
