@@ -31,13 +31,13 @@ Creates a new string constructed from the null character repeated `size - 1` tim
 native AmxString:str_addr(StringTag:str);
 native ConstAmxString:str_addr_const(ConstStringTag:str);
 ```
-This function is called by every assignment to an `AmxString` or `ConstAmxString` variable. It obtains the address of the string object relative to the data section of the AMX machine, so that it will be rejected by `amx_GetAddr` and handled by its hook.
+This function is called by every assignment to an `AmxString` or `ConstAmxString` variable. It obtains the address of the string object, relative to the data section of the AMX machine. This makes it rejected by the `amx_GetAddr` API function, and handled by the PawnPlus hook instead, which retrieves the character data. This function *should not* be used directly, since it is intended to be called right before a call to a native function expecting a string, through the tag conversion, and it is unsafe to store the resulting address past the call.
 
 #### `str_buf_addr`
 ```pawn
 native AmxStringBuffer:str_buf_addr(StringTag:str);
 ```
-Like `str_addr`, but returns the address of the character data of the string instead of the string instance itself. Useful for SA-MP native functions that do not call `amx_GetAddr` to obtain the address. Automatically called when a conversion to `AmxStringBuffer` occurs.
+Like `str_addr`, but the resulting address is guaranteed to point to the actual character data of the string (relative to the AMX data). Useful for SA-MP native functions that do not call `amx_GetAddr` to obtain the address. Automatically called when a conversion to `AmxStringBuffer` occurs. This function cannot be used for null strings.
 
 #### `str_acquire`
 ```pawn
