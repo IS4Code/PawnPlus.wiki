@@ -181,7 +181,7 @@ Sets the value of a symbol at stack frame level `level`.
 native debug_symbol_call(Symbol:symbol, AnyTag:...);
 native debug_symbol_indirect_call(Symbol:symbol, AnyTag:...);
 ```
-Calls a function symbol. The first native performed a direct call (i.e. without creating a new context), the second an indirect call.
+Calls a function symbol. The first native performs a direct call (i.e. without creating a new context), the second an indirect call.
 
 #### `debug_symbol_call_list`
 ```pawn
