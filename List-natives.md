@@ -112,13 +112,13 @@ Removes an element from the list at a specific index, and frees all resources he
 ```pawn
 native list_remove_range(List:list, begin, end);
 ```
-Removes a specific range of elements from the list.
+Removes a specific range of elements from the list starting at `begin` and ending right before `end`.
 
 #### `list_remove_range_deep`
 ```pawn
 native list_remove_range_deep(List:list, begin, end);
 ```
-Removes a specific range of elements from the list, and frees all resources held by them.
+Removes a specific range of elements from the list starting at `begin` and ending right before `end`, and frees all resources held by them.
 
 #### `list_remove_if`
 ```pawn
