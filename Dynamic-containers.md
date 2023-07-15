@@ -4,4 +4,5 @@ Pawn has limited support for compound types and pratically zero support for dyna
 * **[Lists](Lists)**
 * **[Linked lists](Linked-lists)**
 * **[Maps](Maps)**
+* **[Pool](Pool)**
 * **[Iterators](Iterators)**
