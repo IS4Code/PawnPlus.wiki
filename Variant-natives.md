@@ -21,14 +21,16 @@ Creates a new array variant.
 
 #### `var_addr`
 ```pawn
-native AmxVariant:var_addr(VariantTag:var);
-native ConstAmxVariant:var_addr_const(ConstVariantTag:var);
+native AmxVariant:var_addr(VariantTag:var, amx_buffer_options:options=amx_buffer_default);
+native ConstAmxVariant:var_addr_const(ConstVariantTag:var, amx_buffer_options:options=amx_buffer_default);
 ```
-This function is called by every assignment to an `AmxVariant` or `ConstAmxVariant` variable. It obtains the address of the variant object, relative to the data section of the AMX machine. This makes it rejected by the `amx_GetAddr` API function, and handled by the PawnPlus hook instead, which retrieves the inner data. This function *should not* be used directly, since it is intended to be called right before a call to a native function expecting an array, through the tag conversion, and it is unsafe to store the resulting address past the call.
+This function is called by every assignment to an `AmxVariant` or `ConstAmxVariant` variable. It obtains the address of the variant object, relative to the data section of the AMX machine. This makes it rejected by the `amx_GetAddr` API function, and handled by the PawnPlus hook instead, which retrieves the inner data. This function is intended to be called right before a call to a native function expecting a string or array, through the tag conversion. It is unsafe to store the resulting address past the call, so its only use is directly as an argument to a native function.
+
+From v1.4.2 onwards, the address returned by this function is identical to `var_buf_addr` for array variants.
 
 #### `var_buf_addr`
 ```pawn
-native AmxVariantBuffer:var_buf_addr(VariantTag:var);
+native AmxVariantBuffer:var_buf_addr(VariantTag:str, amx_buffer_options:options=amx_buffer_default);
 ```
 Like `var_addr`, but the resulting address is guaranteed to point to the actual character data of the string (relative to the AMX data). Useful for SA-MP native functions that do not call `amx_GetAddr` to obtain the address. Automatically called when a conversion to `AmxVariantBuffer` occurs. This function cannot be used for null and single-cell variants.
 
