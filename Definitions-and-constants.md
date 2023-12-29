@@ -257,6 +257,21 @@ This extension is disabled by default. Define `PP_SYNTAX` or `PP_SYNTAX_AMX_FORK
 ```
 Initiates a parallel block, where the code may be run in parallel with the server, by calling `amx_parallel_begin` and `amx_parallel_end`.
 
+#### `amx_buffer_options`
+```pawn
+enum amx_buffer_options
+{
+    amx_buffer_default = 0,
+    amx_buffer_string_auto_fit = 1,
+    amx_buffer_string_set_unpacked = 0b010,
+    amx_buffer_string_set_packed = 0b110,
+    amx_buffer_string_set_narrow = 0b01000,
+    amx_buffer_string_set_wide = 0b11000,
+    amx_buffer_string_use_strlen = 0b100000
+}
+```
+Controls the behaviour of `amx_addr`, `var_addr`, and similar functions, when the storage is used as an output string. `amx_buffer_string_auto_fit` allows resizing the storage automatically for cooperating functions, `amx_buffer_string_use_strlen` forces the default behaviour or `amx_StrLen`, counting the actual number of non-NUL characters instead of using the actual length of the string, and the remaining flags override various options for `amx_SetString`.
+
 ### Strings
 #### `StringTag`
 ```pawn
