@@ -28,14 +28,16 @@ Creates a new string constructed from the null character repeated `size - 1` tim
 
 #### `str_addr`
 ```pawn
-native AmxString:str_addr(StringTag:str);
-native ConstAmxString:str_addr_const(ConstStringTag:str);
+native AmxString:str_addr(StringTag:str, amx_buffer_options:options=amx_buffer_default);
+native ConstAmxString:str_addr_const(ConstStringTag:str, amx_buffer_options:options=amx_buffer_default);
 ```
-This function is called by every assignment to an `AmxString` or `ConstAmxString` variable. It obtains the address of the string object, relative to the data section of the AMX machine. This makes it rejected by the `amx_GetAddr` API function, and handled by the PawnPlus hook instead, which retrieves the character data. This function *should not* be used directly, since it is intended to be called right before a call to a native function expecting a string, through the tag conversion, and it is unsafe to store the resulting address past the call.
+This function is called by every assignment to an `AmxString` or `ConstAmxString` variable. It obtains the address of the string object, relative to the data section of the AMX machine. This makes it rejected by the `amx_GetAddr` API function, and handled by the PawnPlus hook instead, which retrieves the character data. This function is intended to be called right before a call to a native function expecting a string, through the tag conversion. It is unsafe to store the resulting address past the call, so its only use is directly as an argument to a native function.
+
+From v1.4.2 onwards, the address returned by this function is identical to `str_buf_addr` for non-null strings.
 
 #### `str_buf_addr`
 ```pawn
-native AmxStringBuffer:str_buf_addr(StringTag:str);
+native AmxStringBuffer:str_buf_addr(StringTag:str, amx_buffer_options:options=amx_buffer_default);
 ```
 Like `str_addr`, but the resulting address is guaranteed to point to the actual character data of the string (relative to the AMX data). Useful for SA-MP native functions that do not call `amx_GetAddr` to obtain the address. Automatically called when a conversion to `AmxStringBuffer` occurs. This function cannot be used for null strings.
 
