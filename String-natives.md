@@ -87,6 +87,12 @@ native str_len(ConstStringTag:str);
 ```
 Returns the length of the string (in cells).
 
+#### `str_capacity`
+```pawn
+native str_capacity(ConstStringTag:str);
+```
+Returns the internal capacity of the string's buffer, i.e. the total amount of cells it can hold before memory reallocation is necessary. Might be useful for optimizations.
+
 #### `str_get`
 ```pawn
 native str_get(ConstStringTag:str, buffer[], size=sizeof(buffer), start=0, end=cellmax);
@@ -216,6 +222,12 @@ Removes all characters from the string. Equivalent to `str_del` with the default
 native String:str_resize(StringTag:str, size, padding=0);
 ```
 Sets the length of the string. If the string will be longer, `padding` will fill the new cells.
+
+#### `str_reserve`
+```pawn
+native String:str_reserve(StringTag:str, size);
+```
+Increases the internal buffer's capacity (obtainable via `str_capacity`) to allow storing at least `size` cells. Note that this is not normally needed as strings reallocate automatically, but it might be useful in some optimization scenarios. This should *not* be used in interop with native functions, where `str_resize` should be used to allocate the necessary size for the output.
 
 #### `str_set_to_lower`
 ```pawn
