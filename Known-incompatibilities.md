@@ -11,4 +11,7 @@ SAMPGDK hooks `amx_FindPublic` to always report success (and returns a negative 
 YSI appears to reorganize the public function table on startup, changing the indices and their associated names. If `pawn_register_callback` is used prior to this, it remembers the initial index value, resulting in a wrong callback being used.
 
 ### Crashdetect
-Versions 4.20 and 4.21 in Crashdetect changed code related to hooking the `fopen` C function, causing crashes in some situations. This can be prevented by disabling the `fopen` hooks by setting `PAWNPLUS_NO_FILE_HOOKS=1`.
+Versions 4.20 and 4.21 in Crashdetect changed code related to hooking the `fopen` C function, causing crashes in some situations. This can be prevented by disabling the `fopen` hooks by setting `PAWNPLUS_NO_FILE_HOOKS=1`. This issue is reported [here](https://github.com/Zeex/samp-plugin-crashdetect/issues/127).
+
+### Rust SDK
+Plugins using [samp-rs](https://github.com/Pycckue-Bnepeg/samp-rs) do not interop correctly with dynamic strings or variants in PawnPlus, as the SDK does not respect the AMX API when reading native arguments and thus cannot read any memory outside the AMX range. This issue is reported [here](https://github.com/Pycckue-Bnepeg/samp-rs/issues/22).
