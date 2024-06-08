@@ -27,7 +27,7 @@ Variadic functions (with `...`) pass all arguments by reference, meaning `amx_Ge
 ```pawn
 native pp_max_recursion(level);
 ```
-Changes the maximum allowed number of nested calls to `amx_Exec`, i.e. the maximum size of recursion of entering the script. By default, it is unlimited. Setting this to a sufficient number can prevent crashes cause by unrestricted recursion. This limit is global. The function returns the old value.
+Changes the maximum allowed number of nested calls to `amx_Exec`, i.e. the maximum size of recursion of entering the script. By default, it is unlimited. Setting this to a sufficient number can prevent crashes caused by unrestricted recursion. This limit is global. The function returns the old value.
 
 #### `pp_toggle_exec_hook`
 ```pawn
