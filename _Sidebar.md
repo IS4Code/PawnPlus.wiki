@@ -20,6 +20,7 @@
   * [String formatting](String-formatting)
   * [Regular expressions](Regular-expressions)
   * [Initializers and finalizers](Initializers-and-finalizers)
+  * [Configuring the locale for language and encoding‐aware operations](Configuring-the-locale-for-language-and-encoding‐aware-operations)
 * Reference
   * [Natives](Natives)
   * [Definitions and constants](Definitions-and-constants)
