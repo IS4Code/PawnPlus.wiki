@@ -1,4 +1,4 @@
-Since version [1.4.3](/IS4Code/PawnPlus/releases/tag/v1.4.3), the majority of the source of incompatibilities can be disabled by setting environment variables `PAWNPLUS_NO_AMX_HOOKS` (disables asynchronous functions and other AMX-related enhancements) and `PAWNPLUS_NO_FILE_HOOKS` (disables the debug module).
+Since version [1.4.3](/IS4Code/PawnPlus/releases/tag/v1.4.3), the majority of the source of incompatibilities can be disabled by setting environment variables `PAWNPLUS_NO_AMX_HOOKS` (disables asynchronous functions and other AMX-related enhancements) and `PAWNPLUS_NO_FILE_HOOKS` (disables the debug module) to any value other than `0`.
 
 ### SAMPGDK
 #### All public functions are reported as defined
