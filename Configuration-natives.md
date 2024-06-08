@@ -94,7 +94,7 @@ Returns the name of the current entry point, as a dynamic string. An entry point
 ```pawn
 native pp_collect();
 ```
-Clears all strings, variants, and iterators in the local/temporary pools. It is not advised to call this function, since it may delete objects which are still in use, and the pools are cleared automatically anyway.
+Clears all strings, variants, iterators, expressions, and handles in the local/temporary pools. It is not advised to call this function, since it may delete objects which are still in use, and the pools are cleared automatically anyway.
 
 #### `pp_module_name`
 ```pawn
