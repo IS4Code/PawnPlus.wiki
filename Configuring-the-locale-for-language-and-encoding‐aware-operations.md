@@ -37,6 +37,8 @@ On Windows, the [locale name](https://learn.microsoft.com/en-us/windows/win32/in
 
 As an example, the locale name `cs-CZ` corresponds to the Czech language and regional settings, and uses the encoding Windows-1250.
 
+A locale can also be identified just by specifying a codepage, in the form `.<codepage>`, for example `.1250` to have a similar effect as above when dealing with encoding.
+
 #### Linux
 
 On Linux, the set of supported locales can be extended by running the `localedef` command by using pre-existing language and character mapping definitions.
