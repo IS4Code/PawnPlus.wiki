@@ -66,6 +66,7 @@ native pp_num_maps();
 native pp_num_pools();
 native pp_num_guards();
 native pp_num_amx_guards();
+native pp_num_amx_vars();
 native pp_num_local_iters();
 native pp_num_global_iters();
 native pp_num_local_handles();
