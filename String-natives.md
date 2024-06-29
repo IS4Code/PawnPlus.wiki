@@ -171,17 +171,18 @@ native String:str_join_s(List:list, ConstStringTag:delim);
 ```
 Joins a list of values with a delimiter. The values may be any type, in which case `str_val` is used on them.
 
-#### `str_to_lower`
+#### `str_to_lower`/`str_to_upper`
 ```pawn
-native String:str_to_lower(ConstStringTag:str);
+native String:str_to_lower(ConstStringTag:str, const encoding[]="");
+native String:str_to_upper(ConstStringTag:str, const encoding[]="");
 ```
-Creates a copy of the string with all characters converted to lowercase. For ANSI characters, this function takes into account the current locale (if [`pp_locale`](Configuration-natives#pp_locale) was used).
+Creates a copy of the string with all characters converted to lowercase/uppercase. The [encoding](Configuring-the-locale-for-language-and-encoding‐aware-operations) may be specified, otherwise the function uses the current locale (if [`pp_locale`](Configuration-natives#pp_locale) was used).
 
-#### `str_to_upper`
+#### `str_convert`
 ```pawn
-native String:str_to_upper(ConstStringTag:str);
+native String:str_convert(ConstStringTag:str, const from_encoding[], const to_encoding[]);
 ```
-Creates a copy of the string with all characters converted to upperase. For ANSI characters, this function takes into account the current locale (if [`pp_locale`](Configuration-natives#pp_locale) was used).
+Creates a new string using the characters from `str` with a different [encoding](Configuring-the-locale-for-language-and-encoding‐aware-operations). The characters in the original string are interpreted in `from_encoding`, and encoded via `to_encoding`.
 
 ### Mutable operations
 
@@ -229,17 +230,18 @@ native String:str_reserve(StringTag:str, size);
 ```
 Increases the internal buffer's capacity (obtainable via `str_capacity`) to allow storing at least `size` cells. Note that this is not normally needed as strings reallocate automatically, but it might be useful in some optimization scenarios. This should *not* be used in interop with native functions, where `str_resize` should be used to allocate the necessary size for the output.
 
-#### `str_set_to_lower`
+#### `str_set_to_lower`/`str_set_to_upper`
 ```pawn
 native String:str_set_to_lower(StringTag:str);
-```
-Converts all characters in the string to lowercase. For ANSI characters, this function takes into account the current locale (if [`pp_locale`](Configuration-natives#pp_locale) was used).
-
-#### `str_set_to_upper`
-```pawn
 native String:str_set_to_upper(StringTag:str);
 ```
-Converts all characters in the string to uppercase. For ANSI characters, this function takes into account the current locale (if [`pp_locale`](Configuration-natives#pp_locale) was used).
+Converts all characters in the string to lowercase/uppercase. The [encoding](Configuring-the-locale-for-language-and-encoding‐aware-operations) may be specified, otherwise the function uses the current locale (if [`pp_locale`](Configuration-natives#pp_locale) was used).
+
+#### `str_set_convert`
+```pawn
+native String:str_set_convert(StringTag:str, const from_encoding[], const to_encoding[]);
+```
+Converts the string to a different [encoding](Configuring-the-locale-for-language-and-encoding‐aware-operations). The characters in the string are interpreted in `from_encoding`, and encoded via `to_encoding`.
 
 ### Other
 
