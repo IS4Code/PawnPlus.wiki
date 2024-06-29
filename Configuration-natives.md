@@ -120,7 +120,7 @@ Sets the minimum error level that causes abortion of the script when an error oc
 ```pawn
 native pp_locale(const locale[], locale_category:category=locale_all);
 ```
-Changes the current process-wide C++ locale, importing a specific category from a locale defined by `locale`. Valid locale names are `""` (an empty string) representing the system locale, `"C"` representing the default locale, or another name supported by the system (`locale -a` can be used on POSIX to get the list of valid locale names). An error is raised if the locale is not found.
+Changes the current process-wide C++ locale, importing a specific category from a locale defined by `locale`, which contains a valid [locale or encoding name](Configuring-the-locale-for-language-and-encoding‐aware-operations).
 
 The global locale affects functions like `str_to_upper` (category `locale_ctype`), `str_replace` (`locale_collate` for character ranges), or `str_format` (`locale_numeric` for number formatting).
 
