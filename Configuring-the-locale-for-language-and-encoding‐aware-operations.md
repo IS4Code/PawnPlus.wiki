@@ -25,11 +25,41 @@ These categories affect the following areas of the plugin:
 * `locale_ctype` specifies character categories (letter, digit, etc.) as well as lowercase and uppercase conversions. It is used for `str_to_lower`/`str_set_to_lower`, `str_to_upper`/`str_set_to_upper`, and regular expressions, either when character classes like `\s` or `[[:alpha:]]` are used, or with `regex_icase`.
 * `locale_numeric` defines how numbers are formatted, for example which character is used for the decimal point (e.g. `.` or `,`). It is used by [`str_format`](String-natives#str_format) and similar, including `tag_op_string` and `tag_op_format`.
 
-To make the script encoding-aware, only `locale_ctype` is necessary. Since *PawnPlus* uses cell strings (with 32-bit instead of 8-bit characters), only the ANSI character range (0 to 255) has any special treatment, with values outside this range remaining unassigned (thus there is also no special support for Unicode characters if stored in that range).
+To make the script encoding-aware, only `locale_ctype` is necessary. Some functions also allow entering the encoding manually.
 
-### Obtaining a locale name
+### Locale identifier format
 
-The `pp_locale` function needs a pre-existing locale name. It may be empty (`""`) to use the system's native locale, `"C"` to use the invariant locale, or any system-provided locale name, which can be found on POSIX systems by running `locale -a`.
+Functions taking a locale or encoding use a unified format to identify it:
+<pre>
+<i>encoding</i>+<i>locale name</i>;<i>parameters</i>;…|…
+</pre>
+The whole identifier consists of `|`-separated *alternatives*. If the *locale name* does not identify a valid system locale, the next alternative is used instead (with its own *encoding* and *parameters*).
+
+*Encoding* may be one of the following:
+* `ansi` ‒ strings use the narrow (8-bit) character set defined by the locale (commonly referred to as the ANSI encoding). Only character codes 0‒255 are assigned.
+* `unicode` ‒ strings use the wide character set defined by the locale. This is generally equivalent to `utf16` on Windows, and `utf32` on Linux.
+* `utf8` ‒ strings use the UTF-8 encoding ‒ characters 0―127 are encoded directly, while higher characters are broken into multiple cells taking the range 128―255.
+* `utf16` ‒ strings use the UCS-2 or UTF-16 encoding. Only code points 0―0xFFFF are assigned.
+* `utf32` ‒ strings use the UTF-32 encoding.
+If omitted (including the `+`), it defaults to `ansi`.
+
+Note that using an encoding other than `ansi` or `unicode` outside of [`str_convert`](String-natives#str_convert) or [`set_set_convert`](String-natives#str_set_convert) does not bring any improvement to character manipulation. UTF is implemented only for compatibility in such cases, always resorting back to the system's native `unicode` support, and character conversions or comparisons are meaningful only for characters occupying a single cell. This has these implications:
+* UTF-8 has access only to ASCII characters (0‒127). Multi-byte characters are opaque to all operations.
+* UTF-16 does not recognize surrogate pairs as single characters, being limited to the Basic Multilingual Plane.
+* UTF-32 on Windows does not recognize any character outside of the BMP either, as no facilities are provided to access such characters.
+
+*Parameters* are `;`-separated options that affect the concrete behaviour of functions. They may be omitted (including the leading `;`). They can be one of the following:
+* `trunc` ‒ this changes the semantics of cells storing characters outside of the range defined by the encoding. By default, undefined characters are treated as opaque by case conversion and comparison functions. When this parameter is set, such cells are truncated to the character bit size. For example, a cell value `0x8800 | 'A'` is not treated as a letter by default, but with `trunc`, it is recognized as a letter, and could be converted to lowercase `0x8800 | 'a'`.
+* `ucs` ‒ switches from UTF-16 to UCS-2-compatible behaviour. In practical terms, this means that surrogate characters are treated as regular characters: when converting from UTF-16 to UTF-8, surrogate pairs take up two characters; when using UTF-32, `U+D800' to 'U+DFFF` (surrogate pairs) are valid individually.
+* `bom` ‒ when converting from a Unicode encoding, the byte order mark (BOM) can be encountered (for UTF-16, it may be used to specify the endianness); when converting to a Unicode encoding, the BOM is generated.
+* `maxrange` ‒ by default, Unicode only defines characters up to U+10FFFF. With this option set, UTF-32 accepts even characters outside this range.
+* <code>fallback=<i>X</i></code> ‒ sets *X* as the fallback character, used when conversion fails. By default, `?` is used. This character can be only within 0―255.
+
+Only `trunc` and `ucs` make sense in `pp_locale` and can be globally set. The other parameters need to be specified explicitly during each conversion.
+
+### Determining the locale name
+
+The *locale name* used by locale-aware functions needs to be pre-defined. It may be empty (`""`) to use the system's native locale, `"C"` to use the invariant locale, or any system-provided locale name, which can be found on POSIX systems by running `locale -a`.
 
 #### Windows
 
