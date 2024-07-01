@@ -58,6 +58,7 @@ Character conversions or comparisons are meaningful only for characters occupyin
 * `ucs` ‒ switches from UTF-16 to UCS-2-compatible behaviour. In practical terms, this means that surrogate characters are treated as regular characters: when converting from UTF-16 to UTF-8, surrogate pairs take up two characters; when using UTF-32, `U+D800' to 'U+DFFF` (surrogate pairs) are valid individually.
 * `bom` ‒ when converting from a Unicode encoding, the byte order mark (BOM) is recognized (for UTF-16, it may be used to specify the endianness); when converting to a Unicode encoding, the BOM is generated.
 * `maxrange` ‒ by default, only defines characters up to U+10FFFF, as defined by Unicode, are permitted. With this option set, UTF-32 accepts even characters outside this range.
+* `native` ‒ for conversion between UTF-8 and UTF-16/32, use the locale to perform the conversion instead of a unified implementation. In such a case, other Unicode-affecting parameters may not be used.
 * <code>fallback=<i>X</i></code> ‒ sets *X* as the fallback character, used when conversion fails. By default, `?` is used. This character can be only within 0‒255.
 
 Only `trunc` and `ucs` make sense in `pp_locale` and can be globally set. The other parameters need to be specified explicitly during each conversion.
