@@ -141,6 +141,12 @@ native str_find(ConstStringTag:str, ConstStringTag:value, offset=0);
 ```
 Attempts to find a substring in the string. Returns the first position of the substring (starting from `offset`), or -1 on failure.
 
+#### `str_count_chars`
+```pawn
+native str_count_chars(ConstStringTag:str, const encoding[]="", offset=0);
+```
+Counts the number of Unicode characters stored in the string. For well-formed strings, the result should be equal to `str_len(str_convert(str, encoding, "utf32"))`.
+
 ### Immutable operations
 
 These functions create a new string every time they are used.
