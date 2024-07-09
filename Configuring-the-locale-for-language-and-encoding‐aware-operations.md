@@ -43,7 +43,7 @@ The whole identifier consists of `|`-separated *alternatives*, which are selecte
 * `utf16` ‒ strings use the UCS-2 or UTF-16 encoding. Only code units 0‒0xFFFF are assigned.
 * `utf32` ‒ strings use the UTF-32 encoding.
 
-If omitted, it defaults to `ansi`.
+If omitted, it defaults to `ansi`. Note that encoding in this case refers to the in-memory representation as *cells*, not bytes, so a single UTF-32 character still takes one cell and not four.
 
 Note that using an encoding other than `ansi` or `unicode` outside of [`str_convert`](String-natives#str_convert) or [`set_set_convert`](String-natives#str_set_convert) does not bring any improvement to character manipulation. UTF is implemented only for compatibility in such cases, always resorting back to the system's native `unicode` support.
 
