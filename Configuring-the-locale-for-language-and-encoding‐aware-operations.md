@@ -21,8 +21,8 @@ enum locale_category (<<= 1)
 
 These categories affect the following areas of the plugin:
 
-* `locale_collate` controls character equivalence and comparisons. It is used only for [regular expressions](Regular-expressions) when `regex_collate` is set. In such a case, character ranges (e.g. `[a-z]`) will use the order of characters imposed by the locale.
-* `locale_ctype` specifies character categories (letter, digit, etc.) as well as lowercase and uppercase conversions. It is used for `str_to_lower`/`str_set_to_lower`, `str_to_upper`/`str_set_to_upper`, and regular expressions, either when character classes like `\s` or `[[:alpha:]]` are used, or with `regex_icase`.
+* `locale_collate` controls character equivalence and comparisons. It is used for [regular expressions](Regular-expressions) when `regex_collate` is set (in such a case, character ranges (e.g. `[a-z]`) will use the order of characters imposed by the locale), and by `str_collation_key`/`str_set_collation_key`.
+* `locale_ctype` specifies character categories (letter, digit, etc.) as well as lowercase and uppercase conversions. It is used for `str_to_lower`/`str_set_to_lower`, `str_to_upper`/`str_set_to_upper`, and regular expressions, either when character classes like `\d` or `[[:alpha:]]` are used, or with `regex_icase`.
 * `locale_numeric` defines how numbers are formatted, for example which character is used for the decimal point (e.g. `.` or `,`). It is used by [`str_format`](String-natives#str_format) and similar, including `tag_op_string` and `tag_op_format`.
 
 To make the script encoding-aware, only `locale_ctype` is necessary. Some functions also allow entering the encoding manually.
@@ -43,7 +43,7 @@ The whole identifier consists of `|`-separated *alternatives*, which are selecte
 * `utf16` ‒ strings use the UCS-2 or UTF-16 encoding. Only code units 0‒0xFFFF are assigned.
 * `utf32` ‒ strings use the UTF-32 encoding.
 
-If omitted, it defaults to `ansi`. Note that encoding in this case refers to the in-memory representation as *cells*, not bytes, so a single UTF-32 character still takes one cell and not four.
+If omitted, it defaults to `ansi`. "Encoding" in this case refers to the in-memory representation as *cells*, not bytes, so a single UTF-32 character still takes one cell and not four.
 
 Note that using an encoding other than `ansi` or `unicode` outside of [`str_convert`](String-natives#str_convert) or [`set_set_convert`](String-natives#str_set_convert) does not bring any improvement to character manipulation. UTF is implemented only for compatibility in such cases, always resorting back to the system's native `unicode` support.
 
@@ -66,6 +66,8 @@ Only `trunc` and `ucs` make sense in `pp_locale` and can be globally set. The ot
 ### Determining the locale name
 
 The *locale name* used by locale-aware functions needs to be pre-defined. It may be empty (`""`) to use the default locale, `"C"` to use the invariant locale, or any other system-provided locale name, which can be found on POSIX systems by running `locale -a`.
+
+What constitutes the "default" varies based on the function. For `pp_locale`, empty name is resolved by the system (with the default encoding set to `ansi`), while all other functions use it to refer to the previously-set global locale. To determine the name of the current locale, you can use [`pp_locale_name`](Configuration-natives#pp_locale_name).
 
 #### Windows
 
