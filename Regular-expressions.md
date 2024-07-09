@@ -3,7 +3,27 @@ Regular expressions can be used to recognize strings that match a certain patter
 ### Regex options
 All regex functions accept a `regex_options` bit-field. The `regex_options` enum is a combination of C++ types [`syntax_option_type`](https://en.cppreference.com/w/cpp/regex/syntax_option_type) and [`match_flag_type`](https://en.cppreference.com/w/cpp/regex/match_flag_type), allowing changing the language or the way patterns are matched.
 
-`regex_cached` is an additional option added by *PawnPlus* that can increase the efficiency of matching. Usually, every function call has to construct the regex object from the pattern, but with `regex_cached`, the object is stored in a map and can be retrieved later when the same pattern and options are used.
+`regex_cached` is an additional option added by *PawnPlus* that can increase the efficiency of matching for more complex patterns. Usually, every function call has to construct the regex object from the pattern, but with `regex_cached`, the object is stored in a map and can be retrieved later when the same pattern and options are used. An even more efficient form of this option is `regex_cached_addr`, which uses the memory address of the pattern instead of its value, so there is no need to check the whole pattern to retrieve the cached regex object, saving speed. However, this option should be used only when the pattern is immutable in its location, such as when stored in a `static const` variable or a long-lived `ConstString:` value. If the value of the pattern changes after caching, the regex may *not* be regenerated to reflect the changes.
+
+*Do not* use regex caching for highly variable patterns, when the value is different each time (and in case of `regex_cached_addr`, when it is constructed on the stack or stored in a temporary `String:` value), as the cached regex instance will likely not reused again and will remain in memory. Please see the examples below when and how to use caching:
+```pawn
+// Pattern comes from a literal string
+str_match(s, "pattern", .options = regex_cached); // imperfect - statically-known string; no need to cache by value
+str_match(s, "pattern", .options = regex_cached_addr); // optimal - address is constant (in the AMX instance)
+str_match(s, str_new("pattern"), .options = regex_cached_addr); // bad - temporary string; address is different each time so no cache hits
+str_match(s, str_new_static("pattern"), .options = regex_cached_addr); // still bad - good use of str_new_static, but it is still a temporary string
+str_match(s, str_new_static("pattern"), .options = regex_cached); // okay in principle - value is always the same (but why construct the string at all?)
+str_match(s, str_format("pattern %d", random(100000)), .options = regex_cached); // bad - cache is almost never hit
+
+// Pattern comes from the stack
+new p[] = "pattern";
+str_match(s, p, .options = regex_cached_addr); // very bad - string is on the stack, so the address may be different each time and could conflict with another one
+str_match(s, p, .options = regex_cached); // okay in principle - value is always the same (but do not copy a string literal to a variable when you don't need to modify it!)
+format(p, sizeof(p), "pattern %d", random(100000));
+str_match(s, p, .options = regex_cached); // bad - different pattern each time again
+str_match(s, p); // okay - just don't use caching when the pattern is different
+```
+Efficient regex caching should be used together with `regex_optimize` to improve speed when the instance is reused.
 
 ### Grammar
 The default grammar is a [modified ECMAScript](https://en.cppreference.com/w/cpp/regex/ecmascript), but can be changed via the options.
@@ -90,6 +110,6 @@ public String:regex_to_upper(gr1[], gr1_size)
 
 main()
 {
-    print_s(str_replace_func(@("apple banana orange"), "[[:alpha:]]+", pawn_nameof(regex_to_upper))); //Apple Banana Orange
+    print_s(str_replace_func(@("apple banana orange"), "\\w+", pawn_nameof(regex_to_upper))); //Apple Banana Orange
 }
 ```
