@@ -28,6 +28,30 @@ Efficient regex caching should be used together with `regex_optimize` to improve
 ### Grammar
 The default grammar is a [modified ECMAScript](https://en.cppreference.com/w/cpp/regex/ecmascript), but can be changed via the options.
 
+#### Locale
+
+Any regular expression may be prepended by a [locale/encoding identifier](Configuring-the-locale-for-language-and-encoding‐aware-operations#locale-identifier-format) in the form of <code>(?$<i>identifier</i>)</code>. This specifier needs to be present at the beginning of the pattern, and <i>identifier</i> must be a valid encoding identifier, otherwise the pattern will be treated as invalid. If unspecified, the default locale is used (set by `pp_locale`).
+
+The default syntax supports the following character classes, taken from the set locale:
+
+| Expression  | Meaning |
+| ------------- | ------------- |
+| `\a` or `[:alpha:]` | Any letter. |
+| `\d` or `[:digit:]` | Any digit. |
+| `\w`  | Any letter or digit or `_`.  |
+| `\g` or `[:graph:]` | Any visible character (alphanumeric or punctuation). |
+| `\s` or `[:space:]` | Any whitespace character. |
+| `[:alnum:]` | Any letter or digit. |
+| `[:blank:]` | Any space character used for word separation (such as ` ` or `\t`). |
+| `[:cntrl:]` | Any (non-printable) control character. |
+| `[:lower:]` | Any lowercase character. |
+| `[:upper:]` | Any uppercase character. |
+| `[:print:]` | Any printable character (opposite of `[:cntrl:]`). |
+| `[:punct:]` | Any visible character that is not alphanumeric. |
+| `[:xdigit:]` | Any hexadecimal digit. |
+
+Additional classes may be defined by the current [locale](Configuring-the-locale-for-language-and-encoding‐aware-operations). Note that the `[…]`-enclosed forms need to be in an explicit character set (e.g. `[[:alpha:]]` or `[^[:alpha:]]`) to be recognized.
+
 ### Matching
 Matching is the simplest application of regular expressions. The function `str_match` can be used to test if a string contains the provided pattern. 
 
