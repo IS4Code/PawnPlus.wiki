@@ -65,9 +65,9 @@ Only `trunc` and `ucs` make sense in `pp_locale` and can be globally set. The ot
 
 ### Determining the locale name
 
-The *locale name* used by locale-aware functions needs to be pre-defined. It may be empty (`""`) to use the default locale, `"C"` to use the invariant locale, or any other system-provided locale name, which can be found on POSIX systems by running `locale -a`.
+The *locale name* used by locale-aware functions needs to be pre-defined. It may be empty (`""`) to use the default locale, `"C"` to use the invariant locale, `*` to use the system locale, or any other system-provided locale name, which can be found on POSIX systems by running `locale -a`.
 
-What constitutes the "default" varies based on the function. For `pp_locale`, empty name is resolved by the system (with the default encoding set to `ansi`), while all other functions use it to refer to the previously-set global locale. To determine the name of the current locale, you can use [`pp_locale_name`](Configuration-natives#pp_locale_name).
+What constitutes the "default" varies based on the function. For `pp_locale`, empty name is resolved by the system (with the default encoding set to `ansi`) and is thus equivalent to `"*"`, while all other functions use it to refer to the previously-set global locale. To determine the name of the current or specific locale, you can use [`pp_locale_name`](Configuration-natives#pp_locale_name).
 
 #### Windows
 
