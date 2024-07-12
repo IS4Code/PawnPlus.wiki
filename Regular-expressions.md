@@ -69,7 +69,7 @@ The function doesn't match the whole string against the pattern, just the first 
 new pos = 0;
 new String:str = @("apple banana orange");
 new List:l;
-while((l = str_extract(str, \"\b[[:alpha:]]+\b", .pos=pos)))
+while((l = str_extract(str, \"\b\a+\b", .pos=pos)))
 {
     print_s(list_get_str_s(l, 0));
     list_delete(l);
@@ -83,7 +83,7 @@ All occurences of a pattern in a string can be replaced with another string, a l
 `str_replace` can be used to specify a single replacement string. If you use capturing groups, you can refer to them via `$1`, `$2` (or `\1`, `\2`) etc. in the replacement string.
 
 ```pawn
-assert str_replace(@("apple banana orange"), \"\b([[:alpha:]]+)\b", "word($1)") == @("word(apple) word(banana) word(orange)");
+assert str_replace(@("apple banana orange"), \"\b(\a+)\b", "word($1)") == @("word(apple) word(banana) word(orange)");
 ```
 
 Sometimes, it is useful to replace multiple things at once, but be able to select the specific replacement based on the pattern. For this usage, it is possible to use `str_replace_list`:
