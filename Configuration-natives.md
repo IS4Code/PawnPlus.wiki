@@ -126,10 +126,10 @@ The global locale affects functions like `str_to_upper` (category `locale_ctype`
 
 #### `pp_locale_name`
 ```pawn
-native pp_locale_name(locale[], size=sizeof(locale));
-native String:pp_locale_name_s();
+native pp_locale_name(locale[], size=sizeof(locale), const encoding[]="", locale_category:category=locale_all);
+native String:pp_locale_name_s(const encoding[]="", locale_category:category=locale_all);
 ```
-Returns the name of the current global locale, if available.
+Returns the name of a locale from its identifier, or the name of the current global locale if unspecified. `category` may be specified to narrow down the locale to a particular category (on Linux systems, the system default locale may be combined from different locales).
 
 #### `pp_format_env_push`
 ```pawn
