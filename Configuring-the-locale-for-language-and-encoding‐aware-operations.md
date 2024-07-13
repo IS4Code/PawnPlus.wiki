@@ -65,17 +65,15 @@ Only `trunc` and `ucs` make sense in `pp_locale` and can be globally set. The ot
 
 ### Determining the locale name
 
-The *locale name* used by locale-aware functions needs to be pre-defined. It may be empty (`""`) to use the default locale, `"C"` to use the invariant locale, `*` to use the system locale, or any other system-provided locale name, which can be found on POSIX systems by running `locale -a`.
+The *locale name* used by locale-aware functions needs to be pre-defined. It may be empty (`""`) to use the default locale, `"C"` to use the invariant locale, `"*"` to use the system locale, or any other system-provided locale name, which can be found on POSIX systems by running `locale -a`.
 
 What constitutes the "default" varies based on the function. For `pp_locale`, empty name is resolved by the system (with the default encoding set to `ansi`) and is thus equivalent to `"*"`, while all other functions use it to refer to the previously-set global locale. To determine the name of the current or specific locale, you can use [`pp_locale_name`](Configuration-natives#pp_locale_name).
 
 #### Windows
 
-On Windows, the [locale name](https://learn.microsoft.com/en-us/windows/win32/intl/locale-names) uses the formats `<language>`, `<language>-<REGION>`, `<language>-<Script>`, or `<language>-<Script>-<REGION>`. A locale corresponds to a particular [code page](https://learn.microsoft.com/en-us/cpp/text/locales-and-code-pages) used when interpreting ANSI text. An overview of common locales and their code pages can be found [here](https://www.science.co.il/language/Locale-codes.php).
+On Windows, the [locale name](https://learn.microsoft.com/en-us/cpp/c-runtime-library/locale-names-languages-and-country-region-strings?view=msvc-170) might be either of a form of a [language tag](https://learn.microsoft.com/en-us/windows/win32/intl/locale-names) (with components in the form `<language>[-<Script>][-<REGION>[_<sort order>]]`; see [here](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-lcid/a9eac961-e77d-41a6-90a5-ce1a8b0cdb9c) for a list of supported languages), or `<language>[_<country-region>[.<code page>]]`, using a particular [country/region name](https://learn.microsoft.com/en-us/cpp/c-runtime-library/country-region-strings?view=msvc-170) and a specific [code page](https://learn.microsoft.com/en-us/cpp/text/locales-and-code-pages) used when interpreting ANSI text. A locale can also be identified just by specifying a codepage, in the form `.<code page>`, using the system default locale but with a specific code page, so for example `.1250` can be used to a similar effect as above when dealing just with encodings.
 
-As an example, the locale name `cs-CZ` corresponds to the Czech language and regional settings, and uses the encoding Windows-1250.
-
-A locale can also be identified just by specifying a codepage, in the form `.<codepage>`, for example `.1250` can be used to a similar effect as above when dealing with encodings.
+As an example, the locale names `cs-CZ`, `Czech`, `Czech_Czech`, `Czech_Czech Republic`, or , `Czech_Czech Republic.1250` correspond to the Czech language and regional settings, and use the encoding Windows-1250.
 
 #### Linux
 
