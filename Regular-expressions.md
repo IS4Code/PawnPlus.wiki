@@ -38,11 +38,11 @@ The default syntax supports the following character classes, with interpretation
 
 | Expression  | Meaning |
 | ------------- | ------------- |
-| `\a` or `[:alpha:]` | Any letter. |
 | `\d` or `[:digit:]` | Any digit. |
-| `\w`  | Any letter or digit or `_`.  |
-| `\g` or `[:graph:]` | Any visible character (alphanumeric or punctuation). |
+| `\w` | Any letter or digit or `_`.  |
 | `\s` or `[:space:]` | Any whitespace character. |
+| `[:alpha:]` | Any letter. |
+| `[:graph:]` | Any visible character (alphanumeric or punctuation). |
 | `[:alnum:]` | Any letter or digit. |
 | `[:blank:]` | Any space character used for word separation (such as ` ` or `\t`). |
 | `[:cntrl:]` | Any (non-printable) control character. |
