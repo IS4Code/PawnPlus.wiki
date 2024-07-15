@@ -30,20 +30,22 @@ All places where an integer is expected can also contain these special values:
 
 |Letter|Format|Meaning|Example|
 |-|-|-|-|
-|`i`|<code>[<i>C</i><i>width</i>]</code>|A signed integer in the decimal base, optionally with a specific *width* padded with *C*.|`{0: 8d}` pads the integer to the total width of 8 characters with spaces.|
-|`u`|<code>[<i>C</i><i>width</i>]</code>|An unsigned integer in the decimal base, the rest is like for `i`.||
+|`i`|<code>[<i>C</i><i>width</i>][.<i>precision</i>]</code>|A signed integer in the decimal base, optionally with a specific *width* padded with *C*. If *precision* is given, the input is treated as fixed-width, with lower *precision* digits put after the decimal point and interpreted as if with `f`.|` 8d` pads the integer to the total width of 8 characters with spaces. `.2d` treats `1234` as `12.34`.|
+|`u`|<code>[<i>C</i><i>width</i>][.<i>precision</i>]</code>|An unsigned integer in the decimal base, the rest is like for `i`.||
 |`h` or `x`|<code>[<i>C</i><i>width</i>]</code>|An unsigned integer in the hexadecimal base, the rest is like for `i`.||
 |`o`|<code>[<i>C</i><i>width</i>]</code>|An unsigned integer in the octal base, the rest is like for `i`.||
-|`f`|<code>[.<i>precision</i>]</code>|A floating point number, optionally with a fixed *precision*.|`{0:.3f}` turns `1.0` into `1.000`.|
-|`d`|<code>[<i>C</i><i>width</i>]</code>|Resolves to `i` by default, but could also imply `u` or `f` if the tag is known.||
-|`c`|<code>[<i>count</i>]</code>|A single character, optionally repeated *count* times.|`{0:3c}` produces `AAA` from `'A'`.|
-|`b`|<code>[<i>0</i><i>1</i>[.<i>width</i>]]</code>|A bitset, using the specified *0* character for zeroes and the *1* character for ones. The total width is 32 or *width*, if specified.|`{0:AB.8b}` produces `AAAABBBB` from `7`.|
-|`s`|<code>[<i>C</i><i>width</i>][.<i>size</i>]</code>|An unpacked or packed string, optionally padded with *C* to a specified *width*, but not longer than *size*.|`{0:.144s}`.|
+|`f`|<code>[<i>C</i><i>width</i>][.<i>precision</i>]</code>|A floating point number, optionally with a fixed *precision*. If *precision* is negative, there are no padding decimal zeros.|`.3f` turns `1.0` into `1.000`.|
+|`d`|<code>[<i>C</i><i>width</i>][.<i>precision</i>]</code>|Behaves like `i` by default, but could also work like `u` or `f` if the tag is known.||
+|`c`|<code>[<i>count</i>]</code>|A single character, optionally repeated *count* times.|`3c` produces `AAA` from `'A'`.|
+|`b`|<code>[<i>0</i><i>1</i>[.<i>width</i>]]</code>|A bitset, using the specified *0* character for zeroes and the *1* character for ones. The total width is 32 or *width*, if specified.|`AB.8b` produces `AAAABBBB` from `7`.|
+|`m`|<code>[$][<i>C</i><i>width</i>][.<i>precision</i>]</code>|A monetary value, interpreted using the current locale, including the currency symbol. If `$` is used, the currency symbol is local, otherwise an international abbreviation is used. Other values are interpreted like for `i`, with the difference that if *precision* is omitted, the smallest non-fractional unit for the currency is assumed.|For `en-US`, the specifiers `m`, `$m, `$.1m` for the input 1234 result in `USD12.34`, `$12.34`, `$123.40`, respectively. |
+|`t`|<code><i>format</i>[<i>+</i><i>hours</i>[:<i>minutes</i>]]</code>|A Unix timestamp (returned by `gettime`) formatted as time in the current locale. *Format* must be valid according to [`std::put_time`](https://en.cppreference.com/w/cpp/io/manip/put_time#Format_string), and may optionally be followed by a UTC time zone offset (starting with `+` or `-`) in hours, and optionally also minutes. If the UTC offset is not specified, the time is interpreted in the local time zone.|
+|`s`|<code>[<i>C</i><i>width</i>][.<i>size</i>]</code>|An unpacked or packed string, optionally padded with *C* to a specified *width*, but not longer than *size*.|`.144s` trims the input to the maximum chat line length.|
 |`S`|<code>[<i>C</i><i>width</i>][.<i>size</i>]</code>|A valid *PawnPlus* dynamic string; the options are the same as for `s`.||
 |`q` or `e`|<code>[<i>C</i>[<i>chars</i>]]</code>|An escaped unpacked or packed string, with *C* as the escape character (`\` is default), escaping all occurences of characters in *chars* (`\` and `'` by default).|`%0$%%{}e` escapes all occurences of `%`, `{`, or `}`.|
 |`Q` or `E`|<code>[<i>C</i>[<i>chars</i>]]</code>|An escaped *PawnPlus* dynamic string; the options are the same as for `q` or `e`.||
 |`v`||A value with an unspecified type.|
-|`V`|<code>*options*</code>|A valid *PawnPlus* variant. If the variant denotes a value that can be represented by a format selector, the selector is used instead of `V` together with *options*.|`{0:.3V}` for `var_new(1.00)` acts like `{0:.3f}` for `1.00`.|
+|`V`|<code>*options*</code>|A valid *PawnPlus* variant. If the variant denotes a value that can be represented by a format selector, the selector is used instead of `V` together with *options*.|`.3V` for `var_new(1.00)` acts like `.3f` for `1.00`.|
 |`P`|<code>*options*</code>|The result of `pawn_arg_pack`. Works like `V`.||
 
 ### Custom format specifiers
