@@ -24,8 +24,9 @@ These categories affect the following areas of the plugin:
 * `locale_collate` controls character equivalence and comparisons. It is used for [regular expressions](Regular-expressions) when `regex_collate` is set (in such a case, character ranges (e.g. `[a-z]`) will use the order of characters imposed by the locale), and by `str_collation_key`/`str_set_collation_key`.
 * `locale_ctype` specifies character categories (letter, digit, etc.) as well as lowercase and uppercase conversions. It is used for `str_to_lower`/`str_set_to_lower`, `str_to_upper`/`str_set_to_upper`, and regular expressions, either when character classes like `\d` or `[[:alpha:]]` are used, or with `regex_icase`.
 * `locale_numeric` defines how numbers are formatted, for example which character is used for the decimal point (e.g. `.` or `,`). It is used by [`str_format`](String-natives#str_format) and similar, including `tag_op_string` and `tag_op_format`.
+* `locale_monetary` and `locale_time` affect the [`d` and `t` format selectors](String-formatting#format-selectors).
 
-To make the script encoding-aware, only `locale_ctype` is necessary. Some functions also allow entering the encoding manually.
+To make the script encoding-aware, only `locale_ctype` is necessary. Some functions also allow entering the encoding manually, and it can be used as a part of a [regular expression](Regular-expressions#locale) or [format string](String-formatting#locale).
 
 ### Locale identifier format
 
