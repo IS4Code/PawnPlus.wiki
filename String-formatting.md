@@ -55,7 +55,7 @@ A format selector is specified last in a format item, denoted by a letter and op
 
 ### Locale
 
-It is possible to set the current locale using the special syntax <code>{$enc:<i>identifier</i>}</code>, passing in a valid [locale/encoding identifier](Configuring-the-locale-for-language-and-encoding‐aware-operations#locale-identifier-format). This sequence may be placed in any location in the format string outside a format item or another sequence in braces, even multiple times, to affect all selectors that follow. Use `{$enc:}` to reset the locale to its initial state (the global one).
+It is possible to set the current locale or encoding using the special syntax <code>{$enc:<i>identifier</i>}</code>, passing in a valid [locale/encoding identifier](Configuring-the-locale-for-language-and-encoding‐aware-operations#locale-identifier-format). This sequence may be placed in any location in the format string outside a format item or another sequence in braces, even multiple times, to affect all selectors that follow. Use `{$enc:}` to reset the locale to its initial state (the global one).
 
 The effects of setting a locale (whether through the special item or via `pp_locale`) are:
 * For `i`, `f`, and other numeric selectors (using `locale_numeric`), the number is formatted in a locale-specific format, such as by grouping decimal digits and including separators, or using a different decimal point character.
