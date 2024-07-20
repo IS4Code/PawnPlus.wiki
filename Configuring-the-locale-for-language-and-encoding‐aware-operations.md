@@ -42,11 +42,11 @@ The whole identifier consists of `|`-separated *alternatives*, which are selecte
 * `unicode` ‒ strings use the wide character set defined by the locale. This is generally equivalent to `utf16` on Windows, and `utf32` on Linux.
 * `utf8` ‒ strings use the UTF-8 encoding ‒ characters 0‒127 are encoded directly, while higher characters are broken into multiple cells taking the range 128‒255.
 * `utf16` ‒ strings use the UCS-2 or UTF-16 encoding. Only code units 0‒0xFFFF are assigned.
-* `utf32` ‒ strings use the UTF-32 encoding.
+* `utf32` ‒ strings use the UTF-32 encoding, in the range 0‒0x10FFFF.
 
 If omitted, it defaults to `ansi`. "Encoding" in this case refers to the in-memory representation as *cells*, not bytes, so a single UTF-32 character still takes one cell and not four.
 
-Note that using an encoding other than `ansi` or `unicode` outside of [`str_convert`](String-natives#str_convert) or [`set_set_convert`](String-natives#str_set_convert) does not bring any improvement to character manipulation. UTF is implemented only for compatibility in such cases, always resorting back to the system's native `unicode` support.
+Note that using any encoding other than `ansi` or `unicode` outside of [`str_convert`](String-natives#str_convert) or [`set_set_convert`](String-natives#str_set_convert) does not bring any improvement to character manipulation. UTF is implemented only for compatibility in such cases, always resorting back to the system's native `unicode` support.
 
 Character conversions or comparisons are meaningful only for characters occupying a single cell. This has these implications:
 * UTF-8 has access only to ASCII characters (0‒127). Multi-byte characters are opaque to all operations (likewise for all general multi-byte encodings).
