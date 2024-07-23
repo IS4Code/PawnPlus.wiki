@@ -1,11 +1,17 @@
 Regular expressions can be used to recognize strings that match a certain pattern. *PawnPlus* exposes the regex features of C++ in a simple yet useful set of functions that support simple matching (finding a pattern in a string), extraction (indetifying submatches in a pattern), and replacement (substituting a matched portion of a string with a new substring).
 
 ### Regex options
-All regex functions accept a `regex_options` bit-field. The `regex_options` enum is a combination of C++ types [`syntax_option_type`](https://en.cppreference.com/w/cpp/regex/syntax_option_type) and [`match_flag_type`](https://en.cppreference.com/w/cpp/regex/match_flag_type), allowing changing the language or the way patterns are matched.
+All regex functions accept a `regex_options` bit-field. The `regex_options` enum is based on a combination of C++ types [`syntax_option_type`](https://en.cppreference.com/w/cpp/regex/syntax_option_type) and [`match_flag_type`](https://en.cppreference.com/w/cpp/regex/match_flag_type), allowing changing the language or the way patterns are matched. The custom changes to those flags are:
 
-`regex_cached` is an additional option added by *PawnPlus* that can increase the efficiency of matching for more complex patterns. Usually, every function call has to construct the regex object from the pattern, but with `regex_cached`, the object is stored in a map and can be retrieved later when the same pattern and options are used.
+* `regex_default` uses the [modified ECMAScript regular expression grammar](https://en.cppreference.com/w/cpp/regex/ecmascript). This grammar is used by default if no other is specified.
+* `regex_lex` uses an alternative grammar provided by [lex](https://github.com/PG1003/lex) (through a [fork](https://github.com/IS4Code/lex)), which in turn implements [Lua patterns](https://www.lua.org/manual/5.3/manual.html#6.4.1). For differences, see [below](#lex).
+* `regex_percents` changes the character used in escape sequences from `\` to `%` (in both pattern and replacement).
+* `regex_start_at_pos` affects situations when `pos` is greater than 0, i.e. the matching starts in the middle of the string. By default, the string is assumed to start at 0, and so `^` will not match `pos`, but with this option, any characters before `pos` are effectively ignored.
+* `regex_cached` can increase the efficiency of matching for more complex patterns. Usually, every function call has to construct the regex object from the pattern, but with this option, the object is stored in a map and can be retrieved later when the same pattern and options are used.
+* `regex_cached_addr` uses the memory address of the pattern instead of its value, so there is no need to check the whole pattern to retrieve the cached regex object, saving speed. However, this option should be used only when the pattern is immutable in its location, such as when stored in a `static const` variable or a long-lived `ConstString:` value. If the value of the pattern changes after caching, the regex may *not* be regenerated to reflect the changes.
 
-An even more efficient form of this option is `regex_cached_addr`, which uses the memory address of the pattern instead of its value, so there is no need to check the whole pattern to retrieve the cached regex object, saving speed. However, this option should be used only when the pattern is immutable in its location, such as when stored in a `static const` variable or a long-lived `ConstString:` value. If the value of the pattern changes after caching, the regex may *not* be regenerated to reflect the changes.
+### Caching
+All syntax options support caching the intermediate representation of the pattern, via `regex_cached` (by value) and `regex_cached_addr` (by address).
 
 *Do not* use regex caching for highly variable patterns, when the value is different each time (and in case of `regex_cached_addr`, when it is constructed on the stack or stored in a temporary `String:` value), as the cached regex instance will likely not reused again and will remain in memory. Please see the examples below when and how to use caching:
 ```pawn
@@ -28,9 +34,17 @@ str_match(s, p); // okay - just don't use caching when the pattern is different
 Efficient regex caching should be used together with `regex_optimize` to improve speed when the instance is reused.
 
 ### Grammar
-The default grammar is a [modified ECMAScript](https://en.cppreference.com/w/cpp/regex/ecmascript), but can be changed via the options.
+The grammar can be changed through the options. All grammars support the custom [locale](#locale) extension.
+* `regex_default` uses the [modified ECMAScript grammar](https://en.cppreference.com/w/cpp/regex/ecmascript).
+* `regex_basic` uses the [basic POSIX grammar](https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap09.html#tag_09_03).
+* `regex_extended` uses the [extended POSIX grammar](https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap09.html#tag_09_04).
+* `regex_awk` uses the [grammar used by `awk`](https://pubs.opengroup.org/onlinepubs/9699919799/utilities/awk.html#tag_20_06_13_04).
+* `regex_grep` uses the grammar used by `grep`, effectively the same as `regex_basic` with the addition of `\n` as an alternation separator in addition to `|`.
+* `regex_egrep` uses the grammar used by `grep -E`, effectively the same as `regex_extended` with the addition of `\n` as an alternation separator.
+* `regex_lex` uses the grammar and matching used by Lua patterns. More [below](#lex).
+Note that the replacement syntax, used by `str_replace` and similar function, is plugin-specific and unchanged by these options.
 
-#### Locale
+##### Locale
 
 Any regular expression may be prepended by a [locale/encoding identifier](Configuring-the-locale-for-language-and-encoding‐aware-operations#locale-identifier-format) in the form of <code>(?$<i>identifier</i>)</code>. This specifier needs to be present at the beginning of the pattern, and <i>identifier</i> must be a valid encoding identifier, otherwise the pattern will be treated as invalid. If unspecified, the default locale is used (set by `pp_locale`).
 
@@ -54,6 +68,16 @@ The default syntax supports the following character classes, with interpretation
 
 Additional classes may be defined by the current locale. Note that the `[…]`-enclosed forms need to be in an explicit character set (e.g. `[[:alpha:]]` or `[^[:alpha:]]`) to be recognized.
 
+##### Lex
+
+The [Lua-style pattern matching](https://www.lua.org/manual/5.3/manual.html#6.4.1) has several notable differences, both from other grammars and from Lua as well:
+* Unlike in Lua, `\` is used as the escape character by default, but it can be changed to `%` via `regex_percents`.
+* `\b` and `\f` have the meaning as in Lua (balanced sequence and frontier).
+* No alternatives or look-aheads/look-behinds could be used. The presence of `^` and `$` in any other place in the pattern than the beginning/end is not special.
+* Character classes use identical comparisons as the other grammars (therefore `\w` is *not* different from how it is used in the other grammars), but `\a`, `\g`, `\c`, `\p`, `\l`, `\u`, and `\x` are available as well (the first letter of the corresponding names). Using any other character after `\` matches that character exactly, bypassing `regex_icase` and `regex_collate`.
+* `regex_not_bow` and `regex_not_eow` affect the `\f` pattern ‒ if used, the frontier cannot be matched at the beginning/end of the string.
+* `regex_optimize` and `regex_any` do not do anything, because there is no intermediate representation or indeterminism.
+
 ### Matching
 Matching is the simplest application of regular expressions. The function `str_match` can be used to test if a string contains the provided pattern. 
 
@@ -69,7 +93,7 @@ The function doesn't match the whole string against the pattern, just the first 
 new pos = 0;
 new String:str = @("apple banana orange");
 new List:l;
-while((l = str_extract(str, \"\b\a+\b", .pos=pos)))
+while((l = str_extract(str, \"\b[[:alpha:]]+\b", .pos=pos)))
 {
     print_s(list_get_str_s(l, 0));
     list_delete(l);
@@ -83,7 +107,7 @@ All occurences of a pattern in a string can be replaced with another string, a l
 `str_replace` can be used to specify a single replacement string. If you use capturing groups, you can refer to them via `$1`, `$2` (or `\1`, `\2`) etc. in the replacement string.
 
 ```pawn
-assert str_replace(@("apple banana orange"), \"\b(\a+)\b", "word($1)") == @("word(apple) word(banana) word(orange)");
+assert str_replace(@("apple banana orange"), \"\b([[:alpha:]]+)\b", "word($1)") == @("word(apple) word(banana) word(orange)");
 ```
 
 Sometimes, it is useful to replace multiple things at once, but be able to select the specific replacement based on the pattern. For this usage, it is possible to use `str_replace_list`:
