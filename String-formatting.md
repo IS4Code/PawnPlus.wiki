@@ -89,7 +89,10 @@ public String:PlayerNameFormat(playerid, type, String:format)
 new tag_uid:uid = tag_new("PlayerName");
 tag_set_op(uid, tag_op_format, "PlayerNameFormat");
 tag_lock(uid);
-str_register_format('p', uid);
+if(!str_register_format('p', uid))
+{
+    printf("Could not register the format operation to tag %d.", uid);
+}
 
 str_format("%p", 0); //name of the player
 ```
