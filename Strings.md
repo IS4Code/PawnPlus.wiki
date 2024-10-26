@@ -82,6 +82,7 @@ public OnFilterScriptInit()
 {
     new String:str1 = @("Hello ");
     new String:str2 = @("world!");
+    pp_hook_check_ref_args(true); // required for the result of str_addr to be picked
     CallLocalFunctionStr(#StringReceiver, "s", str_addr(str1+str2));
 }
 
