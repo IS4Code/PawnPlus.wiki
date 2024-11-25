@@ -17,7 +17,7 @@
 ### Configuration
 #### `PP_VERSION`
 ```pawn
-const PP_VERSION = 0x100;
+const PP_VERSION = 0x150;
 ```
 The value that [`pp_version`](Configuration-natives#pp_version) should return for this version of the API.
 
