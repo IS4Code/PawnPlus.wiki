@@ -288,8 +288,9 @@ public OnPlayerUpdate(playerid)
 forward HandleOnPlayerDisconnect(CallbackHandler:handler, Handle:h, testplayerid, playerid);
 public HandleOnPlayerDisconnect(CallbackHandler:handler, Handle:h, testplayerid, playerid)
 {
-    if(testplayerid == playerid)
+    if(!handle_alive(h) || testplayerid == playerid)
     {
+        // The final condition is hit, or the handle no longer protects a living object, so no point to maintaining the callback
         pawn_unregister_callback(handler);
         handle_delete(h);
         // A released handle may live longer than required, you can delete it immediately.
