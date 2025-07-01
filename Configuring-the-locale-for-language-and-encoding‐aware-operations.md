@@ -82,7 +82,7 @@ As an example, the locale names `cs-CZ`, `Czech`, `Czech_Czech`, `Czech_Czech Re
 
 On Linux, the set of [supported locales](https://www.gnu.org/software/libc/manual/html_node/Locale-Names.html) can be extended by running the `localedef` command by using pre-existing language and character mapping definitions.
 
-For example, `localedef -i cs_CZ -f CP1250 cs_CZ.CP1250` creates a new locale named `cs_CZ.CP1250` using the Windows-1250 encoding.
+For example, `localedef -i cs_CZ -f CP1250 cs_CZ.CP1250` creates a new locale named `cs_CZ.CP1250` using the Windows-1250 encoding. On some systems, the `glibc-locale-source` or `glibc-langpack-*` packages must be installed first.
 
 ### Examples
 
