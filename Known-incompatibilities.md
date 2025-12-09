@@ -20,4 +20,4 @@ Plugins using [samp-rs](https://github.com/Pycckue-Bnepeg/samp-rs) do not intero
 #### subhook-related crash when using native hooks
 Native functions in open.mp (and possibly elsewhere) are compiled using stubs that wrap the real native inside. The code from these stubs is sometimes optimized in a certain way (only on Linux) that prevents subhook from interpreting it correctly, which results in an invalid trampoline being generated and subsequent segmentation fault crash from pawn-natives.
 
-As a workaround for this issue, a different hooking mechanism can be used, via [`pp_native_hook_recursive`](Configuration-natives#pp_native_hook_recursive).
+As a workaround for this issue, a different hooking mechanism can be used, via [`pp_native_hook_recursive(false)`](Configuration-natives#pp_native_hook_recursive).
