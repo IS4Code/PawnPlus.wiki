@@ -47,6 +47,18 @@ native bool:pp_use_funcidx(bool:use);
 ```
 The other (and more compatible, albeit a bit slower) way of dealing with the [SAMPGDK incompatibility](Known-incompatibilities#all-public-functions-are-reported-as-defined). Internal calls to `amx_FindPublic` are instead handled as calls to `funcidx` and use whatever index it reports. Even with SAMPGDK, `funcidx` correctly returns -1 for undefined callbacks and therefore can be safely used.
 
+#### `pp_native_hook_recursive`
+```pawn
+native bool:pp_native_hook_recursive(bool:recursive);
+```
+Toggles between two possible ways of calling hooked (via [`pawn_add_hook`](Pawn-natives#pawn_add_hook) or [`pawn_add_filter`](Pawn-natives#pawn_add_filter)) functions:
+* The default (or when called with `true`) implementation uses a special stub code (called a trampoline) to execute the original function. This means the function will remain hooked, and if it so happens that the function calls itself, it will once again invoke the hook.
+* The non-recursive implementation (when called with `false`) does not use a trampoline; instead it temporarily uninstalls the hook for the duration of the function. This means that when the function calls itself, it will not invoke the hook.
+
+This function affects all subsequent calls to `pawn_add_hook`/`pawn_add_filter`, but it will take effect only for newly hooked natives. Adding a new hook to an already hooked native function will not reflect any new calls `pp_native_hook_recursive`.
+
+The function returns the previously set value (`true` initially).
+
 #### `pp_tick`
 ```pawn
 native pp_tick();
