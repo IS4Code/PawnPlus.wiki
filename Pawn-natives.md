@@ -67,7 +67,7 @@ native CallbackHandler:pawn_register_callback(const callback[], const handler[],
 ```
 Registers a new handler for a callback specified by its name. The handler must be a public function, which will be called every time before `callback` is to be called in the script. Additional parameters may be prepended to the parameters of the callback, which could be used to keep a "state" together with the handler instance.
 
-`flags` specify how the function should be handled. `handler_return` will place an additional by-ref parameter before the callback parameters to specify what should be returned from the callback. Specifying `handler_args` will allow the handler to modify the original arguments to the function on the stack, even if they are not by-ref.
+`flags` specify how the function should be handled. `handler_return` will place an additional by-ref parameter before the callback parameters to specify what should be returned from the callback. Specifying `handler_args` will allow the handler to modify the original arguments to the function on the stack, even if they are not by-ref. By default, the handler is added at the _end_ of the list of handlers ‒ this can be changed by using `handler_add_first` which causes the handler to be invoked first (unless another handler with `handler_add_first` is registered for the same callback).
 
 In addition to common `CallLocalFunction` specifiers, `additional_format` also supports `a` (array, its size is implied as the next argument), and `e` (the new event ID, the same that the function returns).
 
