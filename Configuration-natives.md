@@ -55,7 +55,7 @@ Toggles between two possible ways of calling hooked (via [`pawn_add_hook`](Pawn-
 * The default (or when called with `true`) implementation uses a special stub code (called a trampoline) to execute the original function. This means the function will remain hooked, and if it so happens that the function calls itself, it will once again invoke the hook.
 * The non-recursive implementation (when called with `false`) does not use a trampoline; instead it temporarily uninstalls the hook for the duration of the function. This means that when the function calls itself, it will not invoke the hook.
 
-This function affects all subsequent calls to `pawn_add_hook`/`pawn_add_filter`, but it will take effect only for newly hooked natives. Adding a new hook to an already hooked native function will not reflect any new calls `pp_native_hook_recursive`.
+This function affects all subsequent calls to `pawn_add_hook`/`pawn_add_filter`, but it will take effect only for newly hooked natives. Adding a new hook to an already hooked native function will not reflect any new calls to `pp_native_hook_recursive`.
 
 The function returns the previously set value (`true` initially).
 
