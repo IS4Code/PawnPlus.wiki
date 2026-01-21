@@ -232,7 +232,7 @@ Returns a reference to an array variable in the script.
 
 #### `amx_public_var`
 ```pawn
-native Var:amx_public_var(AMX:amx, const name[]);
+native Var:amx_public_var(const name[]);
 ```
 Returns a reference to a public variable in the script.
 
