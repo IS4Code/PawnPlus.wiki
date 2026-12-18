@@ -73,6 +73,8 @@ In addition to common `CallLocalFunction` specifiers, `additional_format` also s
 
 If the handler returns a non-zero value, any subsequent handler, including the base callback, will not be executed (and the value will be returned from it if `handler_return` was not used). The base callback must be always present in the script, unless created by `pawn_create_callback`. When post-handlers are present, the return value coming from the base callback (or the one set via `task_set_result` if applicable) controls the execution of the post-handlers; they are executed only when it returns 1. `handler_base_unhandled` can be used to control this behaviour: handlers registered with this flag will be executed regardless of what the base callback returns (the callback is considered unhandled by it).
 
+An error raised in any individual callback handler, including the base callback, does not prevent any further handler from being executed. The subsequent handlers inherit the AMX error state of the faulted handler.
+
 #### `pawn_unregister_callback`
 ```pawn
 native pawn_unregister_callback(CallbackHandler:id);
